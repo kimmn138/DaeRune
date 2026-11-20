@@ -152,6 +152,8 @@ void UDRVacuumAirShot::FireShot(int32 Stage)
 			{
 				Spawned.DamageEffectParams.KnockbackChance = 100.f;
 				Spawned.DamageEffectParams.KnockbackForceMagnitude = EnhancedKnockbackForce;
+				// 강화탄은 일반탄(GA 의 HitImpact)보다 한 등급 무겁게 맞는다
+				Spawned.DamageEffectParams.HitImpact = EDRHitImpact::Heavy;
 			}
 			if (ADRVacuumAirProjectile* AirProjectile = Cast<ADRVacuumAirProjectile>(&Spawned))
 			{

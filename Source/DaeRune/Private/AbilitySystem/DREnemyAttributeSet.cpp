@@ -14,6 +14,7 @@
 #include "AI/DRAIController.h"
 #include "Tutorial/DRTutorialManager.h"
 #include "DRAbilityTypes.h"
+#include "Combat/DRGameplayCue_EnemyHit.h"
 
 void UDREnemyAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 {
@@ -23,18 +24,6 @@ void UDREnemyAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 
 	// 이 어트리뷰트 셋의 주인 (적 · 튜토리얼 더미) — 아래 단계들이 같이 쓴다
 	ADREnemy* Enemy = Cast<ADREnemy>(Props.TargetAvatarActor);
-
-	if (Props.TargetASC)
-	{
-		FGameplayCueParameters CueParams;
-		CueParams.Location = Props.TargetAvatarActor ? Props.TargetAvatarActor->GetActorLocation() : FVector::ZeroVector;
-		CueParams.RawMagnitude = LocalIncomingDamage;
-
-		Props.TargetASC->ExecuteGameplayCue(
-			FDRGameplayTags::Get().GameplayCue_Enemy_Damage,
-			CueParams
-		);
-	}
 
 	// 데미지가 발생하면 전투 상태 진입
 	NotifyEnterCombat(Props);
@@ -77,6 +66,17 @@ void UDREnemyAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 	// ★Plan5(도발칩)★ ① 약점 노출 — 도발된 적이 받는 모든 피해 ×1.15(그 도발을 건 벨보이가 칩①일 때만).
 	// 취약 · 흡착과 같은 자리 · 같은 이유 — DoT 까지 "모든 피해"다 (D-10 · D-129). 아래 흡혈 · 숫자 표시가 이 값을 본다
 	LocalIncomingDamage *= UDRAbilitySystemLibrary::GetTauntDamageTakenMultiplier(Props.TargetASC);
+
+	// 공용 타격 연출 (피격음 · 히트 스파크 · 번쩍임 · 때린 사람의 히트스톱 · 흔들림 — UDRGameplayCue_EnemyHit).
+	// ★배율이 다 끝난 최종 피해★ 로, 튜토리얼 더미의 조기 return 보다 위에서 — 맞은 자리 · 타격 등급 · 때린 사람을 싣는다
+	if (Props.TargetASC)
+	{
+		const FDRGameplayEffectContext* DRContext = FDRGameplayEffectContext::FromHandle(Props.EffectContextHandle);
+		const EDRHitImpact Impact = DRContext ? DRContext->GetHitImpact() : EDRHitImpact::None;
+		Props.TargetASC->ExecuteGameplayCue(
+			FDRGameplayTags::Get().GameplayCue_Enemy_Damage,
+			UDRGameplayCue_EnemyHit::MakeCueParameters(Props.TargetAvatarActor, Props.SourceAvatarActor, LocalIncomingDamage, Impact));
+	}
 
 	// ★Plan5(발톱칩)★ 흡혈 — "적에게 준 피해만큼" 시전자 체력 회복.
 	//

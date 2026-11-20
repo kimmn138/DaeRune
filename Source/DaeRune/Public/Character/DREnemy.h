@@ -16,6 +16,8 @@ class ADRAIController;
 class UShapeComponent;
 class UNiagaraSystem;
 class UNiagaraComponent;
+class USoundBase;
+class UMaterialInterface;
 
 // Blackboard 키 상수 (하드코딩 방지)
 
@@ -167,6 +169,11 @@ public:
 	/** 지금 전투 대상(블랙보드 TargetToFollow 등) 쪽으로 돌아도 되는가 — ADRAIController 가 기본 포커스를 걸지 정한다 */
 	bool ShouldFaceCombatTarget() const;
 
+	/** 맞을 때 소리 (UDRGameplayCue_EnemyHit). 비면 GC_Enemy_Damage 의 공용 피격음 */
+	USoundBase* GetHitSound() const { return HitSound; }
+
+	virtual void PreRegisterAllComponents() override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void InitAbilityActorInfo() override;
@@ -197,6 +204,23 @@ protected:
 
 	void TauntedTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void RefreshTagDrivenVFX() override;
+
+	// ========== 타격감 (공용 피격 큐 UDRGameplayCue_EnemyHit) ==========
+
+	/** 이 적이 맞을 때 소리. 비면 GC_Enemy_Damage 의 공용 피격음(개 피격음) */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Sound")
+	TObjectPtr<USoundBase> HitSound;
+
+	/**
+	 * 피격 번쩍임 오버레이 — 스폰할 때(컴포넌트 등록 전) 네이티브 스켈레탈 메시마다 건다. 켜고 끄기는 Custom Primitive Data 값으로만 한다
+	 * (UDRHitFeedbackSubsystem). 기본값 = M_HitFlashOverlay(생성자). 비우면 이 적은 번쩍이지 않는다
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Hit Flash")
+	TObjectPtr<UMaterialInterface> HitFlashOverlayMaterial;
+
+	/** 이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Hit Flash", meta = (ClampMin = "0.0"))
+	float HitFlashMaxDrawDistance = 6000.f;
 
 	// 액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).
 	// 기본값 10.0 은 기존 하드코딩 값과 동일하므로 기존 적의 동작은 변하지 않는다.

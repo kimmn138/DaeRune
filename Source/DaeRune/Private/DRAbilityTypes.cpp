@@ -63,10 +63,14 @@ bool FDRGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, bool
 		{
 			RepBits |= 1 << 13;
 		}
+		if (HitImpact != EDRHitImpact::None)
+		{
+			RepBits |= 1 << 14;
+		}
 	}
 
 	// 비트 마스크 직렬화
-	Ar.SerializeBits(&RepBits, 14);
+	Ar.SerializeBits(&RepBits, 15);
 
 	if (RepBits & (1 << 0))
 	{
@@ -134,6 +138,17 @@ bool FDRGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, bool
 	if (RepBits & (1 << 13))
 	{
 		SourceAbilityTags.NetSerialize(Ar, Map, bOutSuccess);
+	}
+	// 타격 연출 세기 — 등급 넷(0~3)이라 2비트
+	if (RepBits & (1 << 14))
+	{
+		uint8 ImpactBits = static_cast<uint8>(HitImpact);
+		Ar.SerializeBits(&ImpactBits, 2);
+		HitImpact = static_cast<EDRHitImpact>(ImpactBits);
+	}
+	else if (Ar.IsLoading())
+	{
+		HitImpact = EDRHitImpact::None;
 	}
 
 	// 로딩 시 InstigatorAbilitySystemComponent 초기화

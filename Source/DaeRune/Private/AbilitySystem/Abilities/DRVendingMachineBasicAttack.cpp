@@ -279,6 +279,8 @@ void UDRVendingMachineBasicAttack::SpawnJackpotCapsule(int32 Tier, const FVector
 			//   GetUpgradedDamage() 와 같은 순서로 런타임 배율까지 곱한다(자판기는 지금 1.0).
 			Projectile->DamageEffectParams.BaseDamage =
 				GetUpgradedFloat(EDRUpgradeStat::SkillDamage, GetJackpotCapsuleBaseDamage(Tier)) * GetRuntimeDamageMultiplier();
+			// 잭팟 캡슐은 동전(GA 의 HitImpact)보다 묵직하게 맞는다 — 골드는 Heavy, 브론즈 · 실버는 최소 Normal
+			Projectile->DamageEffectParams.HitImpact = (Tier >= 2) ? EDRHitImpact::Heavy : FMath::Max(HitImpact, EDRHitImpact::Normal);
 
 			Projectile->FinishSpawning(SpawnTransform);
 		}

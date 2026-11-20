@@ -74,6 +74,13 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Damage")
 	float KnockbackChance = 0.f;
 
+	/**
+	 * 맞은 적에게 보여 줄 타격 연출 세기 (히트스톱 · 화면 흔들림 · 히트 스파크).
+	 * 빔 · 연사처럼 자주 맞히는 공격은 Light(히트스톱 · 흔들림 없음), 폭발은 Heavy. 등급별 값은 GC_Enemy_Damage
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Damage|Hit Feedback")
+	EDRHitImpact HitImpact = EDRHitImpact::Normal;
+
 	UFUNCTION(BlueprintPure)
 	FTaggedMontage GetRandomTaggedMontageFromArray(const TArray<FTaggedMontage>& TaggedMontages) const;
 };

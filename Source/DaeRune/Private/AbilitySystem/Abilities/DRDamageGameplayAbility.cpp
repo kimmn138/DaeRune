@@ -24,6 +24,7 @@ FDamageEffectParams UDRDamageGameplayAbility::MakeDamageEffectParamsFromClassDef
 	Params.KnockbackForceMagnitude = KnockbackForceMagnitude;
 	Params.KnockbackChance = KnockbackChance;
 	Params.SourceAbilityTags = GetAssetTags();
+	Params.HitImpact = HitImpact;
 	if (IsValid(TargetActor))
 	{
 		FRotator Rotation = (TargetActor->GetActorLocation() - GetAvatarActorFromActorInfo()->GetActorLocation()).Rotation();

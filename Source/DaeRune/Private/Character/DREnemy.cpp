@@ -28,6 +28,8 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Misc/DataValidation.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
 
 ADREnemy::ADREnemy()
 {
@@ -79,6 +81,35 @@ ADREnemy::ADREnemy()
 	HealthBar->SetupAttachment(GetRootComponent());
 
 	BaseWalkSpeed = 250.f;
+
+	// 피격 번쩍임 오버레이 — 모든 적이 같이 쓴다 (폴더가 DirectoriesToAlwaysCook 에 있어 패키지에도 들어간다)
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> HitFlashOverlay(
+		TEXT("/Game/Blueprints/VFX/HitFlash/M_HitFlashOverlay.M_HitFlashOverlay"));
+	if (HitFlashOverlay.Succeeded())
+	{
+		HitFlashOverlayMaterial = HitFlashOverlay.Object;
+	}
+}
+
+void ADREnemy::PreRegisterAllComponents()
+{
+	Super::PreRegisterAllComponents();
+
+	// 피격 번쩍임 오버레이는 ★등록 전에★ 건다. 등록된 메시에 SetOverlayMaterial 을 하면 프록시를 다시 만드는데,
+	// 패키지 빌드는 새 PSO 가 준비될 때까지 프록시 생성을 미뤄(r.PSOPrecache.ProxyCreationWhenPSOReady) 그동안 적이 사라진다
+	// (Stage2 문 강조와 같은 문제). 여기서 걸면 처음 PSO 프리캐시에 같이 들어간다. 게임 월드만 — 에디터 레벨에 저장되지 않게
+	if (!HitFlashOverlayMaterial) return;
+	const UWorld* World = GetWorld();
+	if (!World || !World->IsGameWorld()) return;
+
+	ForEachComponent<USkeletalMeshComponent>(false, [this](USkeletalMeshComponent* MeshComp)
+	{
+		if (MeshComp && !MeshComp->GetOverlayMaterial())
+		{
+			MeshComp->SetOverlayMaterial(HitFlashOverlayMaterial);
+			MeshComp->SetOverlayMaterialMaxDrawDistance(HitFlashMaxDrawDistance);
+		}
+	});
 }
 
 void ADREnemy::Tick(float DeltaTime)

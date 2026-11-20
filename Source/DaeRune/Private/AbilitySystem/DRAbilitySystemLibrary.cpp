@@ -822,6 +822,7 @@ FGameplayEffectContextHandle UDRAbilitySystemLibrary::ApplyDamageEffect(const FD
 	if (FDRGameplayEffectContext* DRContext = FDRGameplayEffectContext::FromHandle(EffectContexthandle))
 	{
 		DRContext->SetSourceAbilityTags(DamageEffectParams.SourceAbilityTags);
+		DRContext->SetHitImpact(DamageEffectParams.HitImpact);
 	}
 	const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContexthandle);
 	if (!SpecHandle.IsValid()) return EffectContexthandle;   // 피해 GE 클래스 미지정

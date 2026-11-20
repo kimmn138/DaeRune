@@ -5,6 +5,19 @@
 
 class UGameplayEffect;
 
+/**
+ * 맞은 적에게 보여 줄 타격 연출 세기 — 히트스톱 · 화면 흔들림 · 히트 스파크 (등급별 값은 UDRGameplayCue_EnemyHit · GC_Enemy_Damage).
+ * 피해 어빌리티마다 고른다(UDRDamageGameplayAbility::HitImpact). ApplyDamageEffect 를 거치지 않는 피해(화상 · 출혈 같은 지속 피해)는 None.
+ */
+UENUM(BlueprintType)
+enum class EDRHitImpact : uint8
+{
+	None,		// 지속 피해 — 약한 번쩍임만
+	Light,		// 빔 · 연사 — 번쩍임 + 작은 스파크
+	Normal,		// 일반 타격 — + 짧은 히트스톱 · 약한 흔들림
+	Heavy		// 폭발 · 강화탄 — 더 길고 더 크게
+};
+
 // 데미지 이펙트 적용에 사용되는 구조체
 USTRUCT(BlueprintType)
 struct FDamageEffectParams
@@ -61,6 +74,10 @@ struct FDamageEffectParams
 	// 소스 어빌리티의 AssetTags (튜토리얼 등에서 어빌리티 구분용)
 	UPROPERTY(BlueprintReadWrite)
 	FGameplayTagContainer SourceAbilityTags;
+
+	// 맞은 적 타격 연출 세기 — MakeDamageEffectParamsFromClassDefaults 가 어빌리티의 HitImpact 를 넣는다
+	UPROPERTY(BlueprintReadWrite)
+	EDRHitImpact HitImpact = EDRHitImpact::Normal;
 };
 
 // DaeRune 전용 확장된 GameplayEffectContext
@@ -89,6 +106,7 @@ public:
 	FVector GetDeathImpulse() const { return DeathImpulse; }
 	FVector GetKnockbackForce() const { return KnockbackForce; }
 	const FGameplayTagContainer& GetSourceAbilityTags() const { return SourceAbilityTags; }
+	EDRHitImpact GetHitImpact() const { return HitImpact; }
 
 	void SetIsSuccessfulDebuff(bool bInIsDebuff) { bIsSuccessfulDebuff = bInIsDebuff; }
 	void SetDebuffDamage(float InDamage) { DebuffDamage = InDamage; }
@@ -97,6 +115,7 @@ public:
 	void SetDeathImpulse(const FVector& InImpulse) { DeathImpulse = InImpulse; }
 	void SetKnockbackForce(const FVector& InForce) { KnockbackForce = InForce; }
 	void SetSourceAbilityTags(const FGameplayTagContainer& InTags) { SourceAbilityTags = InTags; }
+	void SetHitImpact(EDRHitImpact InHitImpact) { HitImpact = InHitImpact; }
 
 	// 언리얼 직렬화 시스템 연동
 	/** Returns the actual struct used for serialization, subclasses must override this! */
@@ -145,6 +164,10 @@ public:
 
 	UPROPERTY()
 	FGameplayTagContainer SourceAbilityTags;
+
+	// 맞은 적 타격 연출 세기 — ApplyDamageEffect 만 넣는다. 그 밖의 컨텍스트(지속 피해 등)는 None
+	UPROPERTY()
+	EDRHitImpact HitImpact = EDRHitImpact::None;
 };
 
 // 네트워크 직렬화 및 복사 연산 지원을 위한 특성 정의
