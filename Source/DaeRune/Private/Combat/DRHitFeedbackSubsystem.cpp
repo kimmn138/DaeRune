@@ -8,6 +8,10 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "Sound/DRSoundDataAsset.h"
 
 namespace
 {
@@ -110,6 +114,119 @@ void UDRHitFeedbackSubsystem::PlayAttackerFeedback(APawn* Attacker, AActor* Vict
 	}
 }
 
+void UDRHitFeedbackSubsystem::PlayCorpseShrink(AActor* Corpse, float Duration)
+{
+	if (!IsValid(Corpse)) return;
+
+	const double Now = GetNow();
+	Corpse->ForEachComponent<USkeletalMeshComponent>(false, [&](USkeletalMeshComponent* Mesh)
+	{
+		// 숨은 폼(아르마딜로 공)은 그대로 둔다
+		if (!Mesh || !Mesh->IsVisible()) return;
+
+		FShrinkingMesh& Shrink = ShrinkingMeshes.AddDefaulted_GetRef();
+		Shrink.Component = Mesh;
+		Shrink.StartScale = Mesh->GetRelativeScale3D();
+		Shrink.StartTime = Now;
+		Shrink.Duration = FMath::Max(Duration, 0.01f);
+	});
+}
+
+void UDRHitFeedbackSubsystem::PlayWaterReward(const FVector& Source, APawn* Recipient, int32 Count,
+	UNiagaraSystem* OrbVFX, UNiagaraSystem* PopVFX)
+{
+	if (!IsValid(Recipient) || !OrbVFX || Count <= 0) return;
+
+	UWorld* World = GetWorld();
+	const double Now = GetNow();
+	const bool bLocalRecipient = Recipient->IsLocallyControlled();
+
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		// 몸 여기저기서 터져 나와 조금씩 어긋나게 출발한다
+		const FVector Start = Source + FMath::VRand() * 15.f;
+		// 위치는 Tick 이 옮긴다 — 다 오면 지우므로 자동 소멸 · 풀은 쓰지 않는다
+		UNiagaraComponent* Orb = UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, OrbVFX, Start,
+			FRotator::ZeroRotator, FVector::OneVector, false, true, ENCPoolMethod::None);
+		if (!Orb) continue;
+
+		FWaterOrb& Data = WaterOrbs.AddDefaulted_GetRef();
+		Data.Component = Orb;
+		Data.Recipient = Recipient;
+		Data.PopVFX = PopVFX;
+		Data.Start = Start;
+		const FVector Side = FVector(FMath::FRandRange(-1.f, 1.f), FMath::FRandRange(-1.f, 1.f), 0.f).GetSafeNormal();
+		Data.Bend = Side * FMath::FRandRange(60.f, 120.f) + FVector(0.f, 0.f, FMath::FRandRange(80.f, 160.f));
+		Data.StartTime = Now + Index * 0.05 + FMath::FRandRange(0.f, 0.03f);
+		Data.Duration = FMath::FRandRange(0.45f, 0.6f);
+		Data.bPlaySoundOnArrive = bLocalRecipient && Index == 0;
+	}
+}
+
+FVector UDRHitFeedbackSubsystem::GetWaterOrbTarget(const APawn* Recipient) const
+{
+	// 내 화면: 카메라 바로 앞까지 오면 물방울이 화면을 가린다 → 앞 120 · 왼쪽 95 · 아래 58 에서 사라진다
+	// (시야각 90° 16:9 화면에서 HUD 물 게이지 자리 — 로비 PIE 에서 맞춤)
+	if (Recipient->IsLocallyControlled())
+	{
+		const APlayerController* PC = Cast<APlayerController>(Recipient->GetController());
+		if (PC && PC->PlayerCameraManager)
+		{
+			const FRotationMatrix View(PC->PlayerCameraManager->GetCameraRotation());
+			return PC->PlayerCameraManager->GetCameraLocation()
+				+ View.GetUnitAxis(EAxis::X) * 120.f
+				- View.GetUnitAxis(EAxis::Y) * 95.f
+				- View.GetUnitAxis(EAxis::Z) * 58.f;
+		}
+	}
+	return Recipient->GetActorLocation() + FVector(0.f, 0.f, 20.f);
+}
+
+void UDRHitFeedbackSubsystem::TickWaterOrbs(double Now)
+{
+	for (int32 Index = WaterOrbs.Num() - 1; Index >= 0; --Index)
+	{
+		const FWaterOrb& Orb = WaterOrbs[Index];
+		UNiagaraComponent* Component = Orb.Component.Get();
+		APawn* Recipient = Orb.Recipient.Get();
+		if (!Component || !IsValid(Recipient))
+		{
+			if (Component) Component->DestroyComponent();
+			WaterOrbs.RemoveAtSwap(Index);
+			continue;
+		}
+
+		const float Alpha = static_cast<float>((Now - Orb.StartTime) / Orb.Duration);
+		if (Alpha < 0.f) continue;   // 아직 출발 전 — 몸 근처에서 기다린다
+
+		// 2차 베지어(출발 → 위로 휜 조절점 → 받는 사람). smoothstep 이라 천천히 떠올랐다가 빨려 든다
+		const FVector Target = GetWaterOrbTarget(Recipient);
+		const float U = FMath::Clamp(Alpha, 0.f, 1.f);
+		const float Eased = U * U * (3.f - 2.f * U);
+		const float Inv = 1.f - Eased;
+		const FVector Control = Orb.Start + Orb.Bend;
+		Component->SetWorldLocation(Inv * Inv * Orb.Start + 2.f * Inv * Eased * Control + Eased * Eased * Target);
+
+		if (Alpha < 1.f) continue;
+
+		if (Recipient->IsLocallyControlled())
+		{
+			// 내 몫: 소리만 (팝 이펙트는 카메라 바로 앞이라 화면을 가린다)
+			if (Orb.bPlaySoundOnArrive)
+			{
+				UDRSoundDataAsset::Play2D(Recipient, &UDRSoundDataAsset::WaterGainSound);
+			}
+		}
+		else if (UNiagaraSystem* Pop = Orb.PopVFX.Get())
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), Pop, Target, FRotator::ZeroRotator,
+				FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+		}
+		Component->DestroyComponent();
+		WaterOrbs.RemoveAtSwap(Index);
+	}
+}
+
 void UDRHitFeedbackSubsystem::FreezeMesh(USkeletalMeshComponent* Mesh, double EndTime)
 {
 	if (!IsValid(Mesh)) return;
@@ -168,6 +285,28 @@ void UDRHitFeedbackSubsystem::Tick(float DeltaTime)
 			FrozenMeshes.RemoveAtSwap(Index);
 		}
 	}
+
+	for (int32 Index = ShrinkingMeshes.Num() - 1; Index >= 0; --Index)
+	{
+		const FShrinkingMesh& Shrink = ShrinkingMeshes[Index];
+		USceneComponent* Component = Shrink.Component.Get();
+		if (!Component)
+		{
+			ShrinkingMeshes.RemoveAtSwap(Index);
+			continue;
+		}
+
+		const float Alpha = FMath::Clamp(static_cast<float>((Now - Shrink.StartTime) / Shrink.Duration), 0.f, 1.f);
+		// 처음엔 천천히, 끝에 확 — 먼지 속으로 쏙 빨려 들어가는 느낌 (1 - t²)
+		Component->SetRelativeScale3D(Shrink.StartScale * FMath::Max(0.01f, 1.f - Alpha * Alpha));
+		if (Alpha >= 1.f)
+		{
+			Component->SetVisibility(false, true);
+			ShrinkingMeshes.RemoveAtSwap(Index);
+		}
+	}
+
+	TickWaterOrbs(Now);
 }
 
 void UDRHitFeedbackSubsystem::Deinitialize()
@@ -182,13 +321,22 @@ void UDRHitFeedbackSubsystem::Deinitialize()
 	}
 	FrozenMeshes.Reset();
 	ActiveFlashes.Reset();
+	ShrinkingMeshes.Reset();
+	for (const FWaterOrb& Orb : WaterOrbs)
+	{
+		if (UNiagaraComponent* Component = Orb.Component.Get())
+		{
+			Component->DestroyComponent();
+		}
+	}
+	WaterOrbs.Reset();
 
 	Super::Deinitialize();
 }
 
 bool UDRHitFeedbackSubsystem::IsTickable() const
 {
-	return ActiveFlashes.Num() > 0 || FrozenMeshes.Num() > 0;
+	return ActiveFlashes.Num() > 0 || FrozenMeshes.Num() > 0 || ShrinkingMeshes.Num() > 0 || WaterOrbs.Num() > 0;
 }
 
 TStatId UDRHitFeedbackSubsystem::GetStatId() const

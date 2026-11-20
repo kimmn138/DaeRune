@@ -30,6 +30,9 @@
 #include "Misc/DataValidation.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Combat/DRHitFeedbackSubsystem.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 
 ADREnemy::ADREnemy()
 {
@@ -88,6 +91,94 @@ ADREnemy::ADREnemy()
 	if (HitFlashOverlay.Succeeded())
 	{
 		HitFlashOverlayMaterial = HitFlashOverlay.Object;
+	}
+
+	// 처치 연출 기본 이펙트 (DRFX/Systems 도 DirectoriesToAlwaysCook)
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DeathBurst(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DeathBurst.NS_DRFX_DeathBurst"));
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> CorpsePoof(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_CorpseDust.NS_DRFX_CorpseDust"));
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> WaterOrb(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_WaterOrb.NS_DRFX_WaterOrb"));
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> WaterPop(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_WaterPop.NS_DRFX_WaterPop"));
+	DeathBurstVFX = DeathBurst.Object;
+	CorpsePoofVFX = CorpsePoof.Object;
+	WaterRewardOrbVFX = WaterOrb.Object;
+	WaterRewardPopVFX = WaterPop.Object;
+}
+
+FVector ADREnemy::GetBodyCenter() const
+{
+	const USkeletalMeshComponent* MeshComp = GetMesh();
+	return (MeshComp && MeshComp->IsRegistered()) ? MeshComp->Bounds.Origin : GetActorLocation();
+}
+
+void ADREnemy::MulticastHandleDeath_Implementation(const FVector& DeathImpulse)
+{
+	Super::MulticastHandleDeath_Implementation(DeathImpulse);
+
+	// 머신마다 한 번만 — 복제되는 bDead 대신 자기 플래그로 거른다(bDead 가 멀티캐스트보다 먼저 와도 폭발은 난다)
+	if (bDeathBurstPlayed || !DeathBurstVFX || IsNetMode(NM_DedicatedServer)) return;
+	bDeathBurstPlayed = true;
+	if (!UDRHitFeedbackSubsystem::IsEnabled()) return;
+
+	// 몸 한가운데에 띄우면 불투명한 몸에 가려 별 · 판이 안 보인다 → 이 머신 카메라 쪽 몸 바깥으로 당긴다.
+	// 캡슐 반지름만큼으로는 모자랐다(개 머리 상자가 캡슐보다 앞으로 나와 있다) → 메시 바운드 박스의 그 방향 두께만큼
+	FVector Location = GetBodyCenter();
+	const USkeletalMeshComponent* MeshComp = GetMesh();
+	const APlayerController* LocalPC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+	if (LocalPC && LocalPC->PlayerCameraManager && MeshComp)
+	{
+		const FVector ToCamera = (LocalPC->PlayerCameraManager->GetCameraLocation() - Location).GetSafeNormal();
+		const FVector& Extent = MeshComp->Bounds.BoxExtent;
+		const float Depth = FMath::Abs(ToCamera.X) * Extent.X + FMath::Abs(ToCamera.Y) * Extent.Y + FMath::Abs(ToCamera.Z) * Extent.Z;
+		Location += ToCamera * (Depth + 5.f);
+	}
+
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, DeathBurstVFX, Location, FRotator::ZeroRotator,
+		FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+}
+
+void ADREnemy::LifeSpanExpired()
+{
+	// 시체가 그냥 툭 사라지지 않게 — 모두에게 "펑"을 알리고(먼지 + 몸 줄이기) 그만큼 뒤에 지운다.
+	// 잠자리처럼 떨어진 뒤 수명을 다시 거는 적도 있어 시각은 각 머신이 재지 않고 서버가 정한다
+	if (HasAuthority() && bDead && !bCorpsePoofSent && CorpsePoofDuration > 0.f)
+	{
+		bCorpsePoofSent = true;
+		MulticastCorpsePoof();
+		SetLifeSpan(CorpsePoofDuration);
+		return;
+	}
+	Super::LifeSpanExpired();
+}
+
+void ADREnemy::MulticastCorpsePoof_Implementation()
+{
+	if (IsNetMode(NM_DedicatedServer)) return;
+
+	UWorld* World = GetWorld();
+	UDRHitFeedbackSubsystem* Subsystem = World ? World->GetSubsystem<UDRHitFeedbackSubsystem>() : nullptr;
+	if (!Subsystem || !UDRHitFeedbackSubsystem::IsEnabled()) return;
+
+	if (CorpsePoofVFX)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, CorpsePoofVFX, GetBodyCenter(), FRotator::ZeroRotator,
+			FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+	}
+	Subsystem->PlayCorpseShrink(this, CorpsePoofDuration);
+}
+
+void ADREnemy::MulticastPlayWaterReward_Implementation(const TArray<APawn*>& Recipients)
+{
+	if (IsNetMode(NM_DedicatedServer) || !WaterRewardOrbVFX) return;
+
+	UWorld* World = GetWorld();
+	UDRHitFeedbackSubsystem* Subsystem = World ? World->GetSubsystem<UDRHitFeedbackSubsystem>() : nullptr;
+	if (!Subsystem || !UDRHitFeedbackSubsystem::IsEnabled()) return;
+
+	const FVector Source = GetBodyCenter();
+	const int32 Count = WaterRewardOrbCount * (bIsBoss ? 2 : 1);
+	for (APawn* Recipient : Recipients)
+	{
+		Subsystem->PlayWaterReward(Source, Recipient, Count, WaterRewardOrbVFX, WaterRewardPopVFX);
 	}
 }
 
@@ -869,6 +960,9 @@ void ADREnemy::GrantWaterToPlayers()
 	// 각 플레이어에게 물 지급 GameplayEffect 적용
 	const FDRGameplayTags& GameplayTags = FDRGameplayTags::Get();
 
+	// 실제로 물을 받은 플레이어 — 끝에서 물방울 연출로 보낸다
+	TArray<APawn*> Rewarded;
+
 	for (AActor* Player : PlayersToGrant)
 	{
 		UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Player);
@@ -914,7 +1008,20 @@ void ADREnemy::GrantWaterToPlayers()
 				*SpecHandle.Data.Get(),
 				TargetASC
 			);
+
+			if (WaterAmount > 0.f)
+			{
+				if (APawn* RewardedPawn = Cast<APawn>(Player))
+				{
+					Rewarded.Add(RewardedPawn);
+				}
+			}
 		}
+	}
+
+	if (Rewarded.Num() > 0)
+	{
+		MulticastPlayWaterReward(Rewarded);
 	}
 }
 

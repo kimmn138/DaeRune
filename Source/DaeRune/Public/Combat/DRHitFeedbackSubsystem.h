@@ -8,7 +8,10 @@
 
 class APawn;
 class UCameraShakeBase;
+class UNiagaraComponent;
+class UNiagaraSystem;
 class UPrimitiveComponent;
+class USceneComponent;
 class USkeletalMeshComponent;
 
 /**
@@ -20,6 +23,7 @@ class USkeletalMeshComponent;
  *  - 히트스톱(때린 사람 머신만): 내 1인칭 팔과 맞은 적 메시의 애니 재생 속도(GlobalAnimRateScale)를 잠깐 0 으로.
  *    캐릭터 시간 배율(CustomTimeDilation)은 이동 예측까지 멈춰 서버 보정이 생기므로 쓰지 않는다. 움직임(넉백)은 그대로다
  *  - 흔들림(때린 사람 카메라만): 한 프레임에 여러 마리를 맞히면(범위 공격) 가장 센 것 하나만
+ *  - 처치(ADREnemy 가 부른다): 시체 줄이기(서버가 정한 정리 시각에) · 물 보상 물방울(받은 사람에게 휘어 날아간다)
  *  - 콘솔: dr.HitFeedback 0/1(전체 — 피격음은 그대로) · dr.HitFeedback.HitStopScale · dr.HitFeedback.ShakeScale
  */
 UCLASS()
@@ -40,6 +44,15 @@ public:
 	/** 때린 사람 머신 전용 — Attacker 가 이 머신의 로컬 폰일 때만 히트스톱(1인칭 팔 + 맞은 적) · 카메라 흔들림 */
 	void PlayAttackerFeedback(APawn* Attacker, AActor* Victim, float HitStopDuration,
 		TSubclassOf<UCameraShakeBase> ShakeClass, float ShakeScale);
+
+	/** 시체의 보이는 스켈레탈 메시를 Duration 동안 작게 줄였다가 숨긴다 — 곧 서버가 지운다 (ADREnemy::MulticastCorpsePoof) */
+	void PlayCorpseShrink(AActor* Corpse, float Duration);
+
+	/**
+	 * 처치 물 보상 — Count 개 물방울이 Source 에서 조금씩 어긋나게 출발해 Recipient 에게 휘어 날아간다.
+	 * 이 머신의 내 폰이면 화면 왼쪽 아래(물 게이지 쪽)로 빨려 들고 첫 방울에 물 획득음, 남의 폰이면 몸에 닿을 때 PopVFX
+	 */
+	void PlayWaterReward(const FVector& Source, APawn* Recipient, int32 Count, UNiagaraSystem* OrbVFX, UNiagaraSystem* PopVFX);
 
 	// UTickableWorldSubsystem
 	virtual void Deinitialize() override;
@@ -68,14 +81,41 @@ private:
 		float SavedRate = 1.f;
 	};
 
+	struct FShrinkingMesh
+	{
+		TWeakObjectPtr<USceneComponent> Component;
+		FVector StartScale = FVector::OneVector;
+		double StartTime = 0.0;
+		float Duration = 0.f;
+	};
+
+	struct FWaterOrb
+	{
+		TWeakObjectPtr<UNiagaraComponent> Component;
+		TWeakObjectPtr<APawn> Recipient;
+		TWeakObjectPtr<UNiagaraSystem> PopVFX;
+		FVector Start = FVector::ZeroVector;
+		FVector Bend = FVector::ZeroVector;		// 출발점에서 휘어 오르는 조절점까지
+		double StartTime = 0.0;
+		float Duration = 0.5f;
+		bool bPlaySoundOnArrive = false;
+	};
+
 	/** 애니를 EndTime 까지 멈춘다. 이미 멈춰 있으면 끝나는 시각만 늘린다(원래 속도는 처음 값을 지킨다) */
 	void FreezeMesh(USkeletalMeshComponent* Mesh, double EndTime);
+
+	/** 물방울이 빨려 드는 곳 — 내 폰이면 카메라 앞 왼쪽 아래(물 게이지 쪽), 남의 폰이면 몸통 */
+	FVector GetWaterOrbTarget(const APawn* Recipient) const;
+
+	void TickWaterOrbs(double Now);
 
 	/** 게임 시간 — 일시정지 · slomo 를 따른다 */
 	double GetNow() const;
 
 	TArray<FActiveFlash> ActiveFlashes;
 	TArray<FFrozenMesh> FrozenMeshes;
+	TArray<FShrinkingMesh> ShrinkingMeshes;
+	TArray<FWaterOrb> WaterOrbs;
 
 	uint64 LastShakeFrame = 0;
 	float LastShakeScale = 0.f;

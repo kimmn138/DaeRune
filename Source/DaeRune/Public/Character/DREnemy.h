@@ -174,6 +174,12 @@ public:
 
 	virtual void PreRegisterAllComponents() override;
 
+	/** 죽는 순간 폭발(DeathBurstVFX) — 사망 처리 뒤에 붙인다. 아르마딜로 · 잠자리의 override 도 Super 로 여기를 지난다 */
+	virtual void MulticastHandleDeath_Implementation(const FVector& DeathImpulse) override;
+
+	/** 서버: 시체 수명이 끝나면 바로 지우지 않고 모두에게 "펑"(MulticastCorpsePoof)을 알린 뒤 CorpsePoofDuration 만큼 기다렸다가 지운다 */
+	virtual void LifeSpanExpired() override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void InitAbilityActorInfo() override;
@@ -221,6 +227,43 @@ protected:
 	/** 이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다 */
 	UPROPERTY(EditDefaultsOnly, Category = "VFX|Hit Flash", meta = (ClampMin = "0.0"))
 	float HitFlashMaxDrawDistance = 6000.f;
+
+	// ========== 처치 연출 (죽는 순간 폭발 · 시체 정리 · 물 보상 물방울) ==========
+	// 기본값은 생성자(DRFX/Systems — DirectoriesToAlwaysCook). 비우면 그 연출만 빠진다
+
+	/** 죽는 순간 몸 가운데서 터진다 (모두에게) */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Death")
+	TObjectPtr<UNiagaraSystem> DeathBurstVFX;
+
+	/** 시체 수명이 끝날 때 피어오르는 먼지 — 그동안 몸이 CorpsePoofDuration 에 걸쳐 작아지고 사라진다 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Death")
+	TObjectPtr<UNiagaraSystem> CorpsePoofVFX;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Death", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float CorpsePoofDuration = 0.25f;
+
+	/** 처치 물 보상을 받은 플레이어에게 날아가는 물방울 (머리 + 꼬리 점, 코드가 움직인다) */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Water Reward")
+	TObjectPtr<UNiagaraSystem> WaterRewardOrbVFX;
+
+	/** 물방울이 다른 플레이어 몸에 닿을 때 (내 화면으로 오는 물방울은 소리만 — 카메라 바로 앞이라) */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Water Reward")
+	TObjectPtr<UNiagaraSystem> WaterRewardPopVFX;
+
+	/** 받는 사람 하나당 물방울 수 (보스는 두 배) */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Water Reward", meta = (ClampMin = "1", ClampMax = "12"))
+	int32 WaterRewardOrbCount = 4;
+
+	// 적 하나에 한 번뿐이고 빠지면 연출이 통째로 없어져 Reliable
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastCorpsePoof();
+
+	/** 서버 GrantWaterToPlayers 가 실제로 물을 준 플레이어들 — 각 머신이 이 적에서 그들에게 물방울을 날린다 */
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastPlayWaterReward(const TArray<APawn*>& Recipients);
+
+	/** 몸 가운데 (메시 바운드 중심) — 이펙트 시작점 */
+	FVector GetBodyCenter() const;
 
 	// 액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).
 	// 기본값 10.0 은 기존 하드코딩 값과 동일하므로 기존 적의 동작은 변하지 않는다.
@@ -335,6 +378,12 @@ private:
 	FTimerHandle KnockbackEndTimerHandle;
 
 	bool bPartDropped = false;
+
+	// 서버: 시체 정리 "펑"을 이미 보냈다 — 다음 LifeSpanExpired 는 진짜로 지운다
+	bool bCorpsePoofSent = false;
+
+	// 이 머신에서 사망 폭발을 이미 띄웠다 (복제되는 bDead 와 상관없이 한 번만)
+	bool bDeathBurstPlayed = false;
 
 	// 도발 표시 이펙트 — 처음 걸릴 때 만들고 이후엔 켜고 끄기만 한다
 	UPROPERTY(Transient)
