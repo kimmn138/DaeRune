@@ -64,7 +64,7 @@ public:
 
 	/**
 	 * 이 로봇이 입을 수 있는 옷마다 옷장 칸 아이콘을 찍어 둔다 (Plan(옷장) D-33).
-	 * 옷 메시 하나만, 이 로봇이 입었을 때의 방향 그대로 찍는다 — 메시를 비동기로 올린 뒤 찍고,
+	 * 옷 메시 하나만, 이 로봇이 입었을 때의 방향 그대로 찍는다 — 메시를 비동기로 올린 뒤 옷마다 그려질 준비(PSO · 프록시)를 기다려 찍고,
 	 * ★새로 찍은 것이 있을 때만★ OnReady 를 부른다(이미 다 찍혀 있으면 부르지 않는다).
 	 * 그린 아이콘(PreviewIcon)이 있는 옷 · 스태틱 메시가 없는 옷은 찍지 않는다 — 칸에 이름만 나온다.
 	 */
@@ -144,13 +144,33 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cosmetic|Icon", meta = (ClampMin = "0"))
 	float IconBehindDepth = 20.0f;
 
+	/**
+	 * 옷 하나를 찍기 전에 그 메시가 그려질 준비(셰이더 PSO 컴파일 · 렌더 프록시)를 기다리는 최대 시간(초).
+	 * 패키지 빌드는 PSO 가 컴파일 중인 메시를 아예 그리지 않아(r.PSOPrecache.ProxyCreationWhenPSOReady) 바로 찍으면 빈 그림이 된다.
+	 * 넘기면 그 옷은 이번에 찍지 않고(캐시에 안 넣는다) 다음에 옷장을 열 때 다시 찍는다
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cosmetic|Icon", meta = (ClampMin = "0"))
+	float IconReadyTimeout = 3.0f;
+
 private:
 	void DestroyPreviewCharacter();
 
-	// 로드가 끝난 옷들을 찍어 SkinIcons 에 넣는다. 하나라도 찍었으면 true
-	bool RenderSkinIcons(const TArray<FName>& SkinIds);
+	// 로드가 끝난 옷들을 찍기 시작한다 — 옷 하나씩, 그려질 준비가 되면 찍는다 (TickIconQueue)
+	void StartIconQueue(const TArray<FName>& SkinIds, FSimpleDelegate OnReady);
 
-	UTextureRenderTarget2D* RenderSkinIcon(const FDRSkinDefinition& Skin);
+	// 대기열 한 걸음 (다음 틱마다). 다 찍으면 하나라도 찍었을 때 OnReady
+	void TickIconQueue();
+
+	// 옷 메시를 입은 자리에 놓고 아이콘 카메라를 맞춘다 (아직 찍지 않는다). 찍을 수 없는 옷이면 false
+	bool ArmSkinIcon(const FDRSkinDefinition& Skin);
+
+	// 놓아 둔 옷이 이번 프레임에 그려지는가 — PSO 준비 + 렌더 프록시
+	bool IsArmedIconReady() const;
+
+	// 놓아 둔 옷을 찍는다
+	UTextureRenderTarget2D* CaptureArmedIcon();
+
+	void StopIconQueue();
 
 	// 프리뷰 캐릭터가 기본 각도(BaseYaw)로 섰을 때의 액터 변환 — 드래그로 돌린 각도와 무관하다
 	FTransform GetRestingActorTransform() const;
@@ -167,6 +187,15 @@ private:
 
 	TSharedPtr<FStreamableHandle> IconLoadHandle;
 	uint32 IconRequestGeneration = 0;
+
+	// 찍을 옷 대기열 (StartIconQueue → TickIconQueue)
+	TArray<FName> IconQueue;
+	int32 IconQueueIndex = 0;
+	bool bIconArmed = false;			// 지금 칸의 옷을 놓아 두고 준비를 기다리는 중
+	double IconArmedTime = 0.0;
+	bool bIconQueueRenderedAny = false;
+	FSimpleDelegate IconQueueOnReady;
+	FTimerHandle IconQueueTimer;
 
 	// ShowOnlyActors 를 배경 + 현재 프리뷰 캐릭터로 다시 채운다
 	void RefreshShowOnlyList();

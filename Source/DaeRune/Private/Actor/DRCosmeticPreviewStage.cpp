@@ -19,6 +19,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetRenderingLibrary.h"
 #include "Materials/MaterialInterface.h"
+#include "TimerManager.h"
 #include "DaeRune/DRLogChannels.h"
 #if WITH_EDITOR
 #include "StaticMeshCompiler.h"
@@ -279,6 +280,8 @@ void ADRCosmeticPreviewStage::PrepareSkinIcons(EPlayerCharacterClass CharacterCl
 		IconLoadHandle->CancelHandle();
 		IconLoadHandle.Reset();
 	}
+	// 찍고 있던 대기열도 버린다 — 다른 로봇용이면 방향이 틀리고, 같은 로봇이면 남은 옷이 이번 Pending 에 다시 들어 있다
+	StopIconQueue();
 
 	TWeakObjectPtr<ADRCosmeticPreviewStage> WeakThis(this);
 	IconLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
@@ -288,10 +291,8 @@ void ADRCosmeticPreviewStage::PrepareSkinIcons(EPlayerCharacterClass CharacterCl
 			ADRCosmeticPreviewStage* Self = WeakThis.Get();
 			if (!Self || Self->IconRequestGeneration != Generation || Self->IconClass != CharacterClass) return;
 
-			if (Self->RenderSkinIcons(Pending))
-			{
-				OnReady.ExecuteIfBound();
-			}
+			// 옷 하나씩, 그려질 준비가 되면 찍는다 — 다 찍고 하나라도 찍었으면 OnReady
+			Self->StartIconQueue(Pending, OnReady);
 		}));
 }
 
@@ -303,11 +304,11 @@ UTextureRenderTarget2D* ADRCosmeticPreviewStage::FindSkinIcon(FName SkinId, EPla
 	return Found ? Found->Get() : nullptr;
 }
 
-bool ADRCosmeticPreviewStage::RenderSkinIcons(const TArray<FName>& SkinIds)
+void ADRCosmeticPreviewStage::StartIconQueue(const TArray<FName>& SkinIds, FSimpleDelegate OnReady)
 {
 	const UDRGameInstance* GI = GetGameInstance<UDRGameInstance>();
 	const UDRCosmeticCatalog* Catalog = GI ? GI->GetCosmeticCatalog() : nullptr;
-	if (!Catalog || !IconMeshComponent || !IconCaptureComponent || !CaptureComponent) return false;
+	if (!Catalog || !IconMeshComponent || !IconCaptureComponent || !CaptureComponent) return;
 
 	// 캐릭터 프리뷰와 같은 표시 설정으로 찍는다 — BP 에서 CaptureComponent 를 손봐도 아이콘이 따라간다
 	IconCaptureComponent->ShowFlags = CaptureComponent->ShowFlags;
@@ -334,32 +335,121 @@ bool ADRCosmeticPreviewStage::RenderSkinIcons(const TArray<FName>& SkinIds)
 	FStaticMeshCompilingManager::Get().FinishCompilation(MeshesToFinish);
 #endif
 
-	bool bRenderedAny = false;
-	for (const FName& SkinId : SkinIds)
-	{
-		const FDRSkinDefinition* Skin = Catalog->FindSkin(SkinId);
-		if (!Skin) continue;
+	StopIconQueue();
+	IconQueue = SkinIds;
+	IconQueueIndex = 0;
+	bIconArmed = false;
+	bIconQueueRenderedAny = false;
+	IconQueueOnReady = OnReady;
 
-		if (UTextureRenderTarget2D* Icon = RenderSkinIcon(*Skin))
-		{
-			SkinIcons.Add(SkinId, Icon);
-			bRenderedAny = true;
-		}
-	}
-
-	// CaptureScene 은 그 순간의 장면을 렌더 큐에 넣는다 — 바로 비워도 찍힌 그림은 그대로다
-	IconMeshComponent->SetStaticMesh(nullptr);
-	IconMeshComponent->EmptyOverrideMaterials();
-	IconCaptureComponent->TextureTarget = nullptr;
-
-	return bRenderedAny;
+	TickIconQueue();
 }
 
-UTextureRenderTarget2D* ADRCosmeticPreviewStage::RenderSkinIcon(const FDRSkinDefinition& Skin)
+void ADRCosmeticPreviewStage::StopIconQueue()
+{
+	GetWorldTimerManager().ClearTimer(IconQueueTimer);
+	IconQueue.Reset();
+	IconQueueIndex = 0;
+	bIconArmed = false;
+	IconQueueOnReady.Unbind();
+
+	if (IconMeshComponent)
+	{
+		IconMeshComponent->SetStaticMesh(nullptr);
+		IconMeshComponent->EmptyOverrideMaterials();
+	}
+	if (IconCaptureComponent)
+	{
+		IconCaptureComponent->TextureTarget = nullptr;
+	}
+}
+
+void ADRCosmeticPreviewStage::TickIconQueue()
+{
+	const UDRGameInstance* GI = GetGameInstance<UDRGameInstance>();
+	const UDRCosmeticCatalog* Catalog = GI ? GI->GetCosmeticCatalog() : nullptr;
+	if (!Catalog)
+	{
+		StopIconQueue();
+		return;
+	}
+
+	// 한 틱에 여러 벌을 찍을 수 있다 — 준비된 옷은 바로 찍고 다음 옷을 놓는다. 준비를 기다리는 옷이 생기면 다음 틱으로
+	while (IconQueue.IsValidIndex(IconQueueIndex))
+	{
+		const FName SkinId = IconQueue[IconQueueIndex];
+		const FDRSkinDefinition* Skin = Catalog->FindSkin(SkinId);
+
+		if (!bIconArmed)
+		{
+			if (!Skin || !ArmSkinIcon(*Skin))
+			{
+				++IconQueueIndex;
+				continue;
+			}
+			bIconArmed = true;
+			IconArmedTime = FPlatformTime::Seconds();
+		}
+
+		if (IsArmedIconReady())
+		{
+			// 패키지 빌드에서 PSO 를 기다렸다면 얼마나 기다렸는지 남긴다 (한 프레임 안이면 조용히)
+			const double Waited = FPlatformTime::Seconds() - IconArmedTime;
+			if (Waited > 0.05)
+			{
+				UE_LOG(LogDR, Log, TEXT("[Cosmetic] 옷 아이콘 %s — 그려질 준비까지 %.2f초 기다린 뒤 찍었습니다."), *SkinId.ToString(), Waited);
+			}
+
+			if (UTextureRenderTarget2D* Icon = CaptureArmedIcon())
+			{
+				SkinIcons.Add(SkinId, Icon);
+				bIconQueueRenderedAny = true;
+			}
+		}
+		else if (FPlatformTime::Seconds() - IconArmedTime < IconReadyTimeout)
+		{
+			// 패키지 빌드: 이 옷의 PSO 가 아직 컴파일 중이라 그려지지 않는다 — 다음 틱에 다시 본다
+			IconQueueTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ADRCosmeticPreviewStage::TickIconQueue);
+			return;
+		}
+		else
+		{
+			// 빈 그림을 캐시에 넣지 않는다 — 다음에 옷장을 열 때 다시 찍는다 (칸에는 이름만 나온다)
+			UE_LOG(LogDR, Warning, TEXT("[Cosmetic] 옷 아이콘 %s — %.1f초 안에 그려질 준비가 안 돼 이번엔 찍지 않습니다."),
+				*SkinId.ToString(), IconReadyTimeout);
+		}
+
+		bIconArmed = false;
+		++IconQueueIndex;
+	}
+
+	// 다 찍었다
+	const bool bRenderedAny = bIconQueueRenderedAny;
+	const FSimpleDelegate OnReady = IconQueueOnReady;
+	StopIconQueue();
+
+	if (bRenderedAny)
+	{
+		OnReady.ExecuteIfBound();
+	}
+}
+
+bool ADRCosmeticPreviewStage::IsArmedIconReady() const
+{
+	if (!IconMeshComponent || !IconMeshComponent->GetStaticMesh()) return false;
+
+	// PSO 가 컴파일 중이면 엔진이 렌더 프록시를 만들지 않는다 (에디터는 PSO 프리캐시가 꺼져 늘 false)
+	if (IconMeshComponent->IsPSOPrecaching()) return false;
+
+	// PSO 가 끝나면 다음 프레임 끝에 프록시가 생긴다 — 프록시가 있어야 찍힌다
+	return IconMeshComponent->SceneProxy != nullptr;
+}
+
+bool ADRCosmeticPreviewStage::ArmSkinIcon(const FDRSkinDefinition& Skin)
 {
 	const FDRSkinAttachSpec Spec = Skin.GetThirdPersonFor(IconClass);
 	UStaticMesh* Mesh = Spec.StaticMesh.Get();
-	if (!Mesh) return nullptr;
+	if (!Mesh) return false;
 
 	IconMeshComponent->EmptyOverrideMaterials();
 	IconMeshComponent->SetStaticMesh(Mesh);
@@ -405,20 +495,26 @@ UTextureRenderTarget2D* ADRCosmeticPreviewStage::RenderSkinIcon(const FDRSkinDef
 		HalfSize = FMath::Max3(HalfSize, FMath::Abs(FromCenter | Right), FMath::Abs(FromCenter | Up));
 		NearDepth = FMath::Max(NearDepth, -(FromCenter | Forward));
 	}
-	if (HalfSize <= UE_KINDA_SMALL_NUMBER) return nullptr;
+	if (HalfSize <= UE_KINDA_SMALL_NUMBER) return false;
 
 	const double TanHalfFOV = FMath::Tan(FMath::DegreesToRadians(IconFOV * 0.5));
 	const double Distance = HalfSize / (IconFill * TanHalfFOV) + NearDepth;
 	IconCaptureComponent->SetWorldLocationAndRotation(Center - Forward * Distance, ViewRotation);
+	return true;
+}
 
+UTextureRenderTarget2D* ADRCosmeticPreviewStage::CaptureArmedIcon()
+{
 	// RGBA16f — 알파에 역불투명도가 담긴다(캐릭터 프리뷰와 같은 형식, D-11).
 	// 칸에서는 줄여 그리므로 밉맵을 만든다 — 없으면 가장자리가 깨진다
 	UTextureRenderTarget2D* Target = UKismetRenderingLibrary::CreateRenderTarget2D(
 		this, IconResolution, IconResolution, RTF_RGBA16f, FLinearColor::Black, true);
 	if (!Target) return nullptr;
 
+	// CaptureScene 은 그 순간의 장면을 렌더 큐에 넣는다 — 다음 옷으로 바꿔도 찍힌 그림은 그대로다
 	IconCaptureComponent->TextureTarget = Target;
 	IconCaptureComponent->CaptureScene();
+	IconCaptureComponent->TextureTarget = nullptr;
 
 	return Target;
 }
@@ -474,6 +570,7 @@ void ADRCosmeticPreviewStage::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		IconLoadHandle->CancelHandle();
 		IconLoadHandle.Reset();
 	}
+	StopIconQueue();
 
 	Super::EndPlay(EndPlayReason);
 }
