@@ -3,9 +3,23 @@
 
 #include "UI/HUD/DRHUD.h"
 #include "UI/Widget/DRUserWidget.h"
+#include "UI/Widget/DRDamageVignetteWidget.h"
+#include "Engine/Texture2D.h"
+#include "UObject/ConstructorHelpers.h"
 #include "UI/WidgetController/OverlayWidgetController.h"
 #include "AbilitySystem/DRAbilitySystemLibrary.h"
 #include "Blueprint/UserWidget.h"
+
+ADRHUD::ADRHUD()
+{
+	// C++ 만 참조하는 그림이라 폴더가 DirectoriesToAlwaysCook 에 있다
+	static ConstructorHelpers::FObjectFinder<UTexture2D> VignetteTexture(
+		TEXT("/Game/Blueprints/UI/DamageVignette/T_UI_DamageVignette.T_UI_DamageVignette"));
+	if (VignetteTexture.Succeeded())
+	{
+		DamageVignetteTexture = VignetteTexture.Object;
+	}
+}
 
 UOverlayWidgetController* ADRHUD::GetOverlayWidgetController(const FWidgetControllerParams& WCParams)
 {
@@ -42,6 +56,8 @@ void ADRHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySystem
 
 	// 위젯과 컨트롤러 연결
 	OverlayWidget->SetWidgetController(WidgetController);
+	// 피격 비네트 — 초기값 방송 전에 연결해 첫 체력을 기준으로 잡는다
+	CreateDamageVignette(WidgetController);
 	// 초기 값들을 UI에 브로드캐스트
 	WidgetController->BroadcastInitialValues();
 	// 캐릭터 클래스에 맞는 스킬아이콘 위젯 브로드캐스트
@@ -52,6 +68,21 @@ void ADRHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySystem
 	WidgetController->BroadcastAbilityInfo();
 	// 화면에 위젯 추가
 	Widget->AddToViewport();
+}
+
+void ADRHUD::CreateDamageVignette(UOverlayWidgetController* WidgetController)
+{
+	if (DamageVignetteWidget || !DamageVignetteTexture) return;
+
+	DamageVignetteWidget = CreateWidget<UDRDamageVignetteWidget>(GetOwningPlayerController(), UDRDamageVignetteWidget::StaticClass());
+	if (!DamageVignetteWidget) return;
+
+	DamageVignetteWidget->Setup(DamageVignetteTexture, DamageVignetteColor, DamageVignetteMinOpacity, DamageVignetteMaxOpacity,
+		DamageVignetteFullDamageFraction, DamageVignetteFadeIn, DamageVignetteHold, DamageVignetteFadeOut);
+	DamageVignetteWidget->SetWidgetController(WidgetController);
+
+	// HUD(ZOrder 0) 아래 — 체력 · 조준선이 붉은 막에 덮이지 않게
+	DamageVignetteWidget->AddToViewport(-1);
 }
 
 void ADRHUD::ReleaseOverlayWidgetController()
@@ -72,6 +103,11 @@ void ADRHUD::RebindOverlay(APlayerController* PC, APlayerState* PS, UAbilitySyst
 	UOverlayWidgetController* WidgetController = GetOverlayWidgetController(WidgetControllerParams);
 
 	// 기존 위젯에 새 컨트롤러 연결
+	if (DamageVignetteWidget)
+	{
+		DamageVignetteWidget->SetWidgetController(WidgetController);
+	}
+
 	if (OverlayWidget)
 	{
 		OverlayWidget->SetWidgetController(WidgetController);
@@ -91,6 +127,12 @@ void ADRHUD::RemoveOverlay()
 	}
 
 	ReleaseOverlayWidgetController();
+
+	if (DamageVignetteWidget)
+	{
+		DamageVignetteWidget->RemoveFromParent();
+		DamageVignetteWidget = nullptr;
+	}
 
 	if (CharacterInfoWidget)
 	{

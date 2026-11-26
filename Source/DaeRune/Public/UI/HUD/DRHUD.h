@@ -11,6 +11,8 @@ class UAttributeSet;
 class UAbilitySystemComponent;
 class UOverlayWidgetController;
 class UDRUserWidget;
+class UDRDamageVignetteWidget;
+class UTexture2D;
 class UUserWidget;
 struct FWidgetControllerParams;
 
@@ -23,6 +25,8 @@ class DAERUNE_API ADRHUD : public AHUD
 	GENERATED_BODY()
 	
 public:
+	ADRHUD();
+
 	// OverlayWidgetController 접근자 (싱글톤 패턴)
 	UOverlayWidgetController* GetOverlayWidgetController(const FWidgetControllerParams& WCParams);
 
@@ -76,6 +80,40 @@ private:
 	// 캐싱된 캐릭터 설명창 위젯 인스턴스 (보였다/숨겼다 토글)
 	UPROPERTY()
 	TObjectPtr<UUserWidget> CharacterInfoWidget;
+
+	// ===== 피격 붉은 비네트 (UDRDamageVignetteWidget, HUD 아래에 깐다) =====
+	UPROPERTY()
+	TObjectPtr<UDRDamageVignetteWidget> DamageVignetteWidget;
+
+	// 가장자리로 갈수록 불투명한 흰 그림 (기본 T_UI_DamageVignette). 비우면 비네트를 만들지 않는다
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette")
+	TObjectPtr<UTexture2D> DamageVignetteTexture;
+
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette")
+	FLinearColor DamageVignetteColor = FLinearColor(0.8f, 0.03f, 0.03f, 1.f);
+
+	// 작은 피해의 최대 불투명도
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float DamageVignetteMinOpacity = 0.25f;
+
+	// 큰 피해(최대 체력의 DamageVignetteFullDamageFraction 이상)의 최대 불투명도
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float DamageVignetteMaxOpacity = 0.45f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette", meta = (ClampMin = "0.01", ClampMax = "1.0"))
+	float DamageVignetteFullDamageFraction = 0.25f;
+
+	// 켜지는 시간 · 머무는 시간 · 꺼지는 시간 (초)
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette", meta = (ClampMin = "0.0"))
+	float DamageVignetteFadeIn = 0.06f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette", meta = (ClampMin = "0.0"))
+	float DamageVignetteHold = 0.08f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage Vignette", meta = (ClampMin = "0.01"))
+	float DamageVignetteFadeOut = 0.5f;
+
+	void CreateDamageVignette(UOverlayWidgetController* WidgetController);
 
 	// 현재 캐싱된 위젯이 어떤 캐릭터 클래스용인지 추적 (클래스 변경 시 재생성)
 	EPlayerCharacterClass CachedCharacterInfoClass = EPlayerCharacterClass::Gardener;
