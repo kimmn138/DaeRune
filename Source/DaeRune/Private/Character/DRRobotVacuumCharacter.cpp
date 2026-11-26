@@ -6,6 +6,7 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Components/AudioComponent.h"
+#include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SphereComponent.h"
@@ -72,6 +73,12 @@ ADRRobotVacuumCharacter::ADRRobotVacuumCharacter()
 void ADRRobotVacuumCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (FirstPersonMesh)
+	{
+		FirstPersonMeshBaseRelative = FirstPersonMesh->GetRelativeTransform();
+		bHasFirstPersonMeshBase = true;
+	}
 
 	// 돌진 충돌 감지 바인딩 (판정 자체는 OnCapsuleHit에서 서버 전용으로 수행)
 	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
@@ -177,6 +184,39 @@ void ADRRobotVacuumCharacter::Tick(float DeltaTime)
 	}
 
 	UpdateWalkSound();
+
+	if (IsLocallyControlled())
+	{
+		UpdateFirstPersonMeshLevel();
+	}
+}
+
+void ADRRobotVacuumCharacter::UpdateFirstPersonMeshLevel()
+{
+	UCameraComponent* Camera = GetFollowCamera();
+	if (!bHasFirstPersonMeshBase || !FirstPersonMesh || !Camera) return;
+
+	// 카메라는 붐(길이 0)이 컨트롤 회전을 따라 돌려서 위치는 그대로고 회전만 바뀐다.
+	// 컴포넌트 회전은 붐 틱 전이라 한 프레임 늦을 수 있어 컨트롤 회전을 직접 쓴다
+	const FRotator ViewRotation = GetControlRotation();
+	const float Pitch = FRotator::NormalizeAxis(ViewRotation.Pitch);
+
+	if (bKeepFirstPersonMeshLevelWhenLookingDown && Pitch < 0.f)
+	{
+		const FVector CameraLocation = Camera->GetComponentLocation();
+		const FTransform ViewTransform(ViewRotation, CameraLocation);
+		const FTransform LevelViewTransform(FRotator(0.f, ViewRotation.Yaw, ViewRotation.Roll), CameraLocation);
+
+		// 정면을 볼 때 있을 자리(월드)를 지금 카메라 기준으로 바꿔 넣는다
+		const FTransform Relative = (FirstPersonMeshBaseRelative * LevelViewTransform).GetRelativeTransform(ViewTransform);
+		FirstPersonMesh->SetRelativeLocationAndRotation(Relative.GetLocation(), Relative.GetRotation());
+		bFirstPersonMeshLevelApplied = true;
+	}
+	else if (bFirstPersonMeshLevelApplied)
+	{
+		FirstPersonMesh->SetRelativeLocationAndRotation(FirstPersonMeshBaseRelative.GetLocation(), FirstPersonMeshBaseRelative.GetRotation());
+		bFirstPersonMeshLevelApplied = false;
+	}
 }
 
 void ADRRobotVacuumCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

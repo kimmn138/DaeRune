@@ -88,6 +88,11 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
 	float ViewPitchLimit = 30.f;
 
+	// 1인칭: 아래를 볼 때 청소기 모델을 카메라와 같이 숙이지 않고 정면을 볼 때 자세로 둔다 (2026-11-26).
+	// 모델이 카메라에 붙어 있어 내려다보면 청소기 헤드가 바닥을 뚫었다. 정면 · 위를 볼 때는 그대로 카메라를 따라간다
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Camera")
+	bool bKeepFirstPersonMeshLevelWhenLookingDown = true;
+
 	// ========== 돌진 (이동/충돌 담당 — GA_VacuumDash와 협업) ==========
 
 	// 충돌 발생 시 GA에 통지 (서버에서만 브로드캐스트)
@@ -367,6 +372,15 @@ private:
 
 	// 걷기 루프 갱신 (Tick)
 	void UpdateWalkSound();
+
+	// 1인칭 모델 수평 유지 (Tick, 로컬 조종자만) — bKeepFirstPersonMeshLevelWhenLookingDown
+	void UpdateFirstPersonMeshLevel();
+
+	// BP 에 놓인 1인칭 모델의 카메라 기준 자세 (BeginPlay 에서 기록)
+	FTransform FirstPersonMeshBaseRelative;
+	bool bHasFirstPersonMeshBase = false;
+	// 지금 보정된 자세를 쓰는 중 (정면으로 돌아오면 한 번 원래 자세로 되돌린다 — 시작 연출 팔 올리기와 겹치지 않게 평소엔 손대지 않는다)
+	bool bFirstPersonMeshLevelApplied = false;
 
 	// 사망 · 파괴 시 모든 루프 정지
 	void StopAllLoopSounds();
