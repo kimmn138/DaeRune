@@ -15,6 +15,7 @@
 #include "GameFramework/RotatingMovementComponent.h"
 #include "Interaction/CombatInterface.h"
 #include "Interaction/DRProximityHitOnly.h"
+#include "TimerManager.h"
 
 ADRBellBoyHatProjectile::ADRBellBoyHatProjectile()
 {
@@ -30,12 +31,24 @@ ADRBellBoyHatProjectile::ADRBellBoyHatProjectile()
 	ProjectileMovement->InitialSpeed = 1400.f;
 	ProjectileMovement->MaxSpeed = 1400.f;
 	ProjectileMovement->ProjectileGravityScale = 0.35f;       // 아무도 안 맞으면 바닥으로 떨어진다
+
+	// 벽 · 바닥(WorldStatic = BlockingVolume · 자동문 — 맵 메시는 Projectile 을 무시한다)과는 블록으로 부딪혀 튕기고 미끄러진다.
+	// WorldDynamic · Pawn 은 부모 설정(오버랩) 그대로 — 캐릭터 판정 · 클렌저 사이트 · 다른 바닥 모자 구는 예전 경로
+	Sphere->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	ProjectileMovement->bShouldBounce = true;
 }
 
 void ADRBellBoyHatProjectile::BeginPlay()
 {
 	Super::BeginPlay();
 	SpinComponent->SetUpdatedComponent(HatMesh);   // 연출이라 모든 머신에서. 루트를 돌리면 비행 방향이 틀어진다
+
+	// 튕김은 모든 머신이 시뮬레이션한다 (서버 위치가 복제로 덮어쓴다) — 멈춤 판정 · 픽업은 서버만
+	ProjectileMovement->Bounciness = Bounciness;
+	ProjectileMovement->Friction = SlideFriction;
+	ProjectileMovement->BounceVelocityStopSimulatingThreshold = StopSpeed;
+	ProjectileMovement->OnProjectileBounce.AddUniqueDynamic(this, &ADRBellBoyHatProjectile::HandleBounce);
+	ProjectileMovement->OnProjectileStop.AddUniqueDynamic(this, &ADRBellBoyHatProjectile::HandleStop);
 
 	// ★Plan5(모자칩)★ 던진 벨보이의 칩을 1회 해석 — 판정이 서버 전용이라 서버만 (Plan5 D-5).
 	// 클라의 DamageEffectParams 는 복제되지 않아 비어 있다
@@ -143,6 +156,54 @@ FVector ADRBellBoyHatProjectile::GetSurfaceDropLocation(bool bFromSweep, const F
 		if (ADRBellBoyHatPickup::IsSurfaceHit(Hit)) return Hit.Location;   // 표면에 닿는 순간의 구 중심 — 벽 밖
 	}
 	return HatLocation;   // 사이에 표면이 없다 = 모자가 벽 안이 아니다
+}
+
+void ADRBellBoyHatProjectile::HandleBounce(const FHitResult& ImpactResult, const FVector& ImpactVelocity)
+{
+	if (bResolved) return;
+
+	// 벽에 붙어 던져 스폰부터 벽 안이었다 — 튕길 수 없으니 예전처럼 벽 밖 발치에 놓는다
+	if (ImpactResult.bStartPenetrating)
+	{
+		if (HasAuthority())
+		{
+			bResolved = true;
+			DropAsPickup(GetSurfaceDropLocation(false, ImpactResult));
+		}
+		return;
+	}
+
+	ProjectileMovement->ProjectileGravityScale = GravityScaleAfterBounce;
+
+	if (HasAuthority() && !bTouchedSurface)
+	{
+		bTouchedSurface = true;
+		GetWorldTimerManager().SetTimer(SettleTimerHandle, this, &ADRBellBoyHatProjectile::SettleAsPickup, MaxSettleTime, false);
+	}
+}
+
+void ADRBellBoyHatProjectile::HandleStop(const FHitResult& ImpactResult)
+{
+	SettleAsPickup();
+}
+
+void ADRBellBoyHatProjectile::SettleAsPickup()
+{
+	if (!HasAuthority() || bResolved) return;
+	bResolved = true;
+	GetWorldTimerManager().ClearTimer(SettleTimerHandle);
+	DropAsPickup(GetActorLocation());   // 멈춘 구 중심 — 바닥 위 반지름만큼, 벽 밖
+}
+
+void ADRBellBoyHatProjectile::LifeSpanExpired()
+{
+	// 표면에 닿은 뒤 굴러다니다 수명이 다했으면 사라지지 말고 그 자리에 놓는다
+	if (HasAuthority() && bTouchedSurface && !bResolved)
+	{
+		SettleAsPickup();
+		return;
+	}
+	Super::LifeSpanExpired();
 }
 
 void ADRBellBoyHatProjectile::HandleEnemyHit(AActor* Target)

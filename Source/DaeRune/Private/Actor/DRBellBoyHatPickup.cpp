@@ -12,10 +12,13 @@
 #include "Engine/World.h"
 #include "Interaction/CombatInterface.h"
 #include "TimerManager.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 
 ADRBellBoyHatPickup::ADRBellBoyHatPickup()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;   // 떠서 도는 연출 (전용 서버는 BeginPlay 에서 끈다)
 	bReplicates = true;   // 서버가 스폰, 모든 클라가 본다 (움직이지 않으므로 이동 복제는 끈 채로)
 
 	PickupSphere = CreateDefaultSubobject<USphereComponent>(TEXT("PickupSphere"));
@@ -30,6 +33,28 @@ ADRBellBoyHatPickup::ADRBellBoyHatPickup()
 	HatMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HatMesh"));
 	HatMesh->SetupAttachment(PickupSphere);
 	HatMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	GlowVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("GlowVFX"));
+	GlowVFX->SetupAttachment(PickupSphere);
+	GlowVFX->SetRelativeLocation(FVector(0.f, 0.f, 25.f));
+	// C++ 만 참조 — DRFX/Systems 는 DirectoriesToAlwaysCook
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> GlowAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_HatGlow.NS_DRFX_HatGlow"));
+	if (GlowAsset.Succeeded())
+	{
+		GlowVFX->SetAsset(GlowAsset.Object);
+	}
+}
+
+void ADRBellBoyHatPickup::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!HatMesh) return;
+
+	HoverAge += DeltaSeconds;
+	const float Rise = RiseTime > 0.f ? FMath::InterpEaseOut(0.f, 1.f, FMath::Clamp(HoverAge / RiseTime, 0.f, 1.f), 2.f) : 1.f;
+	const float Bob = FMath::Sin(HoverAge * UE_TWO_PI / FMath::Max(BobPeriod, 0.1f)) * BobAmplitude;
+	HatMesh->SetRelativeLocation(HatMeshBaseLocation + FVector(0.f, 0.f, (HoverHeight + Bob) * Rise));
+	HatMesh->AddRelativeRotation(FRotator(0.f, SpinSpeed * DeltaSeconds, 0.f));
 }
 
 ADRBellBoyHatPickup* ADRBellBoyHatPickup::SpawnOnGround(UWorld* World, TSubclassOf<ADRBellBoyHatPickup> PickupClass,
@@ -99,6 +124,16 @@ void ADRBellBoyHatPickup::InitThrower(AActor* InThrower, UAbilitySystemComponent
 void ADRBellBoyHatPickup::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (HatMesh)
+	{
+		HatMeshBaseLocation = HatMesh->GetRelativeLocation();
+	}
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		SetActorTickEnabled(false);
+	}
+
 	if (!HasAuthority()) return;
 
 	// 10초(모자칩③ 18초) 뒤 서버가 Destroy → 복제. InitThrower 없이 스폰된 픽업은 LifeTime 그대로
