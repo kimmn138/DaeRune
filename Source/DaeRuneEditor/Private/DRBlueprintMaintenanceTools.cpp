@@ -124,6 +124,42 @@ int32 UDRBlueprintMaintenanceTools::RemoveNodesByName(UBlueprint* Blueprint, con
 	return ToRemove.Num();
 }
 
+bool UDRBlueprintMaintenanceTools::SetPinDefaultValue(UBlueprint* Blueprint, const FString& NodeName, FName PinName, const FString& Value)
+{
+	if (!Blueprint) return false;
+
+	for (UEdGraph* Graph : GetGraphs(Blueprint))
+	{
+		if (!Graph) continue;
+		for (UEdGraphNode* Node : Graph->Nodes)
+		{
+			if (!Node || Node->GetName() != NodeName) continue;
+
+			UEdGraphPin* Pin = Node->FindPin(PinName, EGPD_Input);
+			if (!Pin || Pin->LinkedTo.Num() > 0)
+			{
+				UE_LOG(LogDR, Warning, TEXT("[BPMaintenance] %s.%s: 핀 %s 이 없거나 연결돼 있다"), *Blueprint->GetName(), *NodeName, *PinName.ToString());
+				return false;
+			}
+
+			const UEdGraphSchema* Schema = Graph->GetSchema();
+			Node->Modify();
+			if (Schema)
+			{
+				Schema->TrySetDefaultValue(*Pin, Value);
+			}
+			else
+			{
+				Pin->DefaultValue = Value;
+			}
+			UE_LOG(LogDR, Display, TEXT("[BPMaintenance] %s.%s: %s = %s"), *Blueprint->GetName(), *NodeName, *PinName.ToString(), *Pin->DefaultValue);
+			FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool UDRBlueprintMaintenanceTools::RemoveMemberVariable(UBlueprint* Blueprint, FName VariableName)
 {
 	if (!Blueprint || FBlueprintEditorUtils::FindNewVariableIndex(Blueprint, VariableName) == INDEX_NONE)

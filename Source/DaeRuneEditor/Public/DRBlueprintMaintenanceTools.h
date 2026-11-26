@@ -36,6 +36,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
 	static int32 RemoveNodesByName(UBlueprint* Blueprint, const TArray<FString>& NodeNames);
 
+	/**
+	 * 노드(오브젝트 이름)의 입력 핀 기본값을 바꾼다 — 연결되지 않은 핀만 (예: Play Animation 의 PlaybackSpeed).
+	 * 값은 핀 기본값 문자열 그대로("1.25", "true", 열거자 이름). 바꿨으면 true (컴파일 · 저장은 따로)
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool SetPinDefaultValue(UBlueprint* Blueprint, const FString& NodeName, FName PinName, const FString& Value);
+
 	/** BP 멤버 변수를 지운다 (그 변수를 읽고 쓰는 노드는 먼저 지울 것). 없으면 false */
 	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
 	static bool RemoveMemberVariable(UBlueprint* Blueprint, FName VariableName);
