@@ -168,6 +168,9 @@ public:
 	// 대기실 상태 플래그 (ViewTarget 복원 차단용)
 	bool bIsInWaitingRoom = false;
 
+	// LeaveToMainMenu 를 이미 시작했다 (세션 정리 콜백 대기 중 중복 방지 — 레벨을 떠나면 PC 와 함께 사라진다)
+	bool bIsLeavingToMainMenu = false;
+
 	// 현재 관전 중인 플레이어 인덱스
 	int32 CurrentSpectatedPlayerIndex = 0;
 
@@ -453,6 +456,13 @@ public:
 	 */
 	UFUNCTION(BlueprintPure, Category = "Character Selection")
 	bool CanChangeCharacterInLobby() const;
+
+	/**
+	 * 이 머신의 플레이어를 메인 메뉴로 내보낸다 (로비 나가는 문 — ADRLobbyExitDoor).
+	 * 세션을 정리하고 이동한다(UMultiplayerSessionsSubsystem::LeaveServer) — ★호스트면 방이 닫혀 모두 끊긴다★
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Lobby")
+	void LeaveToMainMenu();
 
 	// Seamless Travel 시 PlayerState 값 유실 방지용 캐시
 	EPlayerCharacterClass GetCachedSelectedClass() const { return CachedSelectedClass; }

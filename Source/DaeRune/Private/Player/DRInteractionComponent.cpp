@@ -2,6 +2,7 @@
 
 
 #include "Player/DRInteractionComponent.h"
+#include "Actor/DRLobbyExitDoor.h"
 #include "Player/DRPlayerController.h"
 #include "Character/DRCharacter.h"
 #include "Character/DRRobotVacuumCharacter.h"
@@ -208,6 +209,8 @@ void UDRInteractionComponent::TickDetection(float DeltaTime)
 	// 스테이지2 상호작용 프롭 · 열차 좌석 — 오버랩 집합 없이 광선 거리로만 판정한다 (Plan6 §5.5 · §5.5-b)
 	SetCurrentDetectedInteractable(FindProp(), CurrentDetectedProp);
 	SetCurrentDetectedInteractable(FindTrainCar(), CurrentDetectedCar);
+	// 로비 나가는 문도 같은 방식 (조준선 연동이 없어 그냥 넣는다)
+	CurrentDetectedExitDoor = FindExitDoor();
 
 	// 감지 결과 · 부품 운반 · 탑승 상태로 화면 안내를 다시 정한다
 	RefreshPrompt();
@@ -355,6 +358,16 @@ ADRS2TrainCar* UDRInteractionComponent::FindTrainCar() const
 	return (HitCar && HitCar->CanBeBoardedBy(DRCharacter)) ? HitCar : nullptr;
 }
 
+ADRLobbyExitDoor* UDRInteractionComponent::FindExitDoor() const
+{
+	// 부품을 든 채로는 F 가 떨어뜨리기다 — 문을 봐도 나가지 않는다
+	const ADRCharacter* DRCharacter = GetOwnerController()->GetPawn<ADRCharacter>();
+	if (!DRCharacter || DRCharacter->IsCarryingPart()) return nullptr;
+
+	const FHitResult* Hit = GetInteractionViewBlockingHit();
+	return Hit ? Cast<ADRLobbyExitDoor>(Hit->GetActor()) : nullptr;
+}
+
 // ========================= 화면 안내 =========================
 
 namespace DRInteractionComponent
@@ -417,11 +430,12 @@ FDRInteractionPrompt UDRInteractionComponent::BuildPrompt() const
 		return Prompt;
 	}
 
-	// 부품 줍기 → 청소기 탑승 → 열차 칸 탑승 → 스테이지2 프롭 → 범위 장치(OnInteractPressed)
+	// 부품 줍기 → 청소기 탑승 → 열차 칸 탑승 → 스테이지2 프롭 → 로비 나가는 문 → 범위 장치(OnInteractPressed)
 	const AActor* Target = CurrentDetectedPart ? CurrentDetectedPart.Get()
 		: CurrentDetectedMount ? CurrentDetectedMount.Get()
 		: CurrentDetectedCar ? CurrentDetectedCar.Get()
 		: CurrentDetectedProp ? CurrentDetectedProp.Get()
+		: CurrentDetectedExitDoor ? static_cast<const AActor*>(CurrentDetectedExitDoor.Get())
 		: GetStationInRange(DRCharacter);
 	if (Target)
 	{

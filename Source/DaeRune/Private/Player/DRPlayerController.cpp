@@ -8,6 +8,7 @@
 #include "UI/Widget/DRUpgradeScreenWidget.h"
 #include "UI/Widget/DRStageSelectScreenWidget.h"
 #include "UI/Widget/DRCharacterSelectScreenWidget.h"
+#include "Actor/DRLobbyExitDoor.h"
 #include "Character/DRRobotVacuumCharacter.h"
 #include "Game/DRProgressionConfig.h"
 #include "AbilitySystemBlueprintLibrary.h"
@@ -1433,6 +1434,13 @@ void ADRPlayerController::HandleInteract()
 		return;
 	}
 
+	// 로비 나가는 문 — 이 머신에서 바로 나간다 (서버 요청 없음)
+	if (ADRLobbyExitDoor* ExitDoor = InteractionComponent->GetDetectedExitDoor())
+	{
+		ExitDoor->UseDoor(this);
+		return;
+	}
+
 	OnInteractPressed.Broadcast();
 }
 
@@ -2247,6 +2255,27 @@ bool ADRPlayerController::CanChangeCharacterInLobby() const
 
 	// 청소기를 타고 있거나 열차 좌석이면 안 된다 (몸이 사라지면 탑승 연결이 끊어진 채로 남는다)
 	return !DRCharacter->IsMounted() && !DRCharacter->IsSeatedOnTrain();
+}
+
+void ADRPlayerController::LeaveToMainMenu()
+{
+	if (!IsLocalController() || bIsLeavingToMainMenu) return;
+	bIsLeavingToMainMenu = true;	// 세션 정리 콜백을 기다리는 동안 F 를 다시 눌러도 한 번만
+
+	// 열린 화면 · 안내를 내린다 (곧 레벨을 떠난다)
+	CloseScreen(ActiveScreen, true);
+	InteractionComponent->HidePrompt();
+
+	UMultiplayerSessionsSubsystem* Subsystem = GetGameInstance() ? GetGameInstance()->GetSubsystem<UMultiplayerSessionsSubsystem>() : nullptr;
+	if (Subsystem)
+	{
+		Subsystem->LeaveServer();
+	}
+	else
+	{
+		// 세션 서브시스템이 없는 환경 — 메인 메뉴 맵을 바로 연다
+		UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenu")));
+	}
 }
 
 void ADRPlayerController::ServerRequestSelectClass_Implementation(EPlayerCharacterClass NewClass)

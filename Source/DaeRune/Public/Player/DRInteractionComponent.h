@@ -12,6 +12,7 @@ class ADRPlayerController;
 class ADRCharacter;
 class ADRCleanserPart;
 class ADRCleanserSite;
+class ADRLobbyExitDoor;
 class ADRRobotVacuumCharacter;
 class ADRS2InteractProp;
 class ADRS2TrainCar;
@@ -60,6 +61,7 @@ public:
 	AActor* GetDetectedMount() const { return CurrentDetectedMount; }
 	AActor* GetDetectedProp() const { return CurrentDetectedProp; }
 	AActor* GetDetectedTrainCar() const { return CurrentDetectedCar; }
+	ADRLobbyExitDoor* GetDetectedExitDoor() const { return CurrentDetectedExitDoor; }
 
 protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -99,6 +101,7 @@ private:
 	ADRRobotVacuumCharacter* FindMount() const;
 	ADRS2InteractProp* FindProp() const;
 	ADRS2TrainCar* FindTrainCar() const;
+	ADRLobbyExitDoor* FindExitDoor() const;
 
 	// ===== 시점 광선 (감지 주기마다 1회) =====
 	bool GetInteractionViewRay(FVector& OutStart, FVector& OutEnd) const;
@@ -136,6 +139,10 @@ private:
 	// 열차 좌석 (Plan6 §5.5)
 	UPROPERTY()
 	TObjectPtr<AActor> CurrentDetectedCar;
+
+	// 로비 나가는 문 — 광선 거리로만 판정 (상호작용은 로컬)
+	UPROPERTY()
+	TObjectPtr<ADRLobbyExitDoor> CurrentDetectedExitDoor;
 
 	// ===== 화면 안내 =====
 
