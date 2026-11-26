@@ -127,6 +127,14 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
 	TObjectPtr<UStaticMeshComponent> DashVFXMesh;
 
+	// 돌진 중 바닥을 긁고 지나간 자리에 남는 먼지 (NS_DRFX_DashDust, 월드 공간) — 땅에 붙어 있을 때만 (2026-11-26)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
+	TObjectPtr<class UNiagaraComponent> DashDustVFX;
+
+	// 돌진 중 몸 둘레를 앞에서 뒤로 흐르는 빛 줄기 (NS_DRFX_DashSpeedLines, 로컬 공간) — 1인칭에서는 카메라를 스쳐 가려 OwnerNoSee
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
+	TObjectPtr<class UNiagaraComponent> DashSpeedLinesVFX;
+
 	// GA가 지속 돌진 시작/종료 시 호출 (서버) — 복제 플래그 + State.RobotVacuum.SustainedDash 태그 동기화
 	void SetSustainedDash(bool bEnabled);
 
@@ -267,6 +275,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Dash")
 	TObjectPtr<USoundBase> DashImpactSound;
 
+	// 돌진 충돌 때 앞쪽 충돌 지점에서 튀는 파편 (NS_DRFX_DashImpact — 사망 폭발 복제) · 비우면 없음
+	UPROPERTY(EditDefaultsOnly, Category = "Dash")
+	TObjectPtr<class UNiagaraSystem> DashImpactEffect;
+
 	// ---------- 사운드 (BP_DRVacuumCleaner 기본값으로 지정) ----------
 
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
@@ -372,6 +384,9 @@ private:
 
 	// 걷기 루프 갱신 (Tick)
 	void UpdateWalkSound();
+
+	// 돌진 먼지 · 빛 줄기 켜고 끄기 (Tick · OnRep 공용 — 먼지는 땅에 붙어 있을 때만)
+	void UpdateDashTrailVFX();
 
 	// 1인칭 모델 수평 유지 (Tick, 로컬 조종자만) — bKeepFirstPersonMeshLevelWhenLookingDown
 	void UpdateFirstPersonMeshLevel();

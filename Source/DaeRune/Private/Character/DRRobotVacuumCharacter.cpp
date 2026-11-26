@@ -7,6 +7,10 @@
 #include "Animation/AnimMontage.h"
 #include "Components/AudioComponent.h"
 #include "Camera/CameraComponent.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SphereComponent.h"
@@ -65,6 +69,25 @@ ADRRobotVacuumCharacter::ADRRobotVacuumCharacter()
 	DashVFXMesh->SetCastShadow(false);
 	DashVFXMesh->SetOwnerNoSee(true);
 	DashVFXMesh->SetHiddenInGame(true);
+
+	// 돌진 먼지 · 빛 줄기 — 캡슐(앞 = +X, 원점 = 몸 가운데)에 붙인다. 에셋은 C++ 만 참조해 DRFX/Systems 가 DirectoriesToAlwaysCook
+	DashDustVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashDustVFX"));
+	DashDustVFX->SetupAttachment(GetCapsuleComponent());
+	DashDustVFX->SetRelativeLocation(FVector(-40.f, 0.f, -44.f));   // 몸 뒤쪽 바닥 (캡슐 반높이 49)
+	DashDustVFX->SetAutoActivate(false);
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashDustAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashDust.NS_DRFX_DashDust"));
+	if (DashDustAsset.Succeeded()) DashDustVFX->SetAsset(DashDustAsset.Object);
+
+	DashSpeedLinesVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashSpeedLinesVFX"));
+	DashSpeedLinesVFX->SetupAttachment(GetCapsuleComponent());
+	DashSpeedLinesVFX->SetRelativeLocation(FVector(10.f, 0.f, -5.f));
+	DashSpeedLinesVFX->SetAutoActivate(false);
+	DashSpeedLinesVFX->SetOwnerNoSee(true);
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashLinesAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashSpeedLines.NS_DRFX_DashSpeedLines"));
+	if (DashLinesAsset.Succeeded()) DashSpeedLinesVFX->SetAsset(DashLinesAsset.Object);
+
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashImpactAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashImpact.NS_DRFX_DashImpact"));
+	if (DashImpactAsset.Succeeded()) DashImpactEffect = DashImpactAsset.Object;
 
 	// 껍질 메시(구체) · 재질(Flames_Mat)과 사운드 큐는 BP_DRVacuumCleaner 기본값으로 넣는다
 	// (큐가 감쇠(SA_Short) · 사운드 클래스(SC_SFX) · 루프 여부를 들고 있다)
@@ -184,6 +207,12 @@ void ADRRobotVacuumCharacter::Tick(float DeltaTime)
 	}
 
 	UpdateWalkSound();
+
+	// 돌진 중 점프 · 낙하하면 먼지만 끈다 (켜고 끄는 건 상태가 바뀔 때만 일어난다)
+	if (bIsDashing)
+	{
+		UpdateDashTrailVFX();
+	}
 
 	if (IsLocallyControlled())
 	{
@@ -534,6 +563,27 @@ void ADRRobotVacuumCharacter::RefreshTagDrivenVFX()
 	{
 		DashVFXMesh->SetHiddenInGame(!(bIsDashing && !bDead));
 	}
+
+	UpdateDashTrailVFX();
+}
+
+void ADRRobotVacuumCharacter::UpdateDashTrailVFX()
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+
+	const bool bDashOn = bIsDashing && !bDead;
+	const UCharacterMovementComponent* Move = GetCharacterMovement();
+	const bool bGrounded = Move && Move->IsMovingOnGround();
+
+	// Deactivate = 새로 뿜지 않고 남은 입자는 수명대로 사라진다 (돌진이 끝나도 먼지가 툭 꺼지지 않게)
+	auto SetActive = [](UNiagaraComponent* Comp, bool bOn)
+	{
+		if (!Comp) return;
+		if (bOn && !Comp->IsActive()) Comp->Activate(true);
+		else if (!bOn && Comp->IsActive()) Comp->Deactivate();
+	};
+	SetActive(DashDustVFX, bDashOn && bGrounded);
+	SetActive(DashSpeedLinesVFX, bDashOn);
 }
 
 void ADRRobotVacuumCharacter::SetSustainedDash(bool bEnabled)
@@ -704,9 +754,20 @@ void ADRRobotVacuumCharacter::NotifyDashPassThrough(ADREnemy* Enemy, const FHitR
 void ADRRobotVacuumCharacter::MulticastPlayDashImpactSound_Implementation(FVector_NetQuantize Location)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
-	if (!DashImpactSound) return;
 
-	UGameplayStatics::PlaySoundAtLocation(this, DashImpactSound, Location);
+	if (DashImpactSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, DashImpactSound, Location);
+	}
+
+	// 파편은 몸 앞 충돌면에서 바깥(뒤쪽)으로 튄다 — Location 은 청소기 위치라 캡슐 반지름만큼 앞으로
+	if (DashImpactEffect)
+	{
+		const FVector Forward = GetActorForwardVector();
+		const float Radius = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleRadius() : 45.f;
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, DashImpactEffect, FVector(Location) + Forward * (Radius + 5.f),
+			(-Forward).Rotation());
+	}
 }
 
 void ADRRobotVacuumCharacter::MulticastPlayDashBrakeSound_Implementation()
