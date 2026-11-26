@@ -34,6 +34,7 @@ public:
 	virtual FText GetInteractionPromptText(const ADRCharacter* Interactor, bool& bOutUsable) const override;
 
 protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -48,6 +49,21 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBoxComponent> InteractionBox;
+
+	/**
+	 * 장치 몸통 충돌 (단순 박스) — 걸어서 장치 속으로 들어가지 않게 폰 · 물체를 막는다. 시선 광선(Visibility)과 카메라는 막지 않는다.
+	 * bFitCollisionToMesh 면 루트 메시의 바운드에 자동으로 맞추고, 메시가 없는 장치(옷장 — 모양이 레벨 메시)는
+	 * 레벨에 놓인 인스턴스에서 상대 위치 · 크기를 직접 지정한다. 크기가 0 이면 충돌을 끈다
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UBoxComponent> CollisionBox;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Station|Collision")
+	bool bFitCollisionToMesh = true;
+
+	// 메시 바운드에 더하는 여유 (메시 공간, 음수면 안쪽으로)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Station|Collision")
+	FVector CollisionPadding = FVector::ZeroVector;
 
 	// 화면 상호작용 안내 — 쓸 수 있을 때 (F = 화면 열기)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Station")
@@ -88,4 +104,7 @@ private:
 
 	// 델리게이트 바인딩 해제 + 화면 안내 해제
 	void ClearLocalController();
+
+	// 몸통 충돌 박스를 메시에 맞추고 켜고 끈다 (OnConstruction · BeginPlay)
+	void UpdateCollisionBox();
 };

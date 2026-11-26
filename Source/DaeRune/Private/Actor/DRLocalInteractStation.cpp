@@ -4,6 +4,8 @@
 #include "Actor/DRLocalInteractStation.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/CollisionProfile.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "Player/DRPlayerController.h"
 #include "Player/DRInteractionComponent.h"
@@ -21,6 +23,38 @@ ADRLocalInteractStation::ADRLocalInteractStation()
 	InteractionBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	InteractionBox->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionBox->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+
+	// 몸통 충돌 — 크기는 UpdateCollisionBox 가 정한다 (붙이는 곳은 CreateStationRootMesh)
+	CollisionBox = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionBox"));
+	CollisionBox->SetBoxExtent(FVector::ZeroVector);
+	CollisionBox->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	CollisionBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);	// 시선 광선(상호작용 감지)은 통과
+	CollisionBox->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);		// 시작 연출 카메라 경로 트레이스도
+	CollisionBox->SetGenerateOverlapEvents(false);
+	CollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void ADRLocalInteractStation::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	UpdateCollisionBox();
+}
+
+void ADRLocalInteractStation::UpdateCollisionBox()
+{
+	if (!CollisionBox) return;
+
+	// 메시에 맞춘다 — 박스는 메시에 붙어 있어 메시 배율이 그대로 먹으므로 메시 공간 바운드를 쓴다
+	const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(GetRootComponent());
+	if (bFitCollisionToMesh && Mesh && Mesh->GetStaticMesh())
+	{
+		const FBox Bounds = Mesh->GetStaticMesh()->GetBoundingBox();
+		CollisionBox->SetRelativeLocation(Bounds.GetCenter());
+		CollisionBox->SetBoxExtent(Bounds.GetExtent() + CollisionPadding, false);
+	}
+
+	const bool bHasSize = !CollisionBox->GetUnscaledBoxExtent().IsNearlyZero(1.f);
+	CollisionBox->SetCollisionEnabled(bHasSize ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 }
 
 UStaticMeshComponent* ADRLocalInteractStation::CreateStationRootMesh(FName MeshName)
@@ -30,6 +64,7 @@ UStaticMeshComponent* ADRLocalInteractStation::CreateStationRootMesh(FName MeshN
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	InteractionBox->SetupAttachment(RootComponent);
+	CollisionBox->SetupAttachment(RootComponent);
 	return Mesh;
 }
 
@@ -42,6 +77,9 @@ FText ADRLocalInteractStation::GetInteractionPromptText(const ADRCharacter* Inte
 void ADRLocalInteractStation::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// 쿡된 레벨은 OnConstruction 을 다시 돌리지 않는다 — 메시 · 인스턴스 값으로 한 번 더 맞춘다
+	UpdateCollisionBox();
 
 	// 오버랩은 각 머신 로컬로 판정한다 (화면이 로컬 UI라 서버 권한이 필요 없다)
 	InteractionBox->OnComponentBeginOverlap.AddDynamic(this, &ADRLocalInteractStation::OnBoxBeginOverlap);
