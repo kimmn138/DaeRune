@@ -1454,5 +1454,8 @@ bool UDRAbilitySystemLibrary::CanPayWaterCost(const UAbilitySystemComponent* ASC
 bool UDRAbilitySystemLibrary::LineTraceWorldGeometry(const UWorld* World, FHitResult& OutHit, const FVector& Start,
 	const FVector& End, const FCollisionQueryParams& Params)
 {
-	return World && World->LineTraceSingleByObjectType(OutHit, Start, End, FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+	// WorldStatic 채널 트레이스 + WorldStatic 오브젝트만 응답 — 트리거처럼 WorldStatic 채널을 무시 · 오버랩하는 것은 벽이 아니다
+	FCollisionResponseParams ResponseParams(ECR_Ignore);
+	ResponseParams.CollisionResponse.SetResponse(ECC_WorldStatic, ECR_Block);
+	return World && World->LineTraceSingleByChannel(OutHit, Start, End, ECC_WorldStatic, Params, ResponseParams);
 }

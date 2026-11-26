@@ -548,6 +548,9 @@ public:
 	 * 지형 · 벽만 보는 라인 트레이스 (WorldStatic 오브젝트만).
 	 * ★Visibility 채널을 쓰면 안 된다★ — 스테이지의 벽인 BlockingVolume(InvisibleWall 프로필)은 Visibility 를 무시해 관통하고,
 	 * 반대로 적 메시 · 히트박스는 Visibility 를 막아 다른 적 뒤의 대상이 가려진다.
+	 * ★WorldStatic 이면서 WorldStatic 을 막는 것만★ — 오브젝트 타입만 보면 Stage2 방 트리거(BP_Room*Trigger · 텔레포트 게이트,
+	 * WorldStatic 타입인데 WorldStatic 은 무시하는 방 크기 박스)와 폰 전용 차단벽(BP_MovingBlocker PawnBlock)도 벽으로 잡혀
+	 * 방 안의 모든 대상이 가려졌다 (Stage2 씨앗대포 무피해, 2026-11-26)
 	 */
 	static bool LineTraceWorldGeometry(const UWorld* World, FHitResult& OutHit, const FVector& Start, const FVector& End,
 		const FCollisionQueryParams& Params);
