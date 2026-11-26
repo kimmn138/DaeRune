@@ -144,7 +144,7 @@ Tags are centrally managed in `FDRGameplayTags` singleton. Initialize via `Initi
 **State Machine**: Inactive → Active → PartsCollected → Operational → Completed
 
 **Phase-Specific Behavior**:
-- Secure phase (`UDRPhase1`): a single site is kept and the others are destroyed (`UDRPhase1::KeepSingleCleanserSite()`); the remaining site is used for enemy spawning and accepts part installation (2 parts), triggering completion delegates
+- Secure phase (`UDRPhase1`): a single site is kept and the others are destroyed (`UDRPhase1::KeepSingleCleanserSite()`); the remaining site is used for enemy spawning and accepts part installation (2 parts), triggering completion delegates. In Stage1 the site (center room 6) is visible from the start room through the open auto door (`ADRDoorManager::AutoDoor_Room1ToRoom6`), so the site enemies spawn only after that door has fully closed (`OnSiteViewDoorClosed`); without the door they spawn at phase start
 - Defense phase (`UDRPhase3`): Health attributes initialized (ASC exists from construction), become damageable, broadcast health thresholds
 
 ### Part Collection System (secure phase, `UDRPhase1`)

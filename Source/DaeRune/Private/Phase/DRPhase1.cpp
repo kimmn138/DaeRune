@@ -7,6 +7,7 @@
 #include "DRGameplayTags.h"
 #include "EngineUtils.h"
 #include "TimerManager.h"
+#include "Actor/DRAutoSlidingDoor.h"
 #include "Actor/DRCleanserSite.h"
 #include "Actor/DRDoorManager.h"
 #include "Actor/DREnemySpawnGroup.h"
@@ -42,7 +43,20 @@ void UDRPhase1::OnPhaseStart()
 	ActiveSite->OnPartInstalled.AddDynamic(this, &UDRPhase1::OnPartInstalled);
 
 	// 3) 사이트 주변 적 스폰 (배열 기반)
-	SpawnEnemiesAroundCleanserSite(ActiveSite.Get());
+	// Stage1 의 사이트(중앙 방6)는 시작 방에서 열린 자동문 너머로 보여, 바로 스폰하면 적이 생기는 모습이 보였다.
+	// 플레이어가 다가가 문이 다 닫힌 뒤에 스폰한다 — 방6 으로 가는 길(벽)은 그 뒤에야 열린다.
+	// 자동문이 없거나 이미 닫혀 있으면 바로 스폰
+	ADRDoorManager* DoorMgr = GetDoorManager();
+	ADRAutoSlidingDoor* SiteViewDoor = DoorMgr ? DoorMgr->GetAutoDoorRoom1ToRoom6() : nullptr;
+	if (SiteViewDoor && !SiteViewDoor->IsDoorClosed())
+	{
+		PendingSiteSpawnDoor = SiteViewDoor;
+		SiteViewDoor->OnDoorClosed.AddDynamic(this, &UDRPhase1::OnSiteViewDoorClosed);
+	}
+	else
+	{
+		SpawnEnemiesAroundCleanserSite(ActiveSite.Get());
+	}
 
 	// 4) 통로 DREnemySpawnGroup 자동 수집 + 그룹별 부품 운반자 선정
 	// 주의: 이 페이즈는 GameMode::BeginPlay 안에서 동기 실행되는데, 레벨에 배치된
@@ -87,6 +101,13 @@ void UDRPhase1::OnPhaseEnd()
 	{
 		ActiveSite->OnPartInstalled.RemoveDynamic(this, &UDRPhase1::OnPartInstalled);
 	}
+
+	// 문이 닫히기 전에 끝난 경우(페이즈 스킵 치트) — 끝난 페이즈가 적을 스폰하지 않게
+	if (ADRAutoSlidingDoor* Door = PendingSiteSpawnDoor.Get())
+	{
+		Door->OnDoorClosed.RemoveDynamic(this, &UDRPhase1::OnSiteViewDoorClosed);
+	}
+	PendingSiteSpawnDoor.Reset();
 
 	// DoorManager에 알림 (기존 Phase1과 동일한 처리)
 	if (ADRDoorManager* DoorMgr = GetDoorManager())
@@ -167,6 +188,17 @@ void UDRPhase1::SpawnEnemiesAroundCleanserSite(ADRCleanserSite* Site)
 		TrackSpawnedEnemy(Spawned);
 		ApplyPhase1Tag(Spawned);
 	}
+}
+
+void UDRPhase1::OnSiteViewDoorClosed()
+{
+	if (ADRAutoSlidingDoor* Door = PendingSiteSpawnDoor.Get())
+	{
+		Door->OnDoorClosed.RemoveDynamic(this, &UDRPhase1::OnSiteViewDoorClosed);
+	}
+	PendingSiteSpawnDoor.Reset();
+
+	SpawnEnemiesAroundCleanserSite(ActiveSite.Get());
 }
 
 void UDRPhase1::CollectSpawnGroups()

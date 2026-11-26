@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Door")
 	void SetDoorLocked(bool bLocked);
 
+	UFUNCTION(BlueprintPure, Category = "Door")
+	bool IsDoorClosed() const { return CurrentDoorState == EDoorState::Closed; }
+
 	// Delegate
 	UPROPERTY(BlueprintAssignable, Category = "Door")
 	FOnDoorStateChanged OnDoorOpened;

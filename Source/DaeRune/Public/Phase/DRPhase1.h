@@ -7,6 +7,7 @@
 #include "Phase/DRPhaseBase.h"
 #include "DRPhase1.generated.h"
 
+class ADRAutoSlidingDoor;
 class ADRCleanserSite;
 class ADRDoorManager;
 class ADREnemy;
@@ -15,7 +16,7 @@ class ADREnemySpawnGroup;
 /**
  * New Phase1: 클렌저 확보 + 부품 회수 통합
  *  - 맵에 배치된 클렌저 사이트 1개를 활성화
- *  - 사이트 주변에 EnemiesToSpawn 배열로 명시된 적들을 배열 길이만큼 스폰
+ *  - 사이트 주변에 EnemiesToSpawn 배열로 명시된 적들을 배열 길이만큼 스폰 — 시작 방 자동문이 닫힌 뒤에 (스폰 모습이 안 보이게)
  *  - 통로(DREnemySpawnGroup)에 미리 배치된 적들 중 그룹별로 아르마딜로 제외 후보 1마리를 무작위로 부품 운반자로 지정
  *  - 모든 Phase1 적에게 State.Enemy.Phase1 태그를 부여하여 ExecCalc_Damage에서 0.7배 곱
  *  - 클렌저 사이트에 부품 2개(RequiredPartsCount, 사이트 BP 기본값) 설치 시 페이즈 완료
@@ -40,6 +41,10 @@ protected:
 
 	// ========== 사이트 주변 스폰 ==========
 	void SpawnEnemiesAroundCleanserSite(ADRCleanserSite* Site);
+
+	// 사이트는 시작 방에서 열린 자동문 너머로 보인다 — 문이 다 닫힌 뒤에 스폰한다
+	UFUNCTION()
+	void OnSiteViewDoorClosed();
 
 	// ========== 통로 스폰 그룹 / 부품 운반자 ==========
 	void CollectSpawnGroups();
@@ -87,6 +92,10 @@ private:
 	// 그룹별 부품 운반자
 	UPROPERTY()
 	TMap<TObjectPtr<ADREnemySpawnGroup>, TWeakObjectPtr<ADREnemy>> PartCarrierByGroup;
+
+	// 사이트 적 스폰을 미루고 닫히기를 기다리는 자동문 (없으면 이미 스폰했다)
+	UPROPERTY()
+	TWeakObjectPtr<ADRAutoSlidingDoor> PendingSiteSpawnDoor;
 
 	// 캐싱된 DoorManager 참조
 	UPROPERTY()

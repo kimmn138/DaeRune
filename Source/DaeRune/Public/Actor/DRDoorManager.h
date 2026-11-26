@@ -22,6 +22,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DoorManager")
 	void OnPhase1Ended();
 
+	// 시작 방(방1)과 중앙 방(방6) 사이 자동문 — 처음엔 열려 있고 플레이어가 다가가면 닫힌다
+	ADRAutoSlidingDoor* GetAutoDoorRoom1ToRoom6() const { return AutoDoor_Room1ToRoom6; }
+
 protected:
 	virtual void BeginPlay() override;
 
