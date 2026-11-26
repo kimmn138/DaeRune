@@ -227,6 +227,124 @@ void UDRHitFeedbackSubsystem::TickWaterOrbs(double Now)
 	}
 }
 
+float UDRHitFeedbackSubsystem::FLimbGlow::GetValue(double Now) const
+{
+	const float Elapsed = static_cast<float>(Now - StartTime);
+	if (bStopping)
+	{
+		return FadeOutTime > 0.f ? StartValue * FMath::Max(0.f, 1.f - Elapsed / FadeOutTime) : 0.f;
+	}
+	const float Alpha = FadeInTime > 0.f ? FMath::Clamp(Elapsed / FadeInTime, 0.f, 1.f) : 1.f;
+	// 부드럽게 차오른다 (smoothstep)
+	return FMath::Lerp(StartValue, Strength, Alpha * Alpha * (3.f - 2.f * Alpha));
+}
+
+void UDRHitFeedbackSubsystem::FLimbGlow::BeginStop(double Now)
+{
+	if (bStopping) return;
+	StartValue = GetValue(Now);
+	StartTime = Now;
+	bStopping = true;
+}
+
+void UDRHitFeedbackSubsystem::PlayLimbGlow(USkeletalMeshComponent* Mesh, FName Bone, const FVector& BoneOffset, float Radius,
+	float Strength, float FadeInTime, float FadeOutTime, float MaxDuration)
+{
+	// 오버레이가 없는 메시는 값을 넣어도 보이지 않는다
+	if (!IsValid(Mesh) || !Mesh->GetOverlayMaterial() || Bone.IsNone() || Strength <= 0.f) return;
+
+	const double Now = GetNow();
+
+	// 같은 본 → 그 칸을 이어 쓴다. 아니면 빈 칸 → 꺼지는 중인 칸 → 가장 오래된 칸
+	FLimbGlow* Glow = nullptr;
+	FLimbGlow* SlotUsers[2] = { nullptr, nullptr };
+	for (FLimbGlow& Active : LimbGlows)
+	{
+		if (Active.Mesh.Get() != Mesh) continue;
+		SlotUsers[Active.Slot] = &Active;
+		if (Active.Bone == Bone) Glow = &Active;
+	}
+	float StartValue = 0.f;
+	if (Glow)
+	{
+		StartValue = Glow->GetValue(Now);
+	}
+	else
+	{
+		int32 Slot = !SlotUsers[0] ? 0 : !SlotUsers[1] ? 1 : -1;
+		if (Slot < 0)
+		{
+			if (SlotUsers[0]->bStopping != SlotUsers[1]->bStopping)
+			{
+				Slot = SlotUsers[0]->bStopping ? 0 : 1;
+			}
+			else
+			{
+				Slot = SlotUsers[0]->StartTime <= SlotUsers[1]->StartTime ? 0 : 1;
+			}
+			Glow = SlotUsers[Slot];
+		}
+		else
+		{
+			Glow = &LimbGlows.AddDefaulted_GetRef();
+		}
+		Glow->Mesh = Mesh;
+		Glow->Bone = Bone;
+		Glow->Slot = Slot;
+	}
+
+	Glow->BoneOffset = BoneOffset;
+	Glow->Radius = FMath::Max(Radius, 1.f);
+	Glow->Strength = Strength;
+	Glow->FadeInTime = FadeInTime;
+	Glow->FadeOutTime = FadeOutTime;
+	Glow->StartTime = Now;
+	Glow->AutoStopTime = Now + FMath::Max(MaxDuration, 0.f);
+	Glow->StartValue = StartValue;
+	Glow->bStopping = false;
+
+	Mesh->SetCustomPrimitiveDataFloat(LimbGlowDataIndex + 2 + Glow->Slot, Glow->Radius);
+}
+
+void UDRHitFeedbackSubsystem::StopLimbGlow(USkeletalMeshComponent* Mesh, FName Bone)
+{
+	if (FLimbGlow* Glow = LimbGlows.FindByPredicate(
+		[Mesh, Bone](const FLimbGlow& Active) { return Active.Mesh.Get() == Mesh && Active.Bone == Bone; }))
+	{
+		Glow->BeginStop(GetNow());
+	}
+}
+
+void UDRHitFeedbackSubsystem::TickLimbGlows(double Now)
+{
+	for (int32 Index = LimbGlows.Num() - 1; Index >= 0; --Index)
+	{
+		FLimbGlow& Glow = LimbGlows[Index];
+		USkeletalMeshComponent* Mesh = Glow.Mesh.Get();
+		if (!Mesh)
+		{
+			LimbGlows.RemoveAtSwap(Index);
+			continue;
+		}
+
+		if (!Glow.bStopping && Now >= Glow.AutoStopTime)
+		{
+			Glow.BeginStop(Now);
+		}
+
+		const float Value = Glow.GetValue(Now);
+		Mesh->SetCustomPrimitiveDataFloat(LimbGlowDataIndex + Glow.Slot, Value);
+		// 본 위치는 매 프레임 — 휘두르는 손을 따라간다
+		const FVector Center = Mesh->GetSocketTransform(Glow.Bone).TransformPosition(Glow.BoneOffset);
+		Mesh->SetCustomPrimitiveDataVector3(LimbGlowDataIndex + 4 + Glow.Slot * 3, Center);
+
+		if (Glow.bStopping && Value <= 0.f)
+		{
+			LimbGlows.RemoveAtSwap(Index);
+		}
+	}
+}
+
 void UDRHitFeedbackSubsystem::FreezeMesh(USkeletalMeshComponent* Mesh, double EndTime)
 {
 	if (!IsValid(Mesh)) return;
@@ -307,6 +425,7 @@ void UDRHitFeedbackSubsystem::Tick(float DeltaTime)
 	}
 
 	TickWaterOrbs(Now);
+	TickLimbGlows(Now);
 }
 
 void UDRHitFeedbackSubsystem::Deinitialize()
@@ -322,6 +441,7 @@ void UDRHitFeedbackSubsystem::Deinitialize()
 	FrozenMeshes.Reset();
 	ActiveFlashes.Reset();
 	ShrinkingMeshes.Reset();
+	LimbGlows.Reset();
 	for (const FWaterOrb& Orb : WaterOrbs)
 	{
 		if (UNiagaraComponent* Component = Orb.Component.Get())
@@ -336,7 +456,8 @@ void UDRHitFeedbackSubsystem::Deinitialize()
 
 bool UDRHitFeedbackSubsystem::IsTickable() const
 {
-	return ActiveFlashes.Num() > 0 || FrozenMeshes.Num() > 0 || ShrinkingMeshes.Num() > 0 || WaterOrbs.Num() > 0;
+	return ActiveFlashes.Num() > 0 || FrozenMeshes.Num() > 0 || ShrinkingMeshes.Num() > 0 || WaterOrbs.Num() > 0
+		|| LimbGlows.Num() > 0;
 }
 
 TStatId UDRHitFeedbackSubsystem::GetStatId() const

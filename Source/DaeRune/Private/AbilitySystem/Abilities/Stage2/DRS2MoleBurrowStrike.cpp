@@ -172,6 +172,9 @@ void UDRS2MoleBurrowStrike::BeginBurrowPhase()
 			TEXT("[MoleBoss] WarningActorClass 미설정 — 경고 없이 융기합니다. GA_S2MoleBoss_BurrowStrike 를 확인하세요."));
 	}
 
+	// 땅속에 있는 동안(경고 ~ 융기) 근처 플레이어 카메라를 떨게 한다
+	Boss->PlayBurrowRumble(PendingEruptGround, WarningDuration + EruptDelayAfterWarning);
+
 	// 추종 모드일 때만 위치를 갱신한다 (기본값은 고정)
 	if (bWarningFollowsTarget)
 	{

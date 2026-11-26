@@ -7,11 +7,16 @@
 #include "Actor/Stage2/DRS2ElectricField.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
+#include "Camera/CameraModifier_CameraShake.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Combat/DRRumbleCameraShake.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DRGameplayTags.h"
 #include "DaeRune/DRLogChannels.h"
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Net/UnrealNetwork.h"
 
 ADRS2MoleBoss::ADRS2MoleBoss()
@@ -32,6 +37,7 @@ ADRS2MoleBoss::ADRS2MoleBoss()
 	SetNetUpdateFrequency(60.f);
 	SetMinNetUpdateFrequency(30.f);
 
+	BurrowRumbleShakeClass = UDRRumbleCameraShake::StaticClass();
 }
 
 void ADRS2MoleBoss::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -291,6 +297,38 @@ void ADRS2MoleBoss::OnRep_Burrowed()
 	if (bBurrowed)
 	{
 		OnBurrowVisual();
+	}
+}
+
+void ADRS2MoleBoss::PlayBurrowRumble(const FVector& Epicenter, float Duration)
+{
+	if (!HasAuthority() || !BurrowRumbleShakeClass || Duration <= 0.f) return;
+	Multicast_PlayBurrowRumble(Epicenter, Duration);
+}
+
+void ADRS2MoleBoss::Multicast_PlayBurrowRumble_Implementation(FVector_NetQuantize Epicenter, float Duration)
+{
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_DedicatedServer || !BurrowRumbleShakeClass) return;
+
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* PC = It->Get();
+		if (!PC || !PC->IsLocalController() || !PC->PlayerCameraManager) continue;
+
+		// 거리는 카메라 기준 (관전 중이어도 보는 자리에서 느낀다)
+		const float Distance = FVector::Dist2D(PC->PlayerCameraManager->GetCameraLocation(), Epicenter);
+		if (Distance > BurrowRumbleOuterRadius) continue;
+
+		const float Alpha = BurrowRumbleOuterRadius > BurrowRumbleInnerRadius
+			? FMath::Clamp((Distance - BurrowRumbleInnerRadius) / (BurrowRumbleOuterRadius - BurrowRumbleInnerRadius), 0.f, 1.f)
+			: 0.f;
+		const float Scale = BurrowRumbleScale * FMath::Lerp(1.f, BurrowRumbleOuterScale, Alpha);
+		if (Scale <= 0.f) continue;
+
+		FAddCameraShakeParams Params(Scale);
+		Params.DurationOverride = Duration;
+		PC->PlayerCameraManager->StartCameraShake(BurrowRumbleShakeClass, Params);
 	}
 }
 

@@ -8,6 +8,7 @@
 
 class ADRS2ElectricField;
 class UAnimMontage;
+class UCameraShakeBase;
 
 /**
  * 두더지 엘리트 보스 (Plan7 §4.1) — 스테이지2 방6 열차 구간
@@ -128,6 +129,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "MoleBoss|Burrow")
 	int32 GetEruptCount() const { return EruptCount; }
 
+	/**
+	 * 서버 전용. 땅속에 있는 동안의 땅울림 — 모든 머신에서 Epicenter(솟아오를 자리) 근처 로컬 플레이어 카메라를 Duration 초 흔든다.
+	 * 굴착 강습이 잠수를 마친 순간(경고 시작) 부르고, 길이는 경고 + 융기 전 공백이다. 놓쳐도 그만인 연출이라 Unreliable.
+	 */
+	void PlayBurrowRumble(const FVector& Epicenter, float Duration);
+
 	// ========== 전기장 ==========
 
 	UFUNCTION(BlueprintCallable, Category = "MoleBoss|Field")
@@ -165,6 +172,25 @@ protected:
 	/** 융기 AoE 반경 배율. 1.0 = 캡슐 반지름 그대로 (사용자 확정값). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow", meta = (ClampMin = "0.1"))
 	float EruptRadiusScale = 1.f;
+
+	/** 땅울림 카메라 흔들림 (PlayBurrowRumble). 비우면 흔들지 않는다 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow|Rumble")
+	TSubclassOf<UCameraShakeBase> BurrowRumbleShakeClass;
+
+	/** 솟아오를 자리에서 이 거리(수평) 안이면 최대 세기 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow|Rumble", meta = (ClampMin = "0.0"))
+	float BurrowRumbleInnerRadius = 1500.f;
+
+	/** 이 거리 밖이면 흔들지 않는다. 그 사이는 BurrowRumbleOuterScale 까지 줄어든다 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow|Rumble", meta = (ClampMin = "0.0"))
+	float BurrowRumbleOuterRadius = 6000.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow|Rumble", meta = (ClampMin = "0.0"))
+	float BurrowRumbleScale = 1.f;
+
+	/** 바깥 반지름에서의 세기 비율 (먼 사람도 조금은 느낀다) */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow|Rumble", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float BurrowRumbleOuterScale = 0.35f;
 
 	/** 잠수 시 자신에게 걸린 디버프를 제거할지. 화상 DoT 가 무적을 뚫는 것을 막는다. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "MoleBoss|Burrow")
@@ -224,6 +250,9 @@ private:
 	 */
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlayMoleMontage(UAnimMontage* Montage);
+
+	UFUNCTION(NetMulticast, Unreliable)
+	void Multicast_PlayBurrowRumble(FVector_NetQuantize Epicenter, float Duration);
 
 	/**
 	 * 전기장 링 버퍼 (Plan7 §6.4).
