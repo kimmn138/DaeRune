@@ -152,9 +152,25 @@ void UDRAbilitySystemComponent::OnRep_ActivateAbilities()
 {
 	Super::OnRep_ActivateAbilities();
 
+	// 어빌리티 클래스 묶음 — 스펙 상태만 바뀐 복제(활성 횟수 등)에는 반응하지 않도록 이것으로 비교한다
+	uint32 ClassHash = 0;
+	for (const FGameplayAbilitySpec& Spec : GetActivatableAbilities())
+	{
+		ClassHash = HashCombine(ClassHash, GetTypeHash(Spec.Ability ? Spec.Ability->GetClass() : nullptr));
+	}
+
 	if (!bStartupAbilitiesGiven)
 	{
 		bStartupAbilitiesGiven = true;
+		LastGivenAbilityClassHash = ClassHash;
+		AbilitiesGivenDelegate.Broadcast();
+		return;
+	}
+
+	// 어빌리티 묶음이 통째로 바뀌었다 (로비 캐릭터 교체 — 서버가 비우고 새 클래스 것을 줬다) → HUD 아이콘을 다시 그리게 한다
+	if (ClassHash != LastGivenAbilityClassHash && GetActivatableAbilities().Num() > 0)
+	{
+		LastGivenAbilityClassHash = ClassHash;
 		AbilitiesGivenDelegate.Broadcast();
 	}
 }

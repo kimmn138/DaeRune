@@ -9,6 +9,7 @@
 #include "UI/WidgetController/OverlayWidgetController.h"
 #include "AbilitySystem/DRAbilitySystemLibrary.h"
 #include "Blueprint/UserWidget.h"
+#include "Player/DRPlayerState.h"
 
 ADRHUD::ADRHUD()
 {
@@ -36,11 +37,25 @@ UOverlayWidgetController* ADRHUD::GetOverlayWidgetController(const FWidgetContro
 
 void ADRHUD::InitOverlay(APlayerController* PC, APlayerState* PS, UAbilitySystemComponent* ASC, UAttributeSet* AS)
 {
+	const ADRPlayerState* DRPS = Cast<ADRPlayerState>(PS);
+	const EPlayerCharacterClass CharacterClass = DRPS ? DRPS->GetSelectedPlayerClass() : EPlayerCharacterClass::Count;
+
 	// 이미 오버레이가 존재하면 리턴 (중복 생성 방지)
 	if (OverlayWidget)
 	{
+		// 같은 PlayerState 로 몸만 바뀌었다 (로비 캐릭터 선택 장치) — 클래스별 HUD 를 다시 보낸다.
+		// 어빌리티 아이콘은 새 어빌리티가 들어오면 AbilitiesGivenDelegate 가 한 번 더 보낸다
+		if (OverlayWidgetController && CharacterClass != OverlayCharacterClass && CharacterClass != EPlayerCharacterClass::Count)
+		{
+			OverlayCharacterClass = CharacterClass;
+			OverlayWidgetController->BroadcastInitialValues();
+			OverlayWidgetController->BroadcastSkillIconWidgetClass();
+			OverlayWidgetController->BroadcastCrosshairImages();
+			OverlayWidgetController->BroadcastAbilityInfo();
+		}
 		return;
 	}
+	OverlayCharacterClass = CharacterClass;
 
 	// 블루프린트 클래스 설정 확인
 	checkf(OverlayWidgetClass, TEXT("Overlay Widget Class uninitialized, please fill out BP_DRHUD"));

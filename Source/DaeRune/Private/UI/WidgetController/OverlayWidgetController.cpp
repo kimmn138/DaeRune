@@ -209,12 +209,13 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 			}
 		});
 
-		// 시작 어빌리티가 이미 부여되었다면 즉시, 아니면 부여 완료 시점에 브로드캐스트
+		// 시작 어빌리티가 이미 부여되었다면 즉시 브로드캐스트하고, 부여 완료 신호도 계속 듣는다 —
+		// 로비에서 캐릭터를 바꾸면(같은 ASC) 서버가 어빌리티를 비우고 새 클래스 것을 다시 줘 이 신호가 한 번 더 온다
 		if (DRASC->bStartupAbilitiesGiven)
 		{
 			BroadcastAbilityInfo();
 		}
-		else
+		if (!DRASC->AbilitiesGivenDelegate.IsBoundToObject(this))
 		{
 			DRASC->AbilitiesGivenDelegate.AddUObject(this, &UOverlayWidgetController::BroadcastAbilityInfo);
 		}
@@ -254,6 +255,9 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 		// 오염 진입/해제 시 체력 HUD 다시 칠하기 (최대 체력이 그대로인 경우 대비)
 		DRPS->OnCorruptedStateChanged.AddUniqueDynamic(
 			this, &UOverlayWidgetController::HandleCorruptedStateChanged);
+
+		DRPS->OnPlayerClassChanged.AddUniqueDynamic(
+			this, &UOverlayWidgetController::HandlePlayerClassChanged);
 	}
 
 	// GameState 델리게이트 (목표 · 페이즈 알람 · 독가스 경고)
@@ -347,6 +351,8 @@ void UOverlayWidgetController::UnbindAllDelegates()
 			this, &UOverlayWidgetController::RefreshHudFeatureVisibility);
 		DRPS->OnCorruptedStateChanged.RemoveDynamic(
 			this, &UOverlayWidgetController::HandleCorruptedStateChanged);
+		DRPS->OnPlayerClassChanged.RemoveDynamic(
+			this, &UOverlayWidgetController::HandlePlayerClassChanged);
 	}
 
 	// ===== GameState =====
@@ -621,6 +627,15 @@ bool UOverlayWidgetController::IsAbilityBlockedNow(FGameplayTag AbilityTag) cons
 	FGameplayTagContainer Single;
 	Single.AddTag(AbilityTag);
 	return AbilitySystemComponent->AreAbilityTagsBlocked(Single);
+}
+
+void UOverlayWidgetController::HandlePlayerClassChanged(ADRPlayerState* InPlayerState, EPlayerCharacterClass NewClass)
+{
+	BroadcastInitialValues();
+	BroadcastSkillIconWidgetClass();
+	BroadcastCrosshairImages();
+	// 새 스킬 아이콘 위젯에 지금 어빌리티를 채운다 — 새 클래스 어빌리티가 나중에 오면 AbilitiesGivenDelegate 가 한 번 더 채운다
+	BroadcastAbilityInfo();
 }
 
 void UOverlayWidgetController::BroadcastSkillIconWidgetClass()

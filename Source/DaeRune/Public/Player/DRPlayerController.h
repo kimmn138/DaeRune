@@ -28,6 +28,7 @@ class ADRCharacter;
 class ADRWaitingRoomCameraActor;
 class UDRWaitingRoomWidget;
 class UDRStageSelectScreenWidget;
+class UDRCharacterSelectScreenWidget;
 class ADRS2InteractProp;
 class ADRS2SlidePuzzle;
 class APlayerState;
@@ -76,7 +77,8 @@ enum class EDRScreen : uint8
 	Upgrade,		// 업그레이드 칩 (로비)
 	Wardrobe,		// 옷장 (로비)
 	StageSelect,	// 스테이지 선택 (로비 · 호스트)
-	SlidePuzzle		// 스테이지2 8퍼즐
+	SlidePuzzle,	// 스테이지2 8퍼즐
+	CharacterSelect	// 캐릭터 선택 (로비 자유 이동)
 };
 
 /**
@@ -435,6 +437,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Character Selection")
 	void RequestChangeClass(bool bNext);
 
+	/**
+	 * 로비 자유 이동 중 캐릭터 바꾸기 (캐릭터 선택 화면의 확정). 서버가 그 자리에서 폰을 새 클래스로 바꾼다
+	 * (ADRLobbyGameMode::RespawnPlayerWithClass 의 FreeRoam 경로). 대기실 순환(RequestChangeClass)과 달리 클래스를 직접 지정한다.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Character Selection")
+	void RequestSelectClass(EPlayerCharacterClass NewClass);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRequestSelectClass(EPlayerCharacterClass NewClass);
+
+	/**
+	 * 지금 로비에서 몸을 바꿀 수 있나 — 로비 자유 이동(FreeRoam) · 살아 있음 · 청소기 탑승/열차 좌석 아님.
+	 * 캐릭터 선택 장치 안내 · 화면 열기 · 서버 검증이 같은 판정을 쓴다 (서버에서는 그 플레이어의 폰 기준)
+	 */
+	UFUNCTION(BlueprintPure, Category = "Character Selection")
+	bool CanChangeCharacterInLobby() const;
+
 	// Seamless Travel 시 PlayerState 값 유실 방지용 캐시
 	EPlayerCharacterClass GetCachedSelectedClass() const { return CachedSelectedClass; }
 	void SetCachedSelectedClass(EPlayerCharacterClass InClass) { CachedSelectedClass = InClass; }
@@ -543,6 +562,26 @@ public:
 	// C++ 이 만든 화면 위젯 (OpenStageSelectScreen 에서 생성, CloseStageSelectScreen 에서 제거)
 	UPROPERTY(BlueprintReadOnly, Transient, Category = "UI")
 	TObjectPtr<UDRStageSelectScreenWidget> StageSelectScreenWidget;
+
+	// ========== 로비 캐릭터 선택 화면 ==========
+	//
+	// 로비 가운데 콘솔(ADRCharacterSelectStation)에서 연다. 화면은 로컬 UI, 확정만 RequestSelectClass 로 서버에 간다.
+
+	UFUNCTION(BlueprintCallable, Category = "Character Selection")
+	void OpenCharacterSelectScreen() { OpenScreen(EDRScreen::CharacterSelect); }
+
+	UFUNCTION(BlueprintCallable, Category = "Character Selection")
+	void CloseCharacterSelectScreen() { CloseScreen(EDRScreen::CharacterSelect); }
+
+	UFUNCTION(BlueprintPure, Category = "Character Selection")
+	bool IsCharacterSelectScreenOpen() const { return IsScreenOpen(EDRScreen::CharacterSelect); }
+
+	// 화면 위젯 클래스 — 기본은 C++ 이 트리를 만드는 UDRCharacterSelectScreenWidget 그대로 (WBP 없음)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UDRCharacterSelectScreenWidget> CharacterSelectScreenWidgetClass;
+
+	UPROPERTY(BlueprintReadOnly, Transient, Category = "UI")
+	TObjectPtr<UDRCharacterSelectScreenWidget> CharacterSelectScreenWidget;
 
 	// ========== 치트/디버그 ==========
 	// 콘솔 치트(DR*)는 UDRCheatManager 에 있다. 이 함수는 BP 의 0 키와 DRSkipPhase 가 부른다.

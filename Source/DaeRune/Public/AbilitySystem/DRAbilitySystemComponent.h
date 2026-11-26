@@ -50,6 +50,9 @@ public:
 	void AddCharacterAbilities(const TArray<TSubclassOf<UGameplayAbility>>& StartupAbilities);
 	bool bStartupAbilitiesGiven = false;
 
+	// 클라이언트: 마지막으로 AbilitiesGivenDelegate 를 보낸 어빌리티 클래스 묶음 (OnRep_ActivateAbilities)
+	uint32 LastGivenAbilityClassHash = 0;
+
 	void AbilityInputTagPressed(const FGameplayTag& InputTag);
 	void AbilityInputTagHeld(const FGameplayTag& InputTag);
 	void AbilityInputTagReleased(const FGameplayTag& InputTag);

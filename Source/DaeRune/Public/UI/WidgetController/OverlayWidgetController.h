@@ -273,6 +273,11 @@ public:
 	UFUNCTION()
 	void HandleCorruptedStateChanged(bool bIsCorrupted);
 
+	// 로비에서 캐릭터를 바꿨다 (같은 PlayerState · 새 폰) — 클래스별 HUD(스킬 아이콘 · 조준선 · 어빌리티 · 체력/물)를 다시 보낸다.
+	// 원격 클라는 새 폰이 클래스 값보다 먼저 도착할 수 있어 폰 쪽(InitOverlay)만으로는 옛 클래스로 그린다
+	UFUNCTION()
+	void HandlePlayerClassChanged(ADRPlayerState* InPlayerState, EPlayerCharacterClass NewClass);
+
 private:
 	// State.Carrying 태그 변화 콜백 (부품 픽업/드롭/설치 시 조준선 상태 재계산)
 	void HandleCarryingTagChanged(const FGameplayTag CallbackTag, int32 NewCount);

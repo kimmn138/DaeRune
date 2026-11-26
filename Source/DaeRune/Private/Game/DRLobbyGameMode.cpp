@@ -562,9 +562,16 @@ void ADRLobbyGameMode::RespawnPlayerWithClass(ADRPlayerController* PC, EPlayerCh
 		}
 	}
 
+	// 같은 자리 · 같은 시선으로 — 몸 방향은 시선 Yaw (폰 회전이 아직 시선을 못 따라왔을 수 있다)
 	const APawn* OldPawn = PC->GetPawn();
-	const FTransform SpawnTransform = OldPawn ? OldPawn->GetActorTransform() : FTransform::Identity;
-	RespawnPlayerPawn(PC, PawnClass, SpawnTransform);
+	const FRotator ViewRotation = PC->GetControlRotation();
+	FTransform SpawnTransform = OldPawn ? OldPawn->GetActorTransform() : FTransform::Identity;
+	SpawnTransform.SetRotation(FRotator(0.f, ViewRotation.Yaw, 0.f).Quaternion());
+	if (RespawnPlayerPawn(PC, PawnClass, SpawnTransform))
+	{
+		// RespawnPlayerPawn 은 시선을 몸 방향(Pitch 0)으로 맞춘다 — 보던 위아래 각도까지 그대로 돌려준다
+		PC->ClientSetRotation(ViewRotation, true);
+	}
 }
 
 UClass* ADRLobbyGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)

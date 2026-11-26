@@ -69,6 +69,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<UOverlayWidgetController> OverlayWidgetController;
 
+	// 오버레이가 마지막으로 그린 내 캐릭터 클래스 — 로비에서 캐릭터를 바꾸면(같은 PlayerState · 새 폰)
+	// 오버레이는 그대로 두고 클래스별 HUD(스킬 아이콘 · 조준선 · 어빌리티 · 체력/물)만 다시 보낸다
+	EPlayerCharacterClass OverlayCharacterClass = EPlayerCharacterClass::Count;
+
 	// 컨트롤러의 바인딩을 모두 풀고 참조를 끊는다. 객체는 GC 가 거둔다 —
 	// ★ConditionalBeginDestroy 로 직접 파괴하지 않는다★(약참조가 무효화되지 않아 람다가 계속 살아 있고, GC 가 아직 쥔 객체를 부수게 된다)
 	void ReleaseOverlayWidgetController();

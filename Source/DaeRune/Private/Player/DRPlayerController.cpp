@@ -7,6 +7,8 @@
 #include "UI/Widget/DRWardrobeScreenWidget.h"
 #include "UI/Widget/DRUpgradeScreenWidget.h"
 #include "UI/Widget/DRStageSelectScreenWidget.h"
+#include "UI/Widget/DRCharacterSelectScreenWidget.h"
+#include "Character/DRRobotVacuumCharacter.h"
 #include "Game/DRProgressionConfig.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "DRGameplayTags.h"
@@ -332,6 +334,9 @@ ADRPlayerController::ADRPlayerController()
 
 	// 콘솔 치트(DR*) — 개발 빌드에서만 만들어진다 (ReceivedPlayer 참고)
 	CheatClass = UDRCheatManager::StaticClass();
+
+	// 캐릭터 선택 화면은 WBP 없이 C++ 위젯 그대로 쓴다 (BP 에서 다른 클래스로 바꿀 수는 있다)
+	CharacterSelectScreenWidgetClass = UDRCharacterSelectScreenWidget::StaticClass();
 }
 
 void ADRPlayerController::ShowDamageNumber_Implementation(float DamageAmount, ACharacter* TargetCharacter)
@@ -1578,6 +1583,14 @@ bool ADRPlayerController::CanOpenScreen(EDRScreen Screen, const ADRS2SlidePuzzle
 		}
 		break;
 
+	case EDRScreen::CharacterSelect:
+		if (!CanChangeCharacterInLobby())
+		{
+			UE_LOG(LogDR, Warning, TEXT("[CharacterSelect] 지금은 캐릭터를 바꿀 수 없는 상태입니다 — 화면을 열지 않습니다."));
+			return false;
+		}
+		break;
+
 	case EDRScreen::SlidePuzzle:
 		if (!IsValid(Puzzle))
 		{
@@ -1609,6 +1622,7 @@ TSubclassOf<UUserWidget> ADRPlayerController::GetScreenWidgetClass(EDRScreen Scr
 	case EDRScreen::Wardrobe:    return WardrobeScreenWidgetClass;
 	case EDRScreen::StageSelect: return StageSelectScreenWidgetClass;
 	case EDRScreen::SlidePuzzle: return SlidePuzzleWidgetClass;
+	case EDRScreen::CharacterSelect: return CharacterSelectScreenWidgetClass;
 	default:                     return nullptr;
 	}
 }
@@ -1645,6 +1659,13 @@ bool ADRPlayerController::ShowScreenWidget(EDRScreen Screen, ADRS2SlidePuzzle* P
 		// 전체화면 모달이라 HUD(0) · 퍼즐(10) 위, 결과창/캐릭터 정보(100) · 로딩(10000) 아래.
 		// 0 이면 화면을 연 ★뒤에★ 만들어지는 HUD 위젯(대기실 → 자유이동 전환 직후의 크로스헤어 등)이 위에 덮인다.
 		StageSelectScreenWidget->AddToViewport(50);
+		return true;
+
+	case EDRScreen::CharacterSelect:
+		CharacterSelectScreenWidget = CreateWidget<UDRCharacterSelectScreenWidget>(this, CharacterSelectScreenWidgetClass);
+		if (!CharacterSelectScreenWidget) return false;
+		// 스테이지 선택과 같은 층 — HUD(0) 위, 캐릭터 정보(100) 아래
+		CharacterSelectScreenWidget->AddToViewport(50);
 		return true;
 
 	case EDRScreen::SlidePuzzle:
@@ -1696,6 +1717,7 @@ void ADRPlayerController::HideScreenWidget(EDRScreen Screen)
 	case EDRScreen::Upgrade:     RemoveAndForget(UpgradeScreenWidget); break;
 	case EDRScreen::Wardrobe:    RemoveAndForget(WardrobeScreenWidget); break;
 	case EDRScreen::StageSelect: RemoveAndForget(StageSelectScreenWidget); break;
+	case EDRScreen::CharacterSelect: RemoveAndForget(CharacterSelectScreenWidget); break;
 
 	case EDRScreen::SlidePuzzle:
 		// 파괴하지 않는다 — 다음에 열 때 같은 인스턴스를 다시 쓴다 (점유 반납은 위젯 NativeDestruct 가 한다)
@@ -2200,6 +2222,53 @@ void ADRPlayerController::ServerRequestChangeClass_Implementation(bool bNext)
 		NewIndex = (CurrentIndex - 1 + ClassCount) % ClassCount;
 
 	EPlayerCharacterClass NewClass = static_cast<EPlayerCharacterClass>(NewIndex);
+	PS->SetSelectedPlayerClass(NewClass);
+
+	// PlayerController 에도 캐싱 (Seamless Travel 시 PlayerState 값 유실 방지)
+	CachedSelectedClass = NewClass;
+}
+
+void ADRPlayerController::RequestSelectClass(EPlayerCharacterClass NewClass)
+{
+	ServerRequestSelectClass(NewClass);
+}
+
+bool ADRPlayerController::CanChangeCharacterInLobby() const
+{
+	const UWorld* World = GetWorld();
+	const ADRLobbyGameState* LGS = World ? World->GetGameState<ADRLobbyGameState>() : nullptr;
+	if (!LGS || LGS->GetLobbyState() != ELobbyState::FreeRoam) return false;
+
+	// 대기실 → 자유 이동 시작 연출 중에는 몸을 바꾸지 않는다
+	if (IsPlayingStartIntro()) return false;
+
+	const ADRCharacter* DRCharacter = Cast<ADRCharacter>(GetPawn());
+	if (!DRCharacter || ICombatInterface::Execute_IsDead(DRCharacter)) return false;
+
+	// 청소기를 타고 있거나 열차 좌석이면 안 된다 (몸이 사라지면 탑승 연결이 끊어진 채로 남는다)
+	return !DRCharacter->IsMounted() && !DRCharacter->IsSeatedOnTrain();
+}
+
+void ADRPlayerController::ServerRequestSelectClass_Implementation(EPlayerCharacterClass NewClass)
+{
+	if (static_cast<int32>(NewClass) >= static_cast<int32>(EPlayerCharacterClass::Count)) return;
+
+	// 자유 이동 중에만 (대기실은 RequestChangeClass 의 디스플레이 교체 경로)
+	if (!CanChangeCharacterInLobby()) return;
+
+	ADRPlayerState* PS = GetPlayerState<ADRPlayerState>();
+	if (!PS || PS->GetSelectedPlayerClass() == NewClass) return;
+
+	// 내가 청소기이고 누가 위에 타고 있으면 먼저 내려 준다 — 몸을 지우면 탑승자가 사라진 청소기에 붙은 채로 남는다
+	if (ADRRobotVacuumCharacter* Vacuum = Cast<ADRRobotVacuumCharacter>(GetPawn()))
+	{
+		if (Vacuum->RiderOnTop)
+		{
+			Vacuum->DismountRider(true);
+		}
+	}
+
+	// 클래스를 바꾸면 PlayerState 가 칩 · 옷을 비우고 로비 게임모드에 폰 교체를 맡긴다 (RespawnPlayerWithClass)
 	PS->SetSelectedPlayerClass(NewClass);
 
 	// PlayerController 에도 캐싱 (Seamless Travel 시 PlayerState 값 유실 방지)
@@ -2930,6 +2999,17 @@ void ADRPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 	}
 
 	Super::ClientRestart_Implementation(NewPawn);
+
+	// 로비 자유 이동 중 캐릭터 교체(ServerRequestSelectClass) — 새 폰은 빙의 전에 BeginPlay 해서(리슨 호스트)
+	// 1인칭 팔이 숨은 채 3인칭 몸 규칙으로 남는다. 시작 연출 중(Power On)은 연출 끝에서 따로 맞추므로 건드리지 않는다
+	if (ADRCharacter* DRChar = Cast<ADRCharacter>(NewPawn))
+	{
+		const ADRLobbyGameState* LGS = GetWorld() ? GetWorld()->GetGameState<ADRLobbyGameState>() : nullptr;
+		if (LGS && LGS->GetLobbyState() == ELobbyState::FreeRoam && !IsPlayingStartIntro())
+		{
+			DRChar->SetWaitingRoomVisibility(false);
+		}
+	}
 }
 
 void ADRPlayerController::ClientKicked_Implementation(const FString& Reason)
