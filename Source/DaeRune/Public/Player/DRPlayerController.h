@@ -878,6 +878,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage")
 	int32 MaxConcurrentDamageTexts = 30;
 
+	// 플레이어가 맞았을 때(적 → 플레이어) 데미지 숫자 색 — 내가 적을 때린 숫자는 WBP 기본색(흰색) 그대로
+	UPROPERTY(EditDefaultsOnly, Category = "UI|Damage")
+	FLinearColor PlayerDamagedTextColor = FLinearColor(FColor(255, 92, 82));
+
 	// Seamless Travel 시 캐릭터 클래스 보존 (PlayerController는 Travel에서 생존)
 	EPlayerCharacterClass CachedSelectedClass = EPlayerCharacterClass::Gardener;
 

@@ -371,6 +371,10 @@ void ADRPlayerController::ShowDamageNumber_Implementation(float DamageAmount, AC
 		DamageText->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
 
 		DamageText->SetDamageText(DamageAmount);
+		if (Cast<ADRCharacter>(TargetCharacter))
+		{
+			DamageText->SetDamageTextColor(PlayerDamagedTextColor);
+		}
 		ActiveDamageTexts.Add(DamageText);
 	}
 }
