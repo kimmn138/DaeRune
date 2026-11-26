@@ -123,9 +123,8 @@ int32 UDRProgressionConfig::GetSlotUnlockCostForClass() const
 
 int32 UDRProgressionConfig::GetTotalSlotUnlockCost() const
 {
-	// 로봇 수는 하드코딩하지 않는다 — 클래스 추가에 자동 대응
-	const int32 ClassCount = static_cast<int32>(EPlayerCharacterClass::Count);
-	return GetSlotUnlockCostForClass() * ClassCount;
+	// 슬롯 해금은 로봇 공용이다 (2026-11-26) — 한 벌만 열면 모든 로봇에 열린다
+	return GetSlotUnlockCostForClass();
 }
 
 bool UDRProgressionConfig::ValidateAchievements(TArray<FString>& OutErrors) const
@@ -203,7 +202,7 @@ bool UDRProgressionConfig::ValidateCurrencyBudget(TArray<FString>& OutErrors) co
 	{
 		OutErrors.Add(FString::Printf(
 			TEXT("재화 부족: 획득 가능 총량 %d < 전체 슬롯 해금 비용 %d (부족 %d). ")
-			TEXT("슬롯 비용을 낮추거나 스테이지/업적 보상을 늘려야 특정 로봇을 포기하지 않아도 됩니다."),
+			TEXT("슬롯 비용을 낮추거나 스테이지/업적 보상을 늘려야 모든 슬롯을 열 수 있습니다."),
 			Budget, Required, Required - Budget));
 	}
 

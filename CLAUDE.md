@@ -217,6 +217,9 @@ Tag-driven automatic debuff application:
 
 **Debuff Effects**: Burn (DoT), Stun (immobilize), Arcane (slow), Physical (armor break), Bleed (health drain)
 
+### Upgrade Slots (shared across robots, 2026-11-26)
+Chip slots are unlocked once per account, not per robot: `UDRSaveGame::SharedUnlockedSlots` / `SharedSlotSpentCurrency` hold the count and what was paid, and every `FDRClassUpgradeState::UnlockedSlots` just mirrors it (`SpentCurrency` stays 0). Chip loadouts stay per robot. `UDRGameInstance::GetUnlockedSlotCount` / `GetClassSpentCurrency` ignore their class argument; `UnlockSlot` / `RefundSlot` change the shared value and broadcast `OnUpgradesChanged` for every class (refund is refused while any robot has a chip in the last slot). Old saves are converted once on load (`SyncSharedSlotUnlocks`, marker `bSharedSlotUnlocks`, no SaveVersion bump): the most-unlocked robot's count wins and currency spent on the other robots is refunded. The currency budget check now needs one set of slot costs, not one per robot.
+
 ### External Tuning Files (`UDRTuningSubsystem`)
 Designers change gameplay numbers in a packaged Development build without a rebuild (`Source/DaeRune/*/Tuning/`).
 

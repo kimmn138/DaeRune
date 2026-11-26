@@ -149,7 +149,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Progression|Slot")
 	int32 GetNextSlotUnlockCost(EPlayerCharacterClass CharacterClass) const;
 
-	// 이 로봇에 슬롯 해금으로 지불한 총액 (환불 상한)
+	// 슬롯 해금으로 지불한 총액 (환불 상한). ★해금은 로봇 공용이라 어느 로봇이든 같은 값이다★ (인자는 호환용)
 	UFUNCTION(BlueprintPure, Category = "Progression|Slot")
 	int32 GetClassSpentCurrency(EPlayerCharacterClass CharacterClass) const;
 
@@ -457,6 +457,22 @@ private:
 	// 미리보기 1줄 생성 헬퍼 (전역/스킬 공통). 변화가 없으면 false 를 돌려 줄을 버린다.
 	bool MakeStatPreviewLine(EDRUpgradeStat Stat, const FGameplayTag& SkillTag,
 		const FDRResolvedStat& Current, const FDRResolvedStat& Preview, FDRStatPreviewLine& OutLine) const;
+
+	/**
+	 * 로봇 공용 슬롯 해금을 맞춘다 (EnsureProgressInitialized 끝). 변경이 있으면 true.
+	 *  ① 한 번만: 로봇별 해금 → 공용 — 가장 많이 연 로봇의 수로 맞추고, 로봇마다 따로 낸 재화 중 그 수의 정가를 넘는 만큼 돌려준다
+	 *  ② 매번: 범위(무료 칸 ~ 최대) 클램프 + 지불액을 정가로 재산정(더 냈으면 환급) + 모든 로봇의 UnlockedSlots 를 공용 값으로
+	 */
+	bool SyncSharedSlotUnlocks();
+
+	// 공용 해금 수를 모든 로봇 상태에 비추고, 줄었으면 잠긴 칸의 칩을 정리한다
+	void ApplySharedUnlockedSlotsToClasses();
+
+	// 해금이 바뀌면 모든 로봇의 화면 · 장착 캐시가 다시 그려야 한다 — 연 로봇을 마지막에(그 화면이 마지막 상태로 끝나게)
+	void BroadcastUpgradesChangedForAllClasses(EPlayerCharacterClass LastClass);
+
+	// 해금 수 Unlocked 까지 슬롯 정가 합계 (무료 칸 = 0원)
+	int32 GetPaidSlotUnlockCost(int32 Unlocked) const;
 
 	// 배열 길이/해금 수 클램프 + 고아·잠긴·점유수 불일치 칩 정리. 변경이 있으면 true.
 	// OutReclaimedCurrency: 해금 수가 줄어들어 환급해야 하는 재화.

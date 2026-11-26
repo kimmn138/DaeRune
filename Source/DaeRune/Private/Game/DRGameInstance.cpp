@@ -168,6 +168,9 @@ void UDRGameInstance::EnsureProgressInitialized()
 		CurrentSaveGame->ClaimedRewards.Reset();
 		CurrentSaveGame->bUpgradeSystemUnlocked = false;
 		CurrentSaveGame->ClassUpgrades.Reset();
+		CurrentSaveGame->SharedUnlockedSlots = 0;
+		CurrentSaveGame->SharedSlotSpentCurrency = 0;
+		CurrentSaveGame->bSharedSlotUnlocks = true;	// 깨끗한 상태 — 이전할 로봇별 해금이 없다
 
 		// 코스메틱도 같은 "깨끗한 초기 상태" 정책을 따른다.
 		// (지금은 버전을 올리지 않으므로 이 분기는 타지 않는다 — 나중에 v5 가 생겨도 반쪽 상태가 남지 않게 함)
@@ -252,10 +255,123 @@ void UDRGameInstance::EnsureProgressInitialized()
 		bNeedsSave |= bAnyChanged || bDefaultsChanged;
 	}
 
+	// 슬롯 해금은 로봇 공용 — 기본 장착 · 정화 뒤에 맞춘다 (정화가 로봇별 지불액을 먼저 정리해야 이전 환급이 정확하다)
+	bNeedsSave |= SyncSharedSlotUnlocks();
+
 	if (bNeedsSave)
 	{
 		SaveProgress();
 	}
+}
+
+void UDRGameInstance::BroadcastUpgradesChangedForAllClasses(EPlayerCharacterClass LastClass)
+{
+	const int32 ClassCount = static_cast<int32>(EPlayerCharacterClass::Count);
+	for (int32 Index = 0; Index < ClassCount; ++Index)
+	{
+		const EPlayerCharacterClass CharacterClass = static_cast<EPlayerCharacterClass>(Index);
+		if (CharacterClass != LastClass)
+		{
+			OnUpgradesChanged.Broadcast(CharacterClass);
+		}
+	}
+	OnUpgradesChanged.Broadcast(LastClass);
+}
+
+int32 UDRGameInstance::GetPaidSlotUnlockCost(int32 Unlocked) const
+{
+	if (!ProgressionConfig) return 0;
+
+	int32 Total = 0;
+	for (int32 SlotNumber = 1; SlotNumber <= Unlocked; ++SlotNumber)
+	{
+		Total += FMath::Max(0, ProgressionConfig->GetSlotUnlockCost(SlotNumber));
+	}
+	return Total;
+}
+
+void UDRGameInstance::ApplySharedUnlockedSlotsToClasses()
+{
+	if (!CurrentSaveGame) return;
+
+	for (auto& Pair : CurrentSaveGame->ClassUpgrades)
+	{
+		FDRClassUpgradeState& State = Pair.Value;
+		const bool bShrunk = State.UnlockedSlots > CurrentSaveGame->SharedUnlockedSlots;
+		State.UnlockedSlots = CurrentSaveGame->SharedUnlockedSlots;
+		State.SpentCurrency = 0;
+
+		// 해금 수가 줄었으면 잠긴 칸 · 단계의 칩을 뺀다 (지불액은 공용에서 처리하므로 여기서 돌려줄 것이 없다)
+		if (bShrunk)
+		{
+			int32 Unused = 0;
+			SanitizeClassState(Pair.Key, State, Unused);
+		}
+	}
+}
+
+bool UDRGameInstance::SyncSharedSlotUnlocks()
+{
+	if (!CurrentSaveGame || !ProgressionConfig) return false;
+
+	bool bChanged = false;
+	const int32 MaxSlots = GetMaxSlotCount();
+	const int32 FreeSlots = FMath::Clamp(ProgressionConfig->InitialFreeSlots, 0, MaxSlots);
+
+	// ① 한 번만: 로봇별 해금 → 공용
+	if (!CurrentSaveGame->bSharedSlotUnlocks)
+	{
+		int32 MostUnlocked = 0;
+		int32 TotalSpent = 0;
+		for (const auto& Pair : CurrentSaveGame->ClassUpgrades)
+		{
+			MostUnlocked = FMath::Max(MostUnlocked, Pair.Value.UnlockedSlots);
+			TotalSpent += FMath::Max(0, Pair.Value.SpentCurrency);
+		}
+
+		CurrentSaveGame->SharedUnlockedSlots = FMath::Clamp(MostUnlocked, FreeSlots, MaxSlots);
+		CurrentSaveGame->SharedSlotSpentCurrency = GetPaidSlotUnlockCost(CurrentSaveGame->SharedUnlockedSlots);
+
+		// 가장 많이 연 로봇의 정가만 남기고 나머지 로봇에 낸 재화는 지갑으로 — 공용이 되면서 쓸모가 없어졌다
+		const int32 Reclaimed = FMath::Max(0, TotalSpent - CurrentSaveGame->SharedSlotSpentCurrency);
+		CurrentSaveGame->Currency += Reclaimed;
+		CurrentSaveGame->bSharedSlotUnlocks = true;
+		bChanged = true;
+
+		UE_LOG(LogDR, Log, TEXT("[Progression] 슬롯 해금을 로봇 공용으로 이전 — %d칸, 중복 지불 %d 재화 환급."),
+			CurrentSaveGame->SharedUnlockedSlots, Reclaimed);
+	}
+
+	// ② 범위 클램프 (무료 시작 칸은 늘 열려 있다)
+	const int32 Stored = CurrentSaveGame->SharedUnlockedSlots;
+	const int32 Clamped = FMath::Clamp(Stored, FreeSlots, MaxSlots);
+	if (Clamped != Stored)
+	{
+		CurrentSaveGame->SharedUnlockedSlots = Clamped;
+		bChanged = true;
+	}
+
+	// 지불액 재산정 — 슬롯 값이 내려갔거나 칸 수가 줄었으면 더 낸 만큼 돌려준다 (재화 증발 방지, SanitizeClassState 와 같은 규칙)
+	const int32 Rebuilt = GetPaidSlotUnlockCost(CurrentSaveGame->SharedUnlockedSlots);
+	if (Rebuilt < CurrentSaveGame->SharedSlotSpentCurrency)
+	{
+		CurrentSaveGame->Currency += CurrentSaveGame->SharedSlotSpentCurrency - Rebuilt;
+		CurrentSaveGame->SharedSlotSpentCurrency = Rebuilt;
+		bChanged = true;
+	}
+
+	// ③ 모든 로봇에 같은 해금 수
+	for (const auto& Pair : CurrentSaveGame->ClassUpgrades)
+	{
+		if (Pair.Value.UnlockedSlots != CurrentSaveGame->SharedUnlockedSlots || Pair.Value.SpentCurrency != 0)
+		{
+			bChanged = true;
+			break;
+		}
+	}
+	ApplySharedUnlockedSlotsToClasses();
+
+	return bChanged;
 }
 
 bool UDRGameInstance::ApplyDefaultLoadout(EPlayerCharacterClass CharacterClass, FDRClassUpgradeState& State)
@@ -612,10 +728,10 @@ int32 UDRGameInstance::GetMaxSlotCount() const
 
 int32 UDRGameInstance::GetUnlockedSlotCount(EPlayerCharacterClass CharacterClass) const
 {
-	const FDRClassUpgradeState* State = FindClassState(CharacterClass);
-	if (!State) return 0;
+	// 로봇 공용 (인자는 호환용 — 로봇마다 같은 값이다)
+	if (!CurrentSaveGame) return 0;
 
-	return FMath::Clamp(State->UnlockedSlots, 0, GetMaxSlotCount());
+	return FMath::Clamp(CurrentSaveGame->SharedUnlockedSlots, 0, GetMaxSlotCount());
 }
 
 int32 UDRGameInstance::GetNextSlotUnlockCost(EPlayerCharacterClass CharacterClass) const
@@ -628,8 +744,7 @@ int32 UDRGameInstance::GetNextSlotUnlockCost(EPlayerCharacterClass CharacterClas
 
 int32 UDRGameInstance::GetClassSpentCurrency(EPlayerCharacterClass CharacterClass) const
 {
-	const FDRClassUpgradeState* State = FindClassState(CharacterClass);
-	return State ? State->SpentCurrency : 0;
+	return CurrentSaveGame ? CurrentSaveGame->SharedSlotSpentCurrency : 0;
 }
 
 EDRUpgradeResult UDRGameInstance::CanUnlockSlot(EPlayerCharacterClass CharacterClass) const
@@ -656,18 +771,19 @@ EDRUpgradeResult UDRGameInstance::UnlockSlot(EPlayerCharacterClass CharacterClas
 	const EDRUpgradeResult CheckResult = CanUnlockSlot(CharacterClass);
 	if (CheckResult != EDRUpgradeResult::Success) return CheckResult;
 
-	FDRClassUpgradeState& State = FindOrAddClassState(CharacterClass);
-	const int32 Unlocked = State.UnlockedSlots;
+	// 로봇 공용 — 한 번 열면 모든 로봇에 열린다
+	const int32 Unlocked = GetUnlockedSlotCount(CharacterClass);
 	const int32 Cost = ProgressionConfig->GetSlotUnlockCost(Unlocked + 1);
 
 	CurrentSaveGame->Currency -= Cost;
-	State.SpentCurrency += Cost;
-	State.UnlockedSlots = Unlocked + 1;
+	CurrentSaveGame->SharedSlotSpentCurrency += Cost;
+	CurrentSaveGame->SharedUnlockedSlots = Unlocked + 1;
+	ApplySharedUnlockedSlotsToClasses();
 
 	SaveProgress();
 
 	OnCurrencyChanged.Broadcast(CurrentSaveGame->Currency);
-	OnUpgradesChanged.Broadcast(CharacterClass);
+	BroadcastUpgradesChangedForAllClasses(CharacterClass);
 
 	return EDRUpgradeResult::Success;
 }
@@ -680,8 +796,8 @@ EDRUpgradeResult UDRGameInstance::RefundSlot(EPlayerCharacterClass CharacterClas
 
 	if (!ProgressionConfig->bAllowSlotRefund) return EDRUpgradeResult::RefundDisabled;
 
-	FDRClassUpgradeState& State = FindOrAddClassState(CharacterClass);
-	const int32 Unlocked = State.UnlockedSlots;
+	// 로봇 공용 해금 — 마지막 칸을 어느 로봇이든 쓰고 있으면 환불하지 않는다 (다른 로봇의 칩을 몰래 빼지 않게)
+	const int32 Unlocked = GetUnlockedSlotCount(CharacterClass);
 
 	// ★Plan3(공용칩)★ 무료로 받은 시작 슬롯은 환불 대상이 아니다.
 	// 재화를 쓰지 않았으므로 돌려받을 금액이 0인데 칸만 잃는 함정이 된다. (§6.5)
@@ -691,30 +807,32 @@ EDRUpgradeResult UDRGameInstance::RefundSlot(EPlayerCharacterClass CharacterClas
 
 	// 순차 해금의 역순 — 마지막으로 해금한 칸이 비어 있어야 환불할 수 있다
 	const int32 SlotIndex = Unlocked - 1;
-	if (State.SlotChips.IsValidIndex(SlotIndex) && !State.SlotChips[SlotIndex].IsNone())
+	for (const auto& Pair : CurrentSaveGame->ClassUpgrades)
 	{
-		return EDRUpgradeResult::SlotOccupied;
+		const FDRClassUpgradeState& State = Pair.Value;
+		if (State.SlotChips.IsValidIndex(SlotIndex) && !State.SlotChips[SlotIndex].IsNone())
+		{
+			return EDRUpgradeResult::SlotOccupied;
+		}
 	}
 
 	const int32 Cost = FMath::Max(0, ProgressionConfig->GetSlotUnlockCost(Unlocked));
-	const int32 Deduct = FMath::Min(Cost, State.SpentCurrency);
+	const int32 Deduct = FMath::Min(Cost, CurrentSaveGame->SharedSlotSpentCurrency);
 	const int32 Refund = FMath::FloorToInt(Deduct * GetRefundRatio());
 
-	State.SpentCurrency -= Deduct;
-	State.UnlockedSlots = Unlocked - 1;
+	CurrentSaveGame->SharedSlotSpentCurrency -= Deduct;
+	CurrentSaveGame->SharedUnlockedSlots = Unlocked - 1;
 	CurrentSaveGame->Currency += Refund;
 
-	// 해금 단계가 내려가면서 잠긴 칩이 장착 상태로 남을 수 있다 → 자동 해제
-	int32 Reclaimed = 0;
-	SanitizeClassState(CharacterClass, State, Reclaimed);
-	CurrentSaveGame->Currency += Reclaimed;
+	// 해금 단계가 내려가면서 잠긴 칩이 장착 상태로 남을 수 있다 → 모든 로봇에서 자동 해제
+	ApplySharedUnlockedSlotsToClasses();
 
 	SaveProgress();
 
 	OnCurrencyChanged.Broadcast(CurrentSaveGame->Currency);
-	OnUpgradesChanged.Broadcast(CharacterClass);
+	BroadcastUpgradesChangedForAllClasses(CharacterClass);
 
-	OutRefunded = Refund + Reclaimed;
+	OutRefunded = Refund;
 	return EDRUpgradeResult::Success;
 }
 

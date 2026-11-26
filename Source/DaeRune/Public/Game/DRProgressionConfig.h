@@ -898,11 +898,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Progression|Budget")
 	int32 GetTotalCurrencyBudget() const;
 
-	// 모든 로봇의 모든 슬롯을 해금하는 데 필요한 재화 총량
+	// 모든 슬롯을 해금하는 데 필요한 재화 총량 (슬롯 해금은 로봇 공용 — 한 벌)
 	UFUNCTION(BlueprintPure, Category = "Progression|Budget")
 	int32 GetTotalSlotUnlockCost() const;
 
-	// 한 로봇의 모든 슬롯 해금 비용
+	// 모든 슬롯 해금 비용 한 벌 (무료 시작 칸 제외)
 	UFUNCTION(BlueprintPure, Category = "Progression|Budget")
 	int32 GetSlotUnlockCostForClass() const;
 

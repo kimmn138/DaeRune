@@ -47,9 +47,23 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "Progress|Upgrade")
 	bool bUpgradeSystemUnlocked = false;
 
-	// 로봇(클래스)별 슬롯 해금 수 + 칸별 장착 칩. 키가 없으면 "아무것도 없는 상태".
+	// 로봇(클래스)별 칸별 장착 칩. 키가 없으면 "아무것도 없는 상태".
+	// ★슬롯 해금 수는 로봇 공용(SharedUnlockedSlots)이다★ — 각 상태의 UnlockedSlots 는 그 값을 그대로 비추고, SpentCurrency 는 쓰지 않는다(0)
 	UPROPERTY(VisibleAnywhere, Category = "Progress|Upgrade")
 	TMap<EPlayerCharacterClass, FDRClassUpgradeState> ClassUpgrades;
+
+	// 로봇 공용 슬롯 해금 수 (2026-11-26 — 로봇마다 따로 열던 것을 계정 하나로). 한 로봇에서 열면 모든 로봇에 열린다
+	UPROPERTY(VisibleAnywhere, Category = "Progress|Upgrade")
+	int32 SharedUnlockedSlots = 0;
+
+	// 공용 슬롯 해금에 지불한 총액 (환불 상한)
+	UPROPERTY(VisibleAnywhere, Category = "Progress|Upgrade")
+	int32 SharedSlotSpentCurrency = 0;
+
+	// 로봇별 해금 → 공용 해금 이전을 마쳤는가 (한 번만 — 가장 많이 연 로봇 기준으로 맞추고, 중복으로 낸 재화를 돌려준다).
+	// 순수 필드 추가라 SaveVersion 은 올리지 않는다 (아래 CurrentSaveVersion 주석)
+	UPROPERTY(VisibleAnywhere, Category = "Progress|Upgrade")
+	bool bSharedSlotUnlocks = false;
 
 	// ========== 코스메틱 (옷장) — Plan(옷장) D-3 · D-4 · D-5 ==========
 
