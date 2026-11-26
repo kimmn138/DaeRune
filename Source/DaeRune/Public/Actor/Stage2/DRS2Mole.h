@@ -61,6 +61,10 @@ public:
 	// 게임 관리자가 스폰 직후 호출한다 (유지 시간 주입 + 등장 연출)
 	void InitFromGame(ADRS2MoleGame* InGame, float InLifetime);
 
+	// 메시 밑면이 바로 아래 바닥에 닿도록 높이를 맞춘다 (서버, 스폰 직후).
+	// 스폰 지점(TargetPoint)은 바닥에서 0~33 떠 있거나 원형 단 위에선 바닥 속에 있어 두더지가 떠 보이거나 파묻혔다
+	void SnapToFloor();
+
 	UFUNCTION(BlueprintCallable, Category = "S2|Mole")
 	float GetProximityRadius() const { return ProximityRadius; }
 
@@ -93,6 +97,13 @@ protected:
 	// 몸통 거리가 200 을 넘어 판정이 거부되는 일이 잦았다.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole", meta = (ClampMin = "0.0"))
 	float ProximityRadius = 350.f;
+
+	// 바닥 찾기 범위 — 스폰 지점보다 이만큼 위에서 이만큼 아래까지 (바닥 속에 놓인 지점도 위로 올린다)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole", meta = (ClampMin = "0.0"))
+	float FloorSearchUp = 60.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole", meta = (ClampMin = "0.0"))
+	float FloorSearchDown = 200.f;
 
 	// 소멸 연출 시간 (이 시간이 지나면 Destroy)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole", meta = (ClampMin = "0.0"))

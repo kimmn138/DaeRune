@@ -148,6 +148,8 @@ void ADRS2MoleGame::SpawnMole()
 		MoleClass, SpawnPoint->GetActorTransform(), SpawnParams);
 	if (!Mole) return;
 
+	Mole->SnapToFloor();
+
 	const FS2MoleTier& Tier = GetCurrentTier();
 	Mole->InitFromGame(this, Tier.MoleLifetime);
 

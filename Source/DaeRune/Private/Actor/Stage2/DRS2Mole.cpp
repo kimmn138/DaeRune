@@ -115,6 +115,24 @@ void ADRS2Mole::InitFromGame(ADRS2MoleGame* InGame, float InLifetime)
 	}
 }
 
+void ADRS2Mole::SnapToFloor()
+{
+	UWorld* World = GetWorld();
+	if (!World || !MoleMesh || !MoleMesh->GetStaticMesh()) return;
+
+	// 스테이지 메시는 단순 충돌이 없어 복합 충돌로 찾는다 (시작 연출 트레이스와 같은 Camera 채널 — 캐릭터 · 두더지 판정체는 무시한다)
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(MoleSnapToFloor), true, this);
+	const FVector Origin = GetActorLocation();
+	FHitResult Hit;
+	if (!World->LineTraceSingleByChannel(Hit, Origin + FVector(0.f, 0.f, FloorSearchUp), Origin - FVector(0.f, 0.f, FloorSearchDown), ECC_Camera, Params))
+	{
+		return;
+	}
+
+	const float MeshBottomZ = MoleMesh->Bounds.Origin.Z - MoleMesh->Bounds.BoxExtent.Z;
+	AddActorWorldOffset(FVector(0.f, 0.f, Hit.ImpactPoint.Z - MeshBottomZ));
+}
+
 bool ADRS2Mole::AcceptsHitFrom(const AActor* Attacker) const
 {
 	if (bVanishing || !IsValid(Attacker)) return false;
