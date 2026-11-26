@@ -309,9 +309,9 @@ public:
 	//  - 3인칭 몸은 카메라가 머리 위에서 정면을 봐 몸이 화면 아래로 빠진 뒤에 숨긴다 (내려앉는 동안 몸 속이 안 보인다).
 	//  - 도착하면 뷰 타깃을 폰으로 바꾸고 1인칭 팔을 아래에서 올린다.
 
-	// 연출 길이 (초). 서버의 FreeRoam 전환도 이 길이만큼 기다린다
+	// 연출 길이 (초). 서버의 FreeRoam 전환도 이 길이만큼 기다린다 (2026-11-26 3.5 → 2.33, 1.5배 빠르게)
 	UPROPERTY(EditDefaultsOnly, Category = "Lobby|Intro Camera", meta = (ClampMin = "0.5", ClampMax = "10.0"))
-	float LobbyIntroDuration = 3.5f;
+	float LobbyIntroDuration = 2.33f;
 
 	// 어깨 위로 넘어갈 때 캡슐 꼭대기보다 더 올라가는 높이 (cm) — 모자 등 머리 위 장식을 스치지 않게 넉넉히
 	UPROPERTY(EditDefaultsOnly, Category = "Lobby|Intro Camera", meta = (ClampMin = "0.0"))
