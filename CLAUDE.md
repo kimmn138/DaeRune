@@ -158,7 +158,7 @@ Tags are centrally managed in `FDRGameplayTags` singleton. Initialize via `Initi
 ### Part Collection System (secure phase, `UDRPhase1`)
 `ADRCleanserPart` lifecycle:
 1. Attached to enemy as PartMeshComponent
-2. On enemy death, spawned at a ground point found by downward line trace +80uu (`ADREnemy::DropPart()`, no physics impulse)
+2. On enemy death, spawned at a ground point found by downward line trace +80uu (`ADREnemy::DropPart()`, no physics impulse). The point must be on the navmesh (`FindReachablePartDropGround`, 2026-11-26): if the traced floor isn't walkable (a narrow gap beside a Stage1 corridor ramp, where the part on the dog's back hung over the edge), the part goes to the walkable floor nearest the enemy's body instead (log `[Part] … 로 옮깁니다`)
 3. Player detection via line trace (`UDRInteractionComponent` on the PlayerController — one view ray per tick interval)
 4. Server-authoritative pickup via `ServerRequestPickupPart()`
 5. Attached to player hand socket, disables move speed

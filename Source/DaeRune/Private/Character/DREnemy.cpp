@@ -33,6 +33,8 @@
 #include "Combat/DRHitFeedbackSubsystem.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
+#include "NavigationSystem.h"
+#include "DaeRune/DRLogChannels.h"
 
 ADREnemy::ADREnemy()
 {
@@ -531,18 +533,19 @@ bool ADREnemy::DropPart()
 		FHitResult GroundHit;
 		FCollisionQueryParams QueryParams;
 		QueryParams.AddIgnoredActor(this);
+		FVector Ground;
 		if (GetWorld()->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
 		{
-			SpawnLocation = GroundHit.ImpactPoint + FVector(0.f, 0.f, 80.f);
+			Ground = GroundHit.ImpactPoint;
 		}
 		else
 		{
 			// 지면을 못 찾으면 액터 발 밑(캡슐 하단)으로 폴백
-			if (UCapsuleComponent* Capsule = GetCapsuleComponent())
-			{
-				SpawnLocation = GetActorLocation() - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight());
-			}
+			const UCapsuleComponent* Capsule = GetCapsuleComponent();
+			Ground = GetActorLocation() - FVector(0.f, 0.f, Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 0.f);
 		}
+
+		SpawnLocation = FindReachablePartDropGround(Ground) + FVector(0.f, 0.f, 80.f);
 	}
 
 	AActor* DroppedPart = GetWorld()->SpawnActor<AActor>(
@@ -561,6 +564,32 @@ bool ADREnemy::DropPart()
 	}
 
 	return true;
+}
+
+FVector ADREnemy::FindReachablePartDropGround(const FVector& Ground) const
+{
+	// ★걸을 수 있는 바닥(내비메시)에만 놓는다★ — 등에 진 부품이 몸 밖으로 나와 있어서, 오르막 옆 단차처럼
+	// 플레이어가 못 들어가는 좁은 틈 위에서 죽으면 바닥 트레이스가 그 틈 바닥에 닿아 부품을 영영 못 줍는다 (Stage1 통로)
+	UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	if (!NavSys) return Ground;
+
+	// ① 바로 그 자리가 걸을 수 있는 바닥이면 거기 (내비메시 위로 붙인다)
+	FNavLocation NavLocation;
+	if (NavSys->ProjectPointToNavigation(Ground, NavLocation, PartDropNavExtent))
+	{
+		return NavLocation.Location;
+	}
+
+	// ② 아니면 몸 위치에서 가장 가까운 걸을 수 있는 바닥 — 죽기 직전까지 몸이 서 있던 곳이라 닿을 수 있다
+	if (NavSys->ProjectPointToNavigation(GetActorLocation(), NavLocation, PartDropNavSearchExtent))
+	{
+		UE_LOG(LogDR, Log, TEXT("[Part] %s 의 부품 자리 (%.0f, %.0f, %.0f) 가 걸을 수 있는 바닥이 아니라 (%.0f, %.0f, %.0f) 로 옮깁니다."),
+			*GetName(), Ground.X, Ground.Y, Ground.Z, NavLocation.Location.X, NavLocation.Location.Y, NavLocation.Location.Z);
+		return NavLocation.Location;
+	}
+
+	// 내비메시가 없는 맵 — 예전처럼 트레이스 결과 그대로
+	return Ground;
 }
 
 void ADREnemy::TriggerEnrage()

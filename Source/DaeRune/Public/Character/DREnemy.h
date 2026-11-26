@@ -112,6 +112,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Part System")
 	bool DropPart();
 
+	/**
+	 * 부품을 놓을 바닥 — Ground(트레이스로 찾은 바닥)가 걸을 수 있는 바닥(내비메시)이면 거기,
+	 * 아니면 몸 위치에서 가장 가까운 걸을 수 있는 바닥. 내비메시가 없으면 Ground 그대로
+	 */
+	FVector FindReachablePartDropGround(const FVector& Ground) const;
+
+	// 트레이스 바닥이 "걸을 수 있는 바닥 위"인지 볼 때의 검색 범위 — 좁게(틈 옆 내비메시를 잡지 않게)
+	UPROPERTY(EditDefaultsOnly, Category = "Part System")
+	FVector PartDropNavExtent = FVector(30.f, 30.f, 60.f);
+
+	// 아닐 때 몸 위치에서 걸을 수 있는 바닥을 찾는 범위
+	UPROPERTY(EditDefaultsOnly, Category = "Part System")
+	FVector PartDropNavSearchExtent = FVector(400.f, 400.f, 600.f);
+
 	UFUNCTION(BlueprintPure, Category = "Part System")
 	bool HasPart() const { return bCarriesPart && !bPartDropped; }
 
