@@ -8,6 +8,7 @@
 
 class ADRS2TrainTrack;
 class UArrowComponent;
+class UNiagaraSystem;
 
 /**
  * 선로 장애물 (Plan6 §4.9.5 / §14.6.3)
@@ -114,4 +115,13 @@ protected:
 	// 파편/먼지/사운드
 	UFUNCTION(BlueprintImplementableEvent, Category = "S2|Obstacle")
 	void OnBrokenVisual();
+
+	// 부서질 때 바위 자리에서 터지는 파편 · 먼지 (NS_DRFX_RockBreak — 장애물과 같은 돌 재질 조각이 튀어 바닥에 굴러 떨어진다).
+	// 바위 메시 바닥 가운데에 띄운다. 비우면 예전처럼 메시만 사라진다
+	UPROPERTY(EditDefaultsOnly, Category = "S2|Obstacle")
+	TObjectPtr<UNiagaraSystem> BreakEffect;
+
+	// 부서지는 순간에만 (늦게 들어온 클라는 이미 사라진 바위만 본다 — 지난 연출을 다시 터뜨리지 않게 복제 변수가 아니라 멀티캐스트)
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastPlayBreakEffect();
 };

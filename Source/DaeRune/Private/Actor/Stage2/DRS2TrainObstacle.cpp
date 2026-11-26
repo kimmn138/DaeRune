@@ -7,6 +7,9 @@
 #include "Components/SplineComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 #include "DaeRune/DRLogChannels.h"
 
 namespace
@@ -22,6 +25,14 @@ ADRS2TrainObstacle::ADRS2TrainObstacle()
 	PrimaryActorTick.bCanEverTick = false;
 
 	bReplicates = true;
+	// 액터 위치가 월드 원점일 수 있어(클래스 주석의 배치 규약) 거리 기반 관련성이 맞지 않는다 — 3개뿐이라 늘 관련으로
+	bAlwaysRelevant = true;
+
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> RockBreakAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_RockBreak.NS_DRFX_RockBreak"));
+	if (RockBreakAsset.Succeeded())
+	{
+		BreakEffect = RockBreakAsset.Object;
+	}
 
 	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
 	SetRootComponent(SceneRoot);
@@ -163,8 +174,20 @@ void ADRS2TrainObstacle::BreakByBoss()
 {
 	if (!HasAuthority() || bBroken) return;
 
+	// 메시가 사라지기 전에 (바위 자리를 메시 바운드로 잡는다)
+	MulticastPlayBreakEffect();
+
 	bBroken = true;
 	OnRep_bBroken();
+}
+
+void ADRS2TrainObstacle::MulticastPlayBreakEffect_Implementation()
+{
+	if (GetNetMode() == NM_DedicatedServer || !BreakEffect || !ObstacleMesh) return;
+
+	const FBoxSphereBounds& B = ObstacleMesh->Bounds;
+	const FVector Base(B.Origin.X, B.Origin.Y, B.Origin.Z - B.BoxExtent.Z);
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, BreakEffect, Base, FRotator::ZeroRotator);
 }
 
 void ADRS2TrainObstacle::OnRep_bBroken()
