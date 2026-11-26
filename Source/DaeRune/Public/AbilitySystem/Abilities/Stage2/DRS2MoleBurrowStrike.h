@@ -14,11 +14,15 @@ class ADRS2MoleBoss;
 /**
  * 두더지 보스 스킬1 — 굴착 강습 (Plan7 §4.3 / §2.3)
  *
- *  t=0.00  활성 + 쿨다운 커밋. BP 가 잠수 몽타주 재생
+ *  t=0.00  활성 + 비용 커밋. 보스가 잠수 몽타주 재생
  *  t=0.60  [BurrowDuration] 무적 진입 · 무작위 플레이어 지정 · 착지점 계산 · 경고 스폰
  *  t=1.40  [WarningDuration 0.8] 경고 소멸
  *  t=1.80  [EruptDelayAfterWarning 0.4] ★융기 — 텔레포트 + AoE + 전기장 링 버퍼
- *  t=2.60  [EmergeRecoverDuration] 어빌리티 종료
+ *  t=2.60  [EmergeRecoverDuration] 어빌리티 종료 + ★쿨다운 시작
+ *
+ * ★쿨다운은 어빌리티가 끝날 때 건다 (2026-11-26). 잠수 · 등장 몽타주(2.8 + 2.5초)가 붙으면서 한 번이 ≈6.5초가 됐는데
+ *   활성 순간에 걸던 쿨다운(2구간 4초 · 3구간 3초)이 융기 전에 먼저 끝나, BTT_Attack_EliteMole 이 나오자마자 다시
+ *   잠수만 골랐다(발톱 공격 없음). 이제 커브 값 = 융기 후 다시 잠수하기까지 쉬는 시간이다.
  *
  * ★데미지 축은 "인원수", 쿨다운 축은 "구간"이다 (Plan7 §2.5-C).
  *   데미지: 두더지 보스는 Level 자체가 인원수라(페이즈가 지연 스폰 시 주입) 어빌리티 레벨도 인원수다.
@@ -189,6 +193,9 @@ private:
 
 	// BeginBurrowPhase 중복 진입 방지 (타이머 + AnimNotify 양쪽에서 호출될 수 있다)
 	bool bBurrowPhaseStarted = false;
+
+	// 비용을 낸 활성 — 끝날 때(취소 포함) 쿨다운을 건다. 커밋 전에 취소된 활성은 쿨다운 없이 끝난다
+	bool bCooldownOnEnd = false;
 
 	FTimerHandle BurrowTimer;
 	FTimerHandle WarningTimer;

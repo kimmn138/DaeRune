@@ -89,12 +89,13 @@ void UDRS2MoleBurrowStrike::ActivateAbility(
 		return;
 	}
 
-	// 쿨다운은 여기서 적용된다 (구간별 값 — GetBaseCooldownDuration)
-	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+	// 비용만 지금 낸다. 쿨다운(구간별 값 — GetBaseCooldownDuration)은 EndAbility 에서 건다 — 헤더 주석
+	if (!CommitAbilityCost(Handle, ActorInfo, ActivationInfo))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
 	}
+	bCooldownOnEnd = true;
 
 	// ★여기서부터 잠수·융기·기상 몽타주가 이어진다. 그 사이 피격 몽타주가 끼어들면
 	//   연출이 끊기므로 어빌리티가 끝날 때까지 히트 리액트를 막는다 (데미지는 그대로 들어간다).
@@ -453,6 +454,13 @@ void UDRS2MoleBurrowStrike::EndAbility(
 
 	CachedTarget = nullptr;
 	bBurrowPhaseStarted = false;
+
+	// 융기 · 기상까지 끝난 뒤부터 쿨다운을 센다 (보스 도망으로 취소돼도 — 다시 나타나자마자 잠수하지 않게)
+	if (bCooldownOnEnd)
+	{
+		bCooldownOnEnd = false;
+		ApplyCooldown(Handle, ActorInfo, ActivationInfo);
+	}
 
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
