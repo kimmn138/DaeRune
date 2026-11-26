@@ -38,6 +38,11 @@ ADRS2MoleBoss::ADRS2MoleBoss()
 	SetMinNetUpdateFrequency(30.f);
 
 	BurrowRumbleShakeClass = UDRRumbleCameraShake::StaticClass();
+
+	// ★투사체 판정 = 메시(피직스 에셋 몸체)★ — BP 의 캡슐(반지름 ≈320, 반쯤 묻힌 구)은 Projectile 을 무시하고 히트박스도 없다.
+	//   메시는 Projectile 에 Overlap 으로 응답하지만 부모(ADRCharacterBase)가 오버랩 이벤트를 꺼 두어,
+	//   오버랩은 양쪽 다 켜져야 생기므로 청소기 공기탄 같은 투사체(ADRProjectile 구 오버랩)가 몸을 그냥 통과했다 (2026-11-26)
+	GetMesh()->SetGenerateOverlapEvents(true);
 }
 
 void ADRS2MoleBoss::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

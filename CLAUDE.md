@@ -335,6 +335,9 @@ Enemies can be stunned by knockback into walls:
 
 **Execution**: `ADREnemy::OnHit()` callback applies stun GE via ASC
 
+### Enemy Projectile Hit Detection
+Player projectiles (`ADRProjectile`: vacuum air shot, etc.) hit enemies only through **overlap**, and an overlap needs `GenerateOverlapEvents` on **both** components. `ADRCharacterBase` sets the mesh to overlap `Projectile` but turns its overlap events off, so every enemy needs one of: `Hitbox`-tagged shapes (dogs, tutorial dummy — `ADREnemy::SetupHitboxComponents`), a capsule that blocks `Projectile` with overlap events on (armadillo, dragonfly, bear BPs), or mesh overlap events on. The Stage2 mole boss (`ADRS2MoleBoss`) has its capsule ignoring projectiles (radius ≈320, half buried), so its constructor turns mesh overlap events on — before 2026-11-26 air shots went straight through it. Check this when adding an enemy.
+
 ### Enemy Facing (AI focus → `ADREnemy::Tick`)
 Enemies turn only on the server: `ADREnemy::Tick` moves the actor yaw toward the AI ControlRotation (`RotationInterpSpeed` proportional step, capped at `MaxTurnRate` deg/s = 720 so a 180° turn is not a one-frame snap). They do not turn at all while stunned. ControlRotation follows the AI focus priorities: Gameplay (taunt, first attacker, the DragonFly/Mole services, BT tasks) > Move (path following while moving) > Default.
 
