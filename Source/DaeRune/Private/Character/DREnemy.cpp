@@ -114,7 +114,35 @@ FVector ADREnemy::GetBodyCenter() const
 
 void ADREnemy::MulticastHandleDeath_Implementation(const FVector& DeathImpulse)
 {
+	// 공중에서 죽었는지는 부모가 이동을 끄기(MOVE_None · 속도 0) 전에 본다. 이미 죽은 상태면 부모가 아무것도 안 하므로 건드리지 않는다
+	UCharacterMovementComponent* MoveComp = GetCharacterMovement();
+	const bool bFallAfterDeath = bFallWhenKilledInAir && !bDead && MoveComp
+		&& MoveComp->MovementMode != MOVE_None && !MoveComp->IsMovingOnGround() && MoveComp->GravityScale > 0.f;
+	const FVector AirVelocity = bFallAfterDeath ? MoveComp->Velocity : FVector::ZeroVector;
+
 	Super::MulticastHandleDeath_Implementation(DeathImpulse);
+
+	if (bFallAfterDeath)
+	{
+		// 넉백 · 띄우기 궤적은 이어 가고(속도 유지) 중력으로 떨어진다. 위치는 서버 복제가 맞춘다
+		MoveComp->SetMovementMode(MOVE_Falling);
+		MoveComp->Velocity = AirVelocity;
+
+		// 부모가 NoCollision 으로 꺼 둔 캡슐을 바닥 · 벽(BlockingVolume = WorldStatic)에만 다시 막히게 — 플레이어 · 적 · 투사체는 통과
+		if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+		{
+			Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			Capsule->SetCollisionResponseToAllChannels(ECR_Ignore);
+			Capsule->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+		}
+
+		if (HasAuthority() && DRAIController)
+		{
+			DRAIController->StopMovement();
+		}
+
+		LandedDelegate.AddUniqueDynamic(this, &ADREnemy::OnDeathFallLanded);
+	}
 
 	// 머신마다 한 번만 — 복제되는 bDead 대신 자기 플래그로 거른다(bDead 가 멀티캐스트보다 먼저 와도 폭발은 난다)
 	if (bDeathBurstPlayed || !DeathBurstVFX || IsNetMode(NM_DedicatedServer)) return;
@@ -136,6 +164,23 @@ void ADREnemy::MulticastHandleDeath_Implementation(const FVector& DeathImpulse)
 
 	UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, DeathBurstVFX, Location, FRotator::ZeroRotator,
 		FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+}
+
+void ADREnemy::OnDeathFallLanded(const FHitResult& Hit)
+{
+	if (!bDead) return;
+	LandedDelegate.RemoveDynamic(this, &ADREnemy::OnDeathFallLanded);
+
+	// 땅에 닿으면 부모 사망 처리와 같은 상태로 — 그 자리에 고정, 캡슐 충돌 없음
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->StopMovementImmediately();
+		MoveComp->DisableMovement();
+	}
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 }
 
 void ADREnemy::LifeSpanExpired()
@@ -828,7 +873,8 @@ void ADREnemy::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 void ADREnemy::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit)
 {
 	// 서버에서만 넉백 처리
-	if (!HasAuthority()) return;
+	// 공중에서 죽어 떨어지는 시체도 캡슐이 벽에 부딪힌다 — 기절은 산 적만
+	if (!HasAuthority() || bDead) return;
 
 	// 넉백 상태가 아니거나 스턴 면역이면 무시
 	if (!bIsBeingKnockedBack || bIsStunImmune) return;

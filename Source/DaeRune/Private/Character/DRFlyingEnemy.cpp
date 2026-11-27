@@ -21,6 +21,9 @@ ADRFlyingEnemy::ADRFlyingEnemy()
 	MoveComp->DefaultLandMovementMode = EMovementMode::MOVE_Flying;
 	MoveComp->SetMovementMode(MOVE_Flying);
 	MoveComp->GravityScale = 0.f;
+
+	// 사망 추락은 아래 MulticastHandleDeath / OnDeathLanded 가 따로 한다 (착지 뒤 수명 재설정)
+	bFallWhenKilledInAir = false;
 	MoveComp->bOrientRotationToMovement = false;
 	MoveComp->NavAgentProps.bCanFly = true;
 	MoveComp->NavAgentProps.bCanWalk = false;
