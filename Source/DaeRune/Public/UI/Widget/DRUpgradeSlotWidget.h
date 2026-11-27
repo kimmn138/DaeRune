@@ -33,4 +33,11 @@ protected:
 	// 뷰모델이 갱신된 직후. BP 가 텍스처/텍스트를 여기서 반영한다.
 	UFUNCTION(BlueprintImplementableEvent, Category = "Upgrade")
 	void OnViewModelUpdated();
+
+	// 칩이 꽂힌 칸에 마우스를 올린 동안 칩 설명창을 띄운다 (빈 칸 · 잠긴 칸은 띄우지 않는다)
+	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
+
+private:
+	void RefreshTooltip();
 };

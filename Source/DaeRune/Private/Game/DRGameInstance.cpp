@@ -1421,7 +1421,26 @@ void UDRGameInstance::MakeChipViewModel(EPlayerCharacterClass CharacterClass, co
 		{
 			OutViewModel.BenefitLines.Add(Detail);
 		}
+
+		// 칩 설명창 표 1줄
+		FDRChipStatRow& Row = OutViewModel.StatRows.AddDefaulted_GetRef();
+		UDRUpgradeUILibrary::MakeStatRow(Modifier, Row.Label, Row.Value);
+		Row.bIsDrawback = Modifier.bIsDrawback;
 	}
+}
+
+bool UDRGameInstance::GetChipViewModel(EPlayerCharacterClass CharacterClass, FName ChipId,
+	FDRChipViewModel& OutViewModel) const
+{
+	const FDRUpgradeChipDefinition* Chip = FindChip(ChipId);
+	if (!Chip)
+	{
+		OutViewModel = FDRChipViewModel();
+		return false;
+	}
+
+	MakeChipViewModel(CharacterClass, *Chip, OutViewModel);
+	return true;
 }
 
 void UDRGameInstance::GetChipViewModels(EPlayerCharacterClass CharacterClass,

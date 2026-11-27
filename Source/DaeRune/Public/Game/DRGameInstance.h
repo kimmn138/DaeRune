@@ -251,6 +251,10 @@ public:
 	void GetChipViewModelsByCategory(EPlayerCharacterClass CharacterClass, EDRChipCategory Category,
 		TArray<FDRChipViewModel>& OutViewModels) const;
 
+	// 칩 1개의 뷰모델 (장착 슬롯의 설명창처럼 ChipId 만 아는 곳). 카탈로그에 없는 칩이면 false.
+	UFUNCTION(BlueprintCallable, Category = "Progression|Chip")
+	bool GetChipViewModel(EPlayerCharacterClass CharacterClass, FName ChipId, FDRChipViewModel& OutViewModel) const;
+
 	UPROPERTY(BlueprintAssignable, Category = "Progression|Upgrade")
 	FOnUpgradesChangedSignature OnUpgradesChanged;
 

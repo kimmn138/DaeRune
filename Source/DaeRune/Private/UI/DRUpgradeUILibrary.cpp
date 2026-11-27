@@ -15,6 +15,24 @@ namespace
 	{
 		return Char >= TEXT('0') && Char <= TEXT('9');
 	}
+
+	// Text[Index] 부터가 수치 토막인가 — [+ - − × x X] 하나까지 건너뛰고 숫자로 시작 ("30" · "+20%" · "×5" · "x3")
+	bool IsValueTokenAt(const FString& Text, int32 Index)
+	{
+		constexpr TCHAR MinusSign = 0x2212;		// '−'
+		constexpr TCHAR MultiplySign = 0x00D7;	// '×'
+
+		if (Text.IsValidIndex(Index))
+		{
+			const TCHAR Char = Text[Index];
+			if (Char == TEXT('+') || Char == TEXT('-') || Char == MinusSign
+				|| Char == MultiplySign || Char == TEXT('x') || Char == TEXT('X'))
+			{
+				++Index;
+			}
+		}
+		return Text.IsValidIndex(Index) && IsAsciiDigit(Text[Index]);
+	}
 }
 
 FText UDRUpgradeUILibrary::GetUpgradeResultText(EDRUpgradeResult Result, int32 Arg0, int32 Arg1)
@@ -361,6 +379,64 @@ FText UDRUpgradeUILibrary::MakeModifierText(const FDRUpgradeModifier& Modifier)
 {
 	// 문구 생성 규칙은 FDRUpgradeModifier 가 이미 갖고 있다. 여기서 복제하지 않는다.
 	return Modifier.GetDetailText();
+}
+
+FText UDRUpgradeUILibrary::FormatModifierValue(const FDRUpgradeModifier& Modifier)
+{
+	// 시간 스탯은 "초"를 붙인다 — GetDetailText 와 같은 규칙 (안 붙이면 "-0.5" 가 비율인지 시간인지 모른다)
+	if (Modifier.Op == EDRUpgradeOp::Flat && DRIsTimeStat(Modifier.Stat))
+	{
+		const FNumberFormattingOptions Options = MakeValueFormatOptions();
+		const FText Sign = Modifier.Value < 0.f
+			? LOCTEXT("ValueSignMinus", "-")
+			: LOCTEXT("ValueSignPlus", "+");
+
+		return FText::Format(
+			LOCTEXT("ValueFlatSecFmt", "{0}{1}초"),
+			Sign, FText::AsNumber(FMath::Abs(Modifier.Value), &Options));
+	}
+
+	return FormatValue(Modifier.Value, Modifier.Op);
+}
+
+void UDRUpgradeUILibrary::MakeStatRow(const FDRUpgradeModifier& Modifier, FText& OutLabel, FText& OutValue)
+{
+	OutLabel = GetStatDisplayName(Modifier.Stat);
+	OutValue = FormatModifierValue(Modifier);
+
+	if (Modifier.DetailOverride.IsEmpty())
+	{
+		return;
+	}
+
+	// 디자이너 문구를 첫 수치 토막(단어 첫머리)에서 나눈다 — "첫 타 선딜 0.4 → 0.55초" → "첫 타 선딜" | "0.4 → 0.55초"
+	const FString Detail = Modifier.DetailOverride.ToString().TrimStartAndEnd();
+	int32 SplitIndex = INDEX_NONE;
+	for (int32 Index = 0; Index < Detail.Len(); ++Index)
+	{
+		const bool bWordStart = (Index == 0) || FChar::IsWhitespace(Detail[Index - 1]);
+		if (bWordStart && IsValueTokenAt(Detail, Index))
+		{
+			SplitIndex = Index;
+			break;
+		}
+	}
+
+	if (SplitIndex == INDEX_NONE)
+	{
+		// 수치가 없는 문구("아군 급수 없음") — 문구가 이름, 수치는 계산값
+		OutLabel = Modifier.DetailOverride;
+	}
+	else if (SplitIndex > 0)
+	{
+		OutLabel = FText::FromString(Detail.Left(SplitIndex).TrimEnd());
+		OutValue = FText::FromString(Detail.Mid(SplitIndex));
+	}
+	else
+	{
+		// 수치로 시작하는 문구 — 이름 칸은 스탯 이름, 문구 전체가 수치 칸
+		OutValue = Modifier.DetailOverride;
+	}
 }
 
 FText UDRUpgradeUILibrary::MakeDeltaText(float DeltaFlat, float DeltaPercent)

@@ -80,6 +80,18 @@ public:
 	static bool CallOnNextTick(UObject* Target, const FString& FunctionAndArgs);
 
 	/**
+	 * PIE 화면의 한 점으로 마우스를 옮긴 것처럼 hover 를 재현한다 — ★실제(OS) 커서는 움직이지 않는다★.
+	 * Slate 의 커서 사용자를 가짜 커서(FFauxSlateCursor)로 바꾸고, PIE 창으로 직접 이동 이벤트를 보낸다
+	 * (ProcessMouseMoveEvent 는 OS 에게 "커서 아래 창"을 물어 실제 커서가 있는 에디터 창으로 보낸다).
+	 * 유지하는 동안 매 프레임 다시 걸고 Slate.EnableSyntheticCursorMoves 를 끈다 — 안 그러면 OS 의 늦은 이동 이벤트 ·
+	 * Slate 의 합성 이동이 실제 커서 쪽으로 hover 를 되돌린다.
+	 * NormalizedPos = PIE 뷰포트 안 (0~1, 0~1). HoldSeconds 뒤 실제 커서 · cvar 를 되돌린다 — 그동안 에디터는 실제 마우스를 무시한다.
+	 * 예) 업그레이드 칩 설명창 확인(2026-11-27): 칩 위로 옮기고 1초 뒤 Shot
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool SimulateCursorInPIE(FVector2D NormalizedPos, float HoldSeconds = 3.f);
+
+	/**
 	 * 스켈레탈 메시에 ★메시 전용 소켓★ 을 만들거나(이름이 같으면) 고친다 — 공용 옷의 부위 소켓(Cosmetic_Head 등)용 (Plan(옷장) D-32).
 	 * 소켓 이름 · 뼈 이름은 Python 에서 못 바꾼다(VisibleAnywhere). 저장은 부른 쪽이 한다.
 	 */

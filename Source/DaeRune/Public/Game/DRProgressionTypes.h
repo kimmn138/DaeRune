@@ -181,6 +181,28 @@ struct FDRStageRewardResult
 };
 
 /**
+ * 칩 설명창 표 1줄 — [스탯 이름 | 수치]. 모디파이어 1건 = 1줄. (2026-11-27 칩 설명창 시안)
+ * 만드는 규칙은 UDRUpgradeUILibrary::MakeStatRow 하나다.
+ */
+USTRUCT(BlueprintType)
+struct FDRChipStatRow
+{
+	GENERATED_BODY()
+
+	// 왼쪽 칸 — "스킬 피해량" / 디자이너 문구의 앞부분("첫 타 선딜")
+	UPROPERTY(BlueprintReadOnly, Category = "Chip")
+	FText Label;
+
+	// 오른쪽 칸 — "+20%" / "0.4 → 0.55초"
+	UPROPERTY(BlueprintReadOnly, Category = "Chip")
+	FText Value;
+
+	// 단점 줄 (수치를 경고색으로 그린다)
+	UPROPERTY(BlueprintReadOnly, Category = "Chip")
+	bool bIsDrawback = false;
+};
+
+/**
  * 업그레이드 화면의 칩 카드 1개를 그리는 데 필요한 모든 정보.
  * UI 가 카탈로그와 세이브를 직접 뒤지지 않게 하기 위한 뷰모델. (Plan2.md 10.1 참조)
  */
@@ -274,6 +296,10 @@ struct FDRChipViewModel
 	// 돌파 칩 단점 — 토글과 무관하게 항상 표시
 	UPROPERTY(BlueprintReadOnly, Category = "Chip")
 	TArray<FText> DrawbackLines;
+
+	// 칩 설명창 표 — 모디파이어마다 1줄 (효과가 코드 구동이라 모디파이어가 없는 칩은 비어 있다)
+	UPROPERTY(BlueprintReadOnly, Category = "Chip")
+	TArray<FDRChipStatRow> StatRows;
 };
 
 /**

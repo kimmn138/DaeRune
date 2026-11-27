@@ -41,4 +41,11 @@ public:
 protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Upgrade")
 	void OnViewModelUpdated();
+
+	// 마우스를 올린 동안 칩 설명창을 띄운다 (화면이 마우스를 따라 놓는다)
+	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
+
+private:
+	void ShowTooltip();
 };

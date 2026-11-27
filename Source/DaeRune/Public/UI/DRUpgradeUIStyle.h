@@ -76,4 +76,31 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Chip")
 	TObjectPtr<UTexture2D> CurrencyIcon;
+
+	// ========== 칩 설명창 (칩 · 장착 슬롯에 마우스를 올리면 뜬다 — UDRChipTooltipWidget) ==========
+
+	// 배경 (시안 "설명", 584x334 — 왼쪽 칩 그림 · 오른쪽 글자 자리). 비면 설명창을 띄우지 않는다
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tooltip")
+	TObjectPtr<UTexture2D> TooltipPanel;
+
+	// 효과 표 1줄 (시안 "표 1단", 274x49 — [이름 칸 | 수치 칸] 테두리만). 줄마다 이어 붙인다
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tooltip")
+	TObjectPtr<UTexture2D> TooltipStatRow;
+
+	// 설명창 크기 배율 — 1 = 배경 그림 원래 크기(1920x1080 기준 px). 시안 글자(설명 14px · 표 11.5px)가 작아 1.25 로 키운다
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tooltip", meta = (ClampMin = "0.5", ClampMax = "3.0"))
+	float TooltipScale = 1.25f;
+
+	// 배경 밑에 같은 그림을 한 겹 더 깐다 (그 겹의 불투명도). 배경 그림은 80~96% 불투명이라 뒤의 칩 카드 글자가 비친다 —
+	// 시안은 어두운 바탕 위라 안 보이던 차이다. 1 = 비침 4% 이하, 0 = 그림 그대로
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tooltip", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float TooltipBackingOpacity = 1.f;
+
+	// 제목 · 설명 · 표 글자 (시안 #89B7E1)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tooltip")
+	FLinearColor TooltipText = FLinearColor(0.2502f, 0.4735f, 0.7529f, 1.f);
+
+	// 단점 줄의 수치 (배경 남색 위에서 읽히는 옅은 빨강 #EE8A84)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tooltip")
+	FLinearColor TooltipDrawbackText = FLinearColor(0.8550f, 0.2542f, 0.2307f, 1.f);
 };

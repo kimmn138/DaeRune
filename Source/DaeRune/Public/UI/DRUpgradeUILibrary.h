@@ -83,6 +83,23 @@ public:
 	static FText MakeModifierText(const FDRUpgradeModifier& Modifier);
 
 	/**
+	 * 칩 설명창 표 1줄 [이름 | 수치] — 모디파이어 1건. (2026-11-27 칩 설명창)
+	 *
+	 *  - DetailOverride 가 없으면: 스탯 정식 이름 | 수치(FormatModifierValue)
+	 *  - 있으면 디자이너 문구를 첫 수치 토막("30" · "+20%" · "×5" · "x3")에서 둘로 나눈다 —
+	 *    "피해 30 → 45" → "피해" | "30 → 45", "Damage x5" → "Damage" | "x5".
+	 *    문구에 수치가 없으면("아군 급수 없음") 문구 전체가 이름, 수치는 계산값이다.
+	 *    문구를 버리지 않는 이유: 스탯 축의 이름이 실제 효과와 다른 칩이 있다
+	 *    (속사 압축기의 선딜 축 = 차지 간격). 디자이너 문구가 그 의미를 바로잡는다.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Upgrade|UI")
+	static void MakeStatRow(const FDRUpgradeModifier& Modifier, FText& OutLabel, FText& OutValue);
+
+	/** 모디파이어 수치만 ("+20%" / "+100" / 시간 스탯의 Flat 은 "-0.5초") */
+	UFUNCTION(BlueprintPure, Category = "Upgrade|UI")
+	static FText FormatModifierValue(const FDRUpgradeModifier& Modifier);
+
+	/**
 	 * 미리보기 증분 문구. "+12%" / "-15" / "+20, +12%"
 	 * 두 성분이 모두 0이면 빈 텍스트를 돌려준다.
 	 */

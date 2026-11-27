@@ -25,6 +25,10 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Containers/Ticker.h"
 #include "Editor.h"
+#include "Engine/GameViewportClient.h"
+#include "HAL/IConsoleManager.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Widgets/SViewport.h"
 #include "Engine/Font.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/SkeletalMeshSocket.h"
@@ -828,6 +832,107 @@ bool UDRWardrobeEditorTools::CallOnNextTick(UObject* Target, const FString& Func
 				*Object->GetName(), *Command, bOk ? TEXT("성공") : TEXT("★실패★"));
 		}
 		return false;	// 한 번만
+	}));
+	return true;
+#else
+	return false;
+#endif
+}
+
+bool UDRWardrobeEditorTools::SimulateCursorInPIE(FVector2D NormalizedPos, float HoldSeconds)
+{
+#if WITH_EDITOR
+	if (!FSlateApplication::IsInitialized() || !GEngine) return false;
+
+	UGameViewportClient* ViewportClient = nullptr;
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		if (Context.WorldType == EWorldType::PIE && Context.GameViewport)
+		{
+			ViewportClient = Context.GameViewport;
+			break;
+		}
+	}
+	const TSharedPtr<SViewport> ViewportWidget = ViewportClient ? ViewportClient->GetGameViewportWidget() : nullptr;
+	if (!ViewportWidget.IsValid())
+	{
+		UE_LOG(LogDR, Warning, TEXT("[WardrobeEditor] SimulateCursorInPIE: PIE 뷰포트가 없다"));
+		return false;
+	}
+
+	const TSharedPtr<SWindow> PIEWindow = FSlateApplication::Get().FindWidgetWindow(ViewportWidget.ToSharedRef());
+	if (!PIEWindow.IsValid()) return false;
+
+	const FGeometry& Geometry = ViewportWidget->GetTickSpaceGeometry();
+	const FVector2D ScreenPos = Geometry.LocalToAbsolute(NormalizedPos * FVector2D(Geometry.GetLocalSize()));
+
+	// 가짜 커서를 그 자리에 두고 PIE 창으로 직접 이동 이벤트를 보내 hover 를 잡는다.
+	// ProcessMouseMoveEvent 는 쓰지 않는다 — 모든 창 중에서 OS 에게 묻는데(GetWindowUnderCursor) OS 는 실제 커서 아래 창(에디터 본 창 등)을 답한다
+	const TWeakPtr<SWindow> WeakWindow = PIEWindow;
+	auto ApplyFauxCursor = [ScreenPos, WeakWindow]()
+	{
+		const TSharedPtr<SWindow> Window = WeakWindow.Pin();
+		if (!Window.IsValid()) return;
+
+		FSlateApplication& App = FSlateApplication::Get();
+		App.UsePlatformCursorForCursorUser(false);
+		const FVector2D LastPos = App.GetCursorPos();
+		App.SetCursorPos(ScreenPos);
+
+		const FPointerEvent MoveEvent(
+			App.GetUserIndexForMouse(), FSlateApplication::CursorPointerIndex,
+			ScreenPos, LastPos, App.GetPressedMouseButtons(), EKeys::Invalid, 0.f,
+			App.GetPlatformApplication()->GetModifierKeys());
+		// 후보 창을 PIE 창 하나로 준다 (OS 가 답한 창이 후보에 없으면 후보만 본다)
+		const TArray<TSharedRef<SWindow>> Candidates{ Window.ToSharedRef() };
+		const FWidgetPath Path = App.LocateWindowUnderMouse(ScreenPos, Candidates, false, MoveEvent.GetUserIndex());
+		App.RoutePointerMoveEvent(Path, MoveEvent, false);
+	};
+
+	// Slate 가 스스로 만드는 합성 이동도 실제 커서 아래 창으로 가서 hover 를 푼다 → 유지하는 동안 끈다
+	IConsoleVariable* SyntheticMoves = IConsoleManager::Get().FindConsoleVariable(TEXT("Slate.EnableSyntheticCursorMoves"));
+
+	// 유지가 끝나면 원래대로 — 이어서 부른 경우에도 처음 값을 기억한다
+	static int32 HoldGeneration = 0;
+	static bool bHolding = false;
+	static bool bSavedSyntheticMoves = true;
+	if (!bHolding)
+	{
+		bSavedSyntheticMoves = SyntheticMoves ? SyntheticMoves->GetBool() : true;
+		bHolding = true;
+	}
+	if (SyntheticMoves)
+	{
+		SyntheticMoves->Set(false, ECVF_SetByCode);
+	}
+	ApplyFauxCursor();
+
+	UE_LOG(LogDR, Display, TEXT("[WardrobeEditor] 가짜 커서 → (%.0f, %.0f) — %.1f초 동안 유지"), ScreenPos.X, ScreenPos.Y, HoldSeconds);
+
+	// ★매 프레임 다시 건다★ — OS 마우스 이동이 3번 넘게 오면 Slate 가 스스로 실제 커서로 되돌린다
+	// (FSlateApplication::OnMouseMove — 손대지 않아도 OS 가 늦은 이동 이벤트를 보낸다). 코어 티커는 메시지 처리 뒤 ·
+	// Slate 틱 앞에 돌아서, 그린 화면에는 늘 가짜 커서 상태가 찍힌다. 시간이 지나면 실제 커서로 돌린다.
+	// 이어서 부르면(칩 A → 칩 B) 마지막 호출만 남는다
+	const int32 Generation = ++HoldGeneration;
+	const double EndTime = FPlatformTime::Seconds() + FMath::Max(0.f, HoldSeconds);
+	FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Generation, EndTime, ApplyFauxCursor, SyntheticMoves](float)
+	{
+		if (Generation != HoldGeneration || !FSlateApplication::IsInitialized())
+		{
+			return false;
+		}
+		if (FPlatformTime::Seconds() >= EndTime)
+		{
+			FSlateApplication::Get().UsePlatformCursorForCursorUser(true);
+			if (SyntheticMoves)
+			{
+				SyntheticMoves->Set(bSavedSyntheticMoves, ECVF_SetByCode);
+			}
+			bHolding = false;
+			return false;
+		}
+		ApplyFauxCursor();
+		return true;
 	}));
 	return true;
 #else

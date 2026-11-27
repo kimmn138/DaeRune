@@ -15,7 +15,7 @@ public class DaeRuneEditor : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"DaeRune",
-			"Slate", "SlateCore", "UMG", "UMGEditor",
+			"Slate", "SlateCore", "UMG", "UMGEditor", "InputCore",
 			"UnrealEd", "BlueprintGraph", "Kismet", "AssetRegistry",
 			"Niagara", "NiagaraEditor",
 			"GameplayTags", "GameplayAbilities",
