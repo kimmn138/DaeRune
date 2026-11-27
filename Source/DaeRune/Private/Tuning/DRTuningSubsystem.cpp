@@ -13,9 +13,11 @@
 #include "Abilities/GameplayAbility.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "AssetRegistry/ARFilter.h"
+#include "Components/ActorComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "GameFramework/Actor.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
@@ -120,23 +122,50 @@ namespace
 		GPendingWrites.Add({ Object, Path, From, To });
 	}
 
-	/** Class 의 실행 중 어빌리티 인스턴스 중 값이 From 인 것을 To 로. 액터 · 투사체는 새로 생기는 것부터라 건드리지 않는다 */
+	/** Path 가 액터 컴포넌트의 값인가 (CharacterMovement.AirControl — 첫 칸이 컴포넌트를 가리키는 속성) */
+	bool IsActorComponentPath(const UClass* Class, const FString& Path)
+	{
+		int32 End = INDEX_NONE;
+		if (!Path.FindChar(TEXT('.'), End)) return false;
+		int32 Bracket = INDEX_NONE;
+		if (Path.FindChar(TEXT('['), Bracket)) End = FMath::Min(End, Bracket);
+
+		const FObjectPropertyBase* ObjectProperty = FindFProperty<FObjectPropertyBase>(Class, FName(*Path.Left(End)));
+		return ObjectProperty && ObjectProperty->PropertyClass && ObjectProperty->PropertyClass->IsChildOf(UActorComponent::StaticClass());
+	}
+
+	/**
+	 * Class 의 실행 중 인스턴스 중 값이 From 인 것을 To 로.
+	 *  - 어빌리티: 모든 값 (발동 중이면 끝난 뒤)
+	 *  - 액터: 컴포넌트 값만(이동 컴포넌트 AirControl 등 — 매 프레임 읽는다). 시트를 고친 뒤 지금 조종 중인 캐릭터가 그대로라
+	 *    "적용 ✔ 인데 안 바뀐다"는 보고가 반복됐다 (2026-11-27). 액터 자기 값은 BeginPlay 에 한 번 읽는 것이 많아 새로 생기는 것부터
+	 */
 	int32 SyncInstances(UClass* Class, const FString& Path, const DRTuning::FTypedValue& From, const DRTuning::FTypedValue& To)
 	{
-		if (!Class || !Class->IsChildOf(UGameplayAbility::StaticClass()) || From == To) return 0;
+		if (!Class || From == To) return 0;
+		const bool bAbility = Class->IsChildOf(UGameplayAbility::StaticClass());
+		const bool bActorComponentValue = !bAbility && Class->IsChildOf(AActor::StaticClass()) && IsActorComponentPath(Class, Path);
+		if (!bAbility && !bActorComponentValue) return 0;
 
 		int32 Count = 0;
 		ForEachObjectOfClass(Class, [&](UObject* Object)
 		{
 			if (Object->GetClass() != Class || Object->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)) return;
 
+			// 액터는 게임 월드 것만 — 에디터 레벨에 놓인 액터를 바꾸면 맵을 저장할 때 섞인다
+			if (bActorComponentValue)
+			{
+				const UWorld* World = IsValid(Object) ? Object->GetWorld() : nullptr;
+				if (!World || !World->IsGameWorld()) return;
+			}
+
 			DRTuning::FResolvedValue Value;
 			FString Error;
 			if (!DRTuning::ResolvePath(Object, Path, Value, Error)) return;
-			// 실행 중에 따로 바뀐 값은 건드리지 않는다
+			// 실행 중에 따로 바뀐 값은 건드리지 않는다 (예: MoveSpeed 어트리뷰트가 정한 MaxWalkSpeed)
 			if (DRTuning::ReadValue(Value) != From) return;
 
-			if (CastChecked<UGameplayAbility>(Object)->IsActive())
+			if (bAbility && CastChecked<UGameplayAbility>(Object)->IsActive())
 			{
 				QueuePendingWrite(Object, Path, From, To);
 			}
@@ -406,7 +435,8 @@ namespace
 		TEXT("알아 둘 것\r\n")
 		TEXT("- 멀티플레이는 방장(호스트)의 튜닝.csv 가 모두에게 적용됩니다. 참가자의 파일은 무시됩니다.\r\n")
 		TEXT("- 언제 바뀌나: 스킬 · 칩 수치는 다음 사용부터, 적 · 투사체는 새로 나오는 것부터 바로 바뀝니다.\r\n")
-		TEXT("  이미 맵에 있는 캐릭터 · 퍼즐 · 배치 값, 캐릭터 기본 스탯(GE), 웨이브 표처럼 시작할 때 한 번 읽는 값은\r\n")
+		TEXT("  캐릭터의 이동 값(CharacterMovement.… — 공중 조작 · 점프 · 중력 등)은 지금 움직이는 캐릭터에도 바로 들어갑니다.\r\n")
+		TEXT("  이미 맵에 있는 캐릭터의 다른 값 · 퍼즐 · 배치 값, 캐릭터 기본 스탯(GE), 웨이브 표처럼 시작할 때 한 번 읽는 값은\r\n")
 		TEXT("  다음 스테이지(맵을 다시 열 때)부터 바뀝니다.\r\n")
 		TEXT("- DRTuningRevert 는 모든 변경을 잠시 끄고 기준값으로 되돌립니다 (비교용). 저장하거나 DRTuningReload 하면 다시 켜집니다.\r\n")
 		TEXT("- 새 빌드를 받으면 예전 폴더의 튜닝.csv 를 새 빌드의 Tuning 폴더에 복사하세요.\r\n")
