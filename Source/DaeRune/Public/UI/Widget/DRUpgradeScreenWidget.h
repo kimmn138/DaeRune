@@ -127,6 +127,14 @@ private:
 	UFUNCTION()
 	void HandleChipPlaced(EPlayerCharacterClass CharacterClass, FName ChipId);
 
+	// 칩을 칸에서 뺐다 → 해제 효과음
+	UFUNCTION()
+	void HandleChipRemoved(EPlayerCharacterClass CharacterClass, FName ChipId);
+
+	// 칸을 열었다 → 해금 효과음
+	UFUNCTION()
+	void HandleSlotUnlocked(EPlayerCharacterClass CharacterClass, int32 UnlockedSlots);
+
 	UFUNCTION()
 	void HandleCurrencyChanged(int32 NewCurrency);
 

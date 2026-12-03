@@ -361,6 +361,22 @@ protected:
 	void AttackSpeedBuffTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void RefreshTagDrivenVFX() override;
 
+	// ========== 회복음 (DA_SoundData.PlayerHealSound) ==========
+	// 체력이 오르면 모든 머신이 이 캐릭터 몸에서 낸다 — 힐 · 자연 회복 · 칩 · 탑승 사출 등 어떤 회복이든 체력 어트리뷰트 변화로 본다.
+	// 회복이 아닌 상승은 뺀다: 같은 프레임에 최대 체력이 바뀐 것(칩 · 오염의 최대 체력 조정 · 만피 채우기), 0 에서 오른 것(시작 · 부활 초기화).
+
+	// 이만큼(최대 체력 비율) 이상 한 번에 차면 늘 낸다 (0.1 = 10%)
+	UPROPERTY(EditDefaultsOnly, Category = "Sound|Heal", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float HealSoundBigHealFraction = 0.1f;
+
+	// 그보다 작은 회복은 직전 회복에서 이 시간(초)이 지났을 때만 낸다 — 1초마다 차는 자연 회복은 시작할 때 한 번만 난다
+	UPROPERTY(EditDefaultsOnly, Category = "Sound|Heal", meta = (ClampMin = "0.0"))
+	float HealSoundQuietTime = 2.f;
+
+	// 회복음끼리 최소 간격(초) — 같은 순간 여러 힐이 겹쳐도 한 번
+	UPROPERTY(EditDefaultsOnly, Category = "Sound|Heal", meta = (ClampMin = "0.0"))
+	float HealSoundMinInterval = 0.3f;
+
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -516,6 +532,27 @@ private:
 
 	// 이동 속도 바인딩 초기화 (PossessedBy, OnRep_PlayerState에서 공통 사용)
 	void InitializeMoveSpeedBinding();
+
+	// ---------- 회복음 ----------
+
+	// 체력 · 최대 체력 변화 바인딩 (InitializeMoveSpeedBinding 과 같은 시점 — ASC 는 PlayerState 에 있어 폰이 바뀌면 다시 묶는다)
+	void InitializeHealSoundBinding();
+	void OnHealthChangedForHealSound(const FOnAttributeChangeData& Data);
+	void OnMaxHealthChangedForHealSound(const FOnAttributeChangeData& Data);
+
+	// 다음 틱에 판정한다 — 서버는 최대 체력 조정의 체력 변경이 최대 체력 알림보다 먼저 온다
+	void EvaluatePendingHealSound();
+
+	float PendingHealAmount = 0.f;
+	uint64 PendingHealFrame = 0;
+	uint64 MaxHealthChangedFrame = 0;
+	bool bHealSoundEvaluationQueued = false;
+
+	// 묶은 직후 이 시각까지는 초기화 값 복제로 보고 내지 않는다 (월드 시간)
+	double HealSoundArmedTime = 0.0;
+	// 마지막 회복(크기 무관) / 마지막 회복음 시각 (월드 시간, 음수 = 없음)
+	double LastHealTime = -1.0;
+	double LastHealSoundTime = -1.0;
 
 	// 카메라 시스템
 	UPROPERTY(VisibleAnywhere, Category = Camera)

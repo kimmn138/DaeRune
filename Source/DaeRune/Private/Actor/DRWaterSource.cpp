@@ -12,6 +12,7 @@
 #include "Sound/DRSoundDataAsset.h"
 #include "DRAssetManager.h"
 #include "NiagaraComponent.h"
+#include "Components/AudioComponent.h"
 
 ADRWaterSource::ADRWaterSource()
 {
@@ -25,6 +26,10 @@ ADRWaterSource::ADRWaterSource()
     AvailableVFXComponent2 = CreateDefaultSubobject<UNiagaraComponent>(TEXT("AvailableVFX2"));
     AvailableVFXComponent2->SetupAttachment(RootComponent);
     AvailableVFXComponent2->bAutoActivate = false;
+
+    LoopAudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("LoopAudio"));
+    LoopAudioComponent->SetupAttachment(RootComponent);
+    LoopAudioComponent->bAutoActivate = false;
 }
 
 void ADRWaterSource::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -158,6 +163,12 @@ void ADRWaterSource::BeginPlay()
         AvailableVFXComponent2->SetAsset(AvailableVFXSystem2);
     }
 
+    // 데디케이티드 서버는 들을 사람이 없다
+    if (LoopAudioComponent && GetNetMode() != NM_DedicatedServer)
+    {
+        LoopAudioComponent->SetSound(UDRSoundDataAsset::Find(&UDRSoundDataAsset::WaterSourceLoopSound));
+    }
+
     UpdateAvailabilityVFX(bIsAvailable);
 }
 
@@ -184,6 +195,21 @@ void ADRWaterSource::UpdateAvailabilityVFX(bool bAvailable)
         else
         {
             AvailableVFXComponent2->Deactivate();
+        }
+    }
+
+    if (LoopAudioComponent && LoopAudioComponent->GetSound())
+    {
+        const bool bPlaying = LoopAudioComponent->IsPlaying()
+            && LoopAudioComponent->GetPlayState() != EAudioComponentPlayState::FadingOut;
+        if (bAvailable && !bPlaying)
+        {
+            // 처음(BeginPlay)엔 페이드 없이 — 맵에 들어오자마자 서서히 커지면 어색하다
+            LoopAudioComponent->FadeIn(HasActorBegunPlay() ? LoopSoundFadeTime : 0.f);
+        }
+        else if (!bAvailable && bPlaying)
+        {
+            LoopAudioComponent->FadeOut(LoopSoundFadeTime, 0.f);
         }
     }
 }

@@ -933,7 +933,13 @@ bool UDRAbilitySystemLibrary::TryEquipBellBoyHat(AActor* Target, UAbilitySystemC
 
 	// 소스 ASC 가 없으면(던진 벨보이가 나감 등) 대상 자신을 소스로 — ApplyTimedTagEffect 와 같은 처리
 	const FGameplayEffectSpecHandle Spec = MakeSpecFromSourceOrTarget(SourceASC, TargetASC, EffectClass);
-	return Spec.IsValid() && TargetASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get()).IsValid();
+	if (!Spec.IsValid() || !TargetASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get()).IsValid()) return false;
+
+	// 모자 쓰는 소리 (GC_BellBoy_HatWear) — 모자 큐(Hat.Single/Double)의 시작은 2회 → 1회로 줄 때도 나서 따로 낸다
+	FGameplayCueParameters Cue;
+	Cue.Location = Character->GetActorLocation();
+	TargetASC->ExecuteGameplayCue(FDRGameplayTags::Get().GameplayCue_BellBoy_HatWear, Cue);
+	return true;
 }
 
 bool UDRAbilitySystemLibrary::TryConsumeBellBoyHat(UAbilitySystemComponent* TargetASC)

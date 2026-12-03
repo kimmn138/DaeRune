@@ -80,6 +80,15 @@ void UDRVacuumDash::TickCharge()
 
 	Gauge++;
 	NotifyGauge();
+
+	// 가득 찼다 — 놓을 때까지 충전음 대신 최대 충전음 (끄는 것은 SetDashCharging(false))
+	if (Gauge >= MaxGauge)
+	{
+		if (ADRRobotVacuumCharacter* Vacuum = GetVacuum())
+		{
+			Vacuum->SetDashChargeFull(true);
+		}
+	}
 }
 
 void UDRVacuumDash::ReleaseGauge()

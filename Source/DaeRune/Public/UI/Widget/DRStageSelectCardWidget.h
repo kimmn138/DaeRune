@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "UI/Widget/DRUserWidget.h"
 #include "Game/DRStageSelectTypes.h"
+#include "Sound/DRHoverSoundTarget.h"
 #include "DRStageSelectCardWidget.generated.h"
 
 class UDRStageSelectScreenWidget;
@@ -43,7 +44,7 @@ class UMaterialInstanceDynamic;
  * ★카드 안에 Button 을 두지 말 것★ — Button 이 마우스를 먼저 먹어 클릭/호버가 카드까지 오지 않는다.
  */
 UCLASS(Abstract)
-class DAERUNE_API UDRStageSelectCardWidget : public UDRUserWidget
+class DAERUNE_API UDRStageSelectCardWidget : public UDRUserWidget, public IDRHoverSoundTarget
 {
 	GENERATED_BODY()
 

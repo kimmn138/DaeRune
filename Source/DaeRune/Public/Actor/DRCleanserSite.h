@@ -79,6 +79,14 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastStopOperatingSound();
 
+	// 피격음 큐(GameplayCue.Cleanser.Damage)를 지금 내도 되는가 — 서버. 내도 되면 시각을 기록한다.
+	// 적 수십 마리가 동시에 때려도 DamageSoundMinInterval 보다 자주 내지 않는다 (소리 겹침 · 큐 멀티캐스트 절약)
+	bool ConsumeDamageSoundCooldown();
+
+	// 피격음 최소 간격(초)
+	UPROPERTY(EditDefaultsOnly, Category = "Cleanser Site|Sound", meta = (ClampMin = "0.0"))
+	float DamageSoundMinInterval = 0.3f;
+
 	// ========== 상태 관리 ==========
 
 	// 사이트 활성화 (Phase1에서 선택됨)
@@ -266,4 +274,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> OperatingSoundComponent;
+
+	// 마지막으로 피격음 큐를 낸 월드 시각 (서버, 음수 = 없음)
+	double LastDamageSoundTime = -1.0;
 };

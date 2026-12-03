@@ -784,6 +784,7 @@ EDRUpgradeResult UDRGameInstance::UnlockSlot(EPlayerCharacterClass CharacterClas
 
 	OnCurrencyChanged.Broadcast(CurrentSaveGame->Currency);
 	BroadcastUpgradesChangedForAllClasses(CharacterClass);
+	OnSlotUnlocked.Broadcast(CharacterClass, CurrentSaveGame->SharedUnlockedSlots);
 
 	return EDRUpgradeResult::Success;
 }
@@ -1131,6 +1132,7 @@ EDRUpgradeResult UDRGameInstance::UnequipChip(EPlayerCharacterClass CharacterCla
 
 	SaveProgress();
 	OnUpgradesChanged.Broadcast(CharacterClass);
+	OnChipRemoved.Broadcast(CharacterClass, ChipId);
 
 	return EDRUpgradeResult::Success;
 }

@@ -305,6 +305,7 @@ public:
 	FGameplayTag Buff_BellBoy_Hat_Double;
 
 	FGameplayTag GameplayCue_BellBoy_HatBlock;
+	FGameplayTag GameplayCue_BellBoy_HatWear;   // 모자를 썼다 (아군 직격 · 바닥 모자 줍기 — TryEquipBellBoyHat, 사운드)
 	FGameplayTag GameplayCue_BellBoy_Hat_Single;
 	FGameplayTag GameplayCue_BellBoy_Hat_Double;
 	FGameplayTag GameplayCue_BellBoy_Taunted;

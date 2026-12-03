@@ -21,6 +21,12 @@ class FDRUIClickSoundInputProcessor;
  *
  * ★버튼 스타일에 Pressed Sound 를 따로 넣으면 이 소리와 겹친다.★
  * 버튼이 아닌 클릭 대상(스테이지 선택 카드 등)은 직접 UDRSoundDataAsset::Play2D(…, UIButtonClickSound) 를 부른다.
+ *
+ * UI hover 음(UIHoverSound)도 같은 전처리기가 낸다 — 실제 마우스 이동마다 커서 아래 경로에서 가장 안쪽의 hover 대상을 찾아,
+ * 대상이 바뀌어 새 대상 위에 올라섰을 때 한 번. 대상 = SButton · SCheckBox · SSlider · SSpinBox,
+ * 그리고 IDRHoverSoundTarget 을 붙인 UserWidget(버튼 없이 hover 에 반응하는 카드 · 슬롯). 같은 대상 안에서 움직이면 다시 나지 않는다.
+ * 마우스 캡처 중(게임 조작 · 슬라이더 끌기) · 드래그 중엔 대상을 바꾸지 않는다. 멈춘 커서 아래에 새 위젯이 생길 때 Slate 가 보내는
+ * 합성 이동은 전처리기에 오지 않는다 — 화면을 열자마자 나지 않는다. ★버튼 스타일에 Hovered Sound 를 넣으면 겹친다.★
  */
 UCLASS()
 class DAERUNE_API UDRUIClickSoundSubsystem : public UGameInstanceSubsystem

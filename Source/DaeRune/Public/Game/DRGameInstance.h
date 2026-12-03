@@ -24,6 +24,10 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCurrencyChangedSignature, int32, 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUpgradesChangedSignature, EPlayerCharacterClass, CharacterClass);
 // 칩이 칸에 들어갔음 알림 — 장착 · 교체 · 칸 이동 (업그레이드 화면 효과음용. 해제는 해당하지 않는다)
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnChipPlacedSignature, EPlayerCharacterClass, CharacterClass, FName, ChipId);
+// 칩을 칸에서 뺐음 알림 — 해제(UnequipChip · UnequipSlot) 만 (업그레이드 화면 효과음용. 교체로 밀려난 칩은 해당하지 않는다)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnChipRemovedSignature, EPlayerCharacterClass, CharacterClass, FName, ChipId);
+// 칩 슬롯 해금 알림 (업그레이드 화면 효과음용 — 해금은 로봇 공용이라 누른 화면의 로봇이 온다)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSlotUnlockedSignature, EPlayerCharacterClass, CharacterClass, int32, UnlockedSlots);
 // 업그레이드 시스템 해금 알림 (스테이지1 최초 클리어)
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnUpgradeSystemUnlockedSignature);
 // 특정 로봇의 장착 코스메틱 변경 알림 (옷장 화면 갱신용)
@@ -261,6 +265,14 @@ public:
 	// EquipChip · SwapOrEquipChip · MoveChip 이 칸을 실제로 바꿨을 때, OnUpgradesChanged 다음에 나간다
 	UPROPERTY(BlueprintAssignable, Category = "Progression|Upgrade")
 	FOnChipPlacedSignature OnChipPlaced;
+
+	// UnequipChip(UnequipSlot 포함)이 칩을 실제로 뺐을 때, OnUpgradesChanged 다음에 나간다
+	UPROPERTY(BlueprintAssignable, Category = "Progression|Upgrade")
+	FOnChipRemovedSignature OnChipRemoved;
+
+	// UnlockSlot 이 칸을 실제로 열었을 때, OnUpgradesChanged 다음에 나간다
+	UPROPERTY(BlueprintAssignable, Category = "Progression|Upgrade")
+	FOnSlotUnlockedSignature OnSlotUnlocked;
 
 	// ========== 서버 보고 / 미리보기 ==========
 

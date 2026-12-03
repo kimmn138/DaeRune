@@ -259,6 +259,7 @@ void ADRRobotVacuumCharacter::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 
 	// 애님 전용 플래그 (ABP가 매 프레임 폴링 — RepNotify 불필요)
 	DOREPLIFETIME(ADRRobotVacuumCharacter, bIsDashCharging);
+	DOREPLIFETIME(ADRRobotVacuumCharacter, bIsDashChargeFull);
 	DOREPLIFETIME(ADRRobotVacuumCharacter, bIsJetJumping);
 	DOREPLIFETIME(ADRRobotVacuumCharacter, JetJumpCounter);
 
@@ -823,15 +824,47 @@ void ADRRobotVacuumCharacter::OnCapsuleHit(UPrimitiveComponent* HitComponent, AA
 
 void ADRRobotVacuumCharacter::SetDashCharging(bool bNew)
 {
-	if (!HasAuthority() || bIsDashCharging == bNew) return;
+	if (!HasAuthority()) return;
+
+	// 충전이 끝나면 최대 충전도 끝 — 두 플래그를 다 바꾼 뒤 소리를 한 번만 맞춘다.
+	// (최대 충전을 먼저 끄고 소리를 맞추면 "충전 중 · 최대 아님"이 잠깐 보여 놓는 순간 충전음이 튄다)
+	const bool bClearFull = !bNew && bIsDashChargeFull;
+	if (bIsDashCharging == bNew && !bClearFull) return;
 	bIsDashCharging = bNew;
-	OnRep_IsDashCharging();   // 리슨 서버 parity
+	if (bClearFull)
+	{
+		bIsDashChargeFull = false;
+	}
+	UpdateDashChargeSound();   // 리슨 서버 parity (클라는 같은 묶음으로 복제된 두 플래그를 다 받은 뒤 OnRep 이 돈다)
+}
+
+void ADRRobotVacuumCharacter::SetDashChargeFull(bool bNew)
+{
+	if (!HasAuthority()) return;
+	bNew = bNew && bIsDashCharging;
+	if (bIsDashChargeFull == bNew) return;
+	bIsDashChargeFull = bNew;
+	OnRep_IsDashChargeFull();   // 리슨 서버 parity
 }
 
 void ADRRobotVacuumCharacter::OnRep_IsDashCharging()
 {
+	UpdateDashChargeSound();
+}
+
+void ADRRobotVacuumCharacter::OnRep_IsDashChargeFull()
+{
+	UpdateDashChargeSound();
+}
+
+void ADRRobotVacuumCharacter::UpdateDashChargeSound()
+{
 	if (GetNetMode() == NM_DedicatedServer) return;
-	SetLoopSound(DashChargeAudio, DashChargingSound, bIsDashCharging && !bDead);
+
+	// 두 플래그가 따로 복제돼 잠깐 "가득 참 · 충전 아님"이 보일 수 있다 — 충전 중일 때만 어느 쪽이든 낸다
+	const bool bCharging = bIsDashCharging && !bDead;
+	SetLoopSound(DashChargeAudio, DashChargingSound, bCharging && !bIsDashChargeFull);
+	SetLoopSound(DashFullChargeAudio, DashFullChargeSound, bCharging && bIsDashChargeFull);
 }
 
 void ADRRobotVacuumCharacter::SetJetJumping(bool bNew)
@@ -998,7 +1031,7 @@ void ADRRobotVacuumCharacter::UpdateWalkSound()
 
 void ADRRobotVacuumCharacter::StopAllLoopSounds()
 {
-	for (UAudioComponent* Audio : { WalkAudio.Get(), DashChargeAudio.Get(), DashLoopAudio.Get(), AttackChargeAudio.Get() })
+	for (UAudioComponent* Audio : { WalkAudio.Get(), DashChargeAudio.Get(), DashFullChargeAudio.Get(), DashLoopAudio.Get(), AttackChargeAudio.Get() })
 	{
 		if (Audio)
 		{
@@ -1016,6 +1049,7 @@ EDataValidationResult ADRRobotVacuumCharacter::IsDataValid(FDataValidationContex
 	{
 		{ TEXT("AttackSound"), AttackSound }, { TEXT("AttackEnhancedSound"), AttackEnhancedSound },
 		{ TEXT("AttackChargingSound"), AttackChargingSound }, { TEXT("DashChargingSound"), DashChargingSound },
+		{ TEXT("DashFullChargeSound"), DashFullChargeSound },
 		{ TEXT("DashStartSound"), DashStartSound }, { TEXT("DashLoopSound"), DashLoopSound },
 		{ TEXT("DashBrakeSound"), DashBrakeSound }, { TEXT("DashImpactSound"), DashImpactSound },
 		{ TEXT("JumpSound"), JumpSound }, { TEXT("JetJumpSound"), JetJumpSound }, { TEXT("WalkSound"), WalkSound },

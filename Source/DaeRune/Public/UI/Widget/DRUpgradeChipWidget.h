@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "UI/Widget/DRUserWidget.h"
 #include "Game/DRProgressionTypes.h"
+#include "Sound/DRHoverSoundTarget.h"
 #include "DRUpgradeChipWidget.generated.h"
 
 /**
@@ -13,7 +14,7 @@
  * 뷰모델을 받아 BP 이벤트로 넘기는 것만 한다. 그리기는 WBP_UpgradeChip 이 담당한다.
  */
 UCLASS(Abstract)
-class DAERUNE_API UDRUpgradeChipWidget : public UDRUserWidget
+class DAERUNE_API UDRUpgradeChipWidget : public UDRUserWidget, public IDRHoverSoundTarget
 {
 	GENERATED_BODY()
 

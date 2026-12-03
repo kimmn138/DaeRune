@@ -76,14 +76,18 @@ void UDRCleanserSiteAttributeSet::HandleIncomingDamage(const FGameplayEffectModC
 		{
 			if(UAbilitySystemComponent* ASC = CleanserSite->GetAbilitySystemComponent())
 			{
-				// ★피격 큐는 엘리트 디버프(받는 피해 증가)가 걸린 동안의 피격에만 낸다★ — 사운드를 넣을 때부터 이 자리였다.
-				// 일반 피격마다 내면 적 수십 마리가 동시에 때릴 때 소리가 겹친다.
+				// 엘리트 디버프(받는 피해 증가)
 				if (ASC->HasMatchingGameplayTag(FDRGameplayTags::Get().Debuff_Elite))
 				{
 					LocalIncomingDamage = FMath::RoundToFloat(LocalIncomingDamage * EliteDebuffModifier);
+				}
 
+				// 피격음 큐 — 모든 피격에서 내되, 적 수십 마리가 동시에 때려도 겹치지 않게 사이트가 간격을 잰다
+				// (예전엔 엘리트 디버프 중의 피격에만 냈다. 들리는 거리는 SC_CleanserDamage 의 감쇠)
+				if (CleanserSite->ConsumeDamageSoundCooldown())
+				{
 					FGameplayCueParameters CueParams;
-					CueParams.Location = CleanserSite ? CleanserSite->GetActorLocation() : FVector::ZeroVector;
+					CueParams.Location = CleanserSite->GetActorLocation();
 					CueParams.RawMagnitude = LocalIncomingDamage;
 
 					ASC->ExecuteGameplayCue(

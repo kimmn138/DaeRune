@@ -6,6 +6,7 @@
 #include "Actor/DREffectActor.h"
 #include "DRWaterSource.generated.h"
 
+class UAudioComponent;
 class UBoxComponent;
 class UNiagaraComponent;
 class UNiagaraSystem;
@@ -85,7 +86,7 @@ protected:
 
     virtual void BeginPlay() override;
 
-    // VFX 활성화/비활성화 헬퍼
+    // VFX 활성화/비활성화 헬퍼 — 물소리 루프도 같이 켜고 끈다
     void UpdateAvailabilityVFX(bool bAvailable);
 
     // 나이아가라 컴포넌트 1
@@ -95,6 +96,15 @@ protected:
     // 나이아가라 컴포넌트 2
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Water Source|VFX")
     TObjectPtr<UNiagaraComponent> AvailableVFXComponent2;
+
+    // 쓸 수 있는 동안 계속 나는 물소리 — 소리는 DA_SoundData.WaterSourceLoopSound, 들리는 거리는 그 큐의 감쇠.
+    // 쓰면(재충전 중) 물줄기 이펙트와 함께 줄어들어 꺼지고, 다시 차면 켜진다
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Water Source|Sound")
+    TObjectPtr<UAudioComponent> LoopAudioComponent;
+
+    // 켜고 끌 때 페이드 시간(초)
+    UPROPERTY(EditDefaultsOnly, Category = "Water Source|Sound", meta = (ClampMin = "0.0"))
+    float LoopSoundFadeTime = 0.6f;
 
 private:
     FTimerHandle RechargeTimerHandle;

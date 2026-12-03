@@ -83,6 +83,8 @@ void UDRUpgradeScreenWidget::NativeConstruct()
 	{
 		GI->OnUpgradesChanged.AddDynamic(this, &UDRUpgradeScreenWidget::HandleUpgradesChanged);
 		GI->OnChipPlaced.AddDynamic(this, &UDRUpgradeScreenWidget::HandleChipPlaced);
+		GI->OnChipRemoved.AddDynamic(this, &UDRUpgradeScreenWidget::HandleChipRemoved);
+		GI->OnSlotUnlocked.AddDynamic(this, &UDRUpgradeScreenWidget::HandleSlotUnlocked);
 		GI->OnCurrencyChanged.AddDynamic(this, &UDRUpgradeScreenWidget::HandleCurrencyChanged);
 	}
 	else
@@ -109,6 +111,8 @@ void UDRUpgradeScreenWidget::NativeDestruct()
 	{
 		GI->OnUpgradesChanged.RemoveDynamic(this, &UDRUpgradeScreenWidget::HandleUpgradesChanged);
 		GI->OnChipPlaced.RemoveDynamic(this, &UDRUpgradeScreenWidget::HandleChipPlaced);
+		GI->OnChipRemoved.RemoveDynamic(this, &UDRUpgradeScreenWidget::HandleChipRemoved);
+		GI->OnSlotUnlocked.RemoveDynamic(this, &UDRUpgradeScreenWidget::HandleSlotUnlocked);
 		GI->OnCurrencyChanged.RemoveDynamic(this, &UDRUpgradeScreenWidget::HandleCurrencyChanged);
 	}
 
@@ -129,6 +133,18 @@ void UDRUpgradeScreenWidget::HandleChipPlaced(EPlayerCharacterClass CharacterCla
 	if (CharacterClass != GetViewedClass()) return;
 
 	UDRSoundDataAsset::Play2D(this, &UDRSoundDataAsset::ChipEquipSound);
+}
+
+void UDRUpgradeScreenWidget::HandleChipRemoved(EPlayerCharacterClass CharacterClass, FName ChipId)
+{
+	if (CharacterClass != GetViewedClass()) return;
+
+	UDRSoundDataAsset::Play2D(this, &UDRSoundDataAsset::ChipUnequipSound);
+}
+
+void UDRUpgradeScreenWidget::HandleSlotUnlocked(EPlayerCharacterClass CharacterClass, int32 UnlockedSlots)
+{
+	UDRSoundDataAsset::Play2D(this, &UDRSoundDataAsset::ChipSlotUnlockSound);
 }
 
 void UDRUpgradeScreenWidget::HandleCurrencyChanged(int32 NewCurrency)

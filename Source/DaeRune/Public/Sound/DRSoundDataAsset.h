@@ -58,9 +58,32 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<USoundBase> UIButtonClickSound;
 
-	// 업그레이드 화면에서 칩이 슬롯에 들어갈 때 (장착 · 교체 · 칸 이동 — 해제는 소리 없음)
+	// UI — 마우스를 올리면 반응하는 UI(버튼 · 체크박스 · 슬라이더 · 칩 카드 · 스테이지 카드 등)에 올렸을 때 (UDRUIClickSoundSubsystem)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<USoundBase> UIHoverSound;
+
+	// 업그레이드 화면에서 칩이 슬롯에 들어갈 때 (장착 · 교체 · 칸 이동)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<USoundBase> ChipEquipSound;
+
+	// 업그레이드 화면에서 칩을 슬롯에서 뺄 때
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<USoundBase> ChipUnequipSound;
+
+	// 업그레이드 화면에서 칩 슬롯을 해금할 때
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<USoundBase> ChipSlotUnlockSound;
+
+	// 화면을 열 때 — 업그레이드(칩) 화면 / 스테이지 선택 화면 (ADRPlayerController::OpenScreen)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<USoundBase> UpgradeScreenOpenSound;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<USoundBase> StageSelectOpenSound;
+
+	// 플레이어 — 체력이 회복될 때 (어떤 회복이든, ADRCharacter 가 체력 변화를 보고 낸다)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Player")
+	TObjectPtr<USoundBase> PlayerHealSound;
 
 	// 클렌저/액터
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Actor")
@@ -80,6 +103,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Actor")
 	TObjectPtr<USoundBase> WaterGainSound;
+
+	// 물 공급지가 쓸 수 있는 동안 계속 나는 물소리 (루프 · 거리 감쇠는 큐에 — ADRWaterSource)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Actor")
+	TObjectPtr<USoundBase> WaterSourceLoopSound;
 
 	// 자판기 로봇
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "VendingMachine")

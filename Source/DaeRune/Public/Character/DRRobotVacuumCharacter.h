@@ -166,6 +166,14 @@ public:
 	UFUNCTION()
 	void OnRep_IsDashCharging();
 
+	// 대쉬 게이지가 가득 찬 채 충전 키를 누르고 있다 (GA_VacuumDash 가 서버에서 세팅 · 충전이 끝나면 함께 꺼진다)
+	// — 충전 루프 대신 최대 충전 루프 사운드(OnRep)
+	UPROPERTY(ReplicatedUsing = OnRep_IsDashChargeFull, BlueprintReadOnly, Category = "Animation")
+	bool bIsDashChargeFull = false;
+
+	UFUNCTION()
+	void OnRep_IsDashChargeFull();
+
 	// 더블 점프(제트 점프) 체공 중 (GA_VacuumJetJump가 세팅, Landed()에서 해제)
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Animation")
 	bool bIsJetJumping = false;
@@ -176,13 +184,14 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Animation")
 	uint8 JetJumpCounter = 0;
 
-	void SetDashCharging(bool bNew);   // 서버 전용
+	void SetDashCharging(bool bNew);   // 서버 전용 — 끄면 bIsDashChargeFull 도 끈다
+	void SetDashChargeFull(bool bNew); // 서버 전용 — 충전 중일 때만 켜진다
 	void SetJetJumping(bool bNew);     // 서버 전용
 
 	// ========== 사운드 ==========
 	// 재생 경로 두 가지:
 	//  - 예측형(공격 · 점프 · 제트 점프): 입력 머신이 바로 재생하고, 서버가 나머지 머신에 멀티캐스트한다 (소유 클라는 건너뜀)
-	//  - 상태형(돌진 충전 · 돌진 중 · 공격 충전 · 걷기): 복제 플래그 / 이동 상태를 보고 각 머신이 루프를 켜고 끈다
+	//  - 상태형(돌진 충전 · 최대 충전 · 돌진 중 · 공격 충전 · 걷기): 복제 플래그 / 이동 상태를 보고 각 머신이 루프를 켜고 끈다
 
 	// 공기탄 발사음 — GA_VacuumAirShot 이 ReleaseAndFire 에서 (클라 · 서버 인스턴스 모두) 부른다
 	void PlayAirShotSound(bool bEnhanced);
@@ -294,6 +303,9 @@ protected:
 	TObjectPtr<USoundBase> DashChargingSound;      // 돌진 게이지 충전 (루프)
 
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
+	TObjectPtr<USoundBase> DashFullChargeSound;    // 돌진 게이지 최대 — 놓을 때까지 (루프, 충전 루프 대신)
+
+	UPROPERTY(EditDefaultsOnly, Category = "Sound")
 	TObjectPtr<USoundBase> DashStartSound;         // 돌진 시작 1회
 
 	UPROPERTY(EditDefaultsOnly, Category = "Sound")
@@ -385,6 +397,9 @@ private:
 	// 걷기 루프 갱신 (Tick)
 	void UpdateWalkSound();
 
+	// 돌진 충전 / 최대 충전 루프 갱신 (두 플래그의 OnRep 공용 — 둘 중 하나만 난다)
+	void UpdateDashChargeSound();
+
 	// 돌진 먼지 · 빛 줄기 켜고 끄기 (Tick · OnRep 공용 — 먼지는 땅에 붙어 있을 때만)
 	void UpdateDashTrailVFX();
 
@@ -405,6 +420,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> DashChargeAudio;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioComponent> DashFullChargeAudio;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> DashLoopAudio;

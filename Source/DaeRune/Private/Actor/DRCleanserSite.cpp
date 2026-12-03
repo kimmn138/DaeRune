@@ -139,6 +139,18 @@ void ADRCleanserSite::MulticastStopOperatingSound_Implementation()
 	}
 }
 
+bool ADRCleanserSite::ConsumeDamageSoundCooldown()
+{
+	const UWorld* World = GetWorld();
+	if (!World || !HasAuthority()) return false;
+
+	const double Now = World->GetTimeSeconds();
+	if (LastDamageSoundTime >= 0.0 && Now - LastDamageSoundTime < DamageSoundMinInterval) return false;
+
+	LastDamageSoundTime = Now;
+	return true;
+}
+
 void ADRCleanserSite::MulticastShowInstalledPart_Implementation(int32 SlotIndex)
 {
 	UStaticMeshComponent* TargetSlot = nullptr;

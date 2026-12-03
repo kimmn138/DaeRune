@@ -378,6 +378,7 @@ void FDRGameplayTags::InitializeNativeGameplayTags()
 	Add(GameplayTags.Buff_BellBoy_Hat_Single, TEXT("Buff.BellBoy.Hat.Single"), TEXT("BellBoy hat - blocks 1 hit"));
 	Add(GameplayTags.Buff_BellBoy_Hat_Double, TEXT("Buff.BellBoy.Hat.Double"), TEXT("BellBoy hat - blocks 2 hits (picked up by its thrower)"));
 	Add(GameplayTags.GameplayCue_BellBoy_HatBlock, TEXT("GameplayCue.BellBoy.HatBlock"), TEXT("BellBoy hat blocked a hit"));
+	Add(GameplayTags.GameplayCue_BellBoy_HatWear, TEXT("GameplayCue.BellBoy.HatWear"), TEXT("BellBoy hat put on a head (sound)"));
 	Add(GameplayTags.GameplayCue_BellBoy_Hat_Single, TEXT("GameplayCue.BellBoy.Hat.Single"), TEXT("BellBoy hat on head (1 hit)"));
 	Add(GameplayTags.GameplayCue_BellBoy_Hat_Double, TEXT("GameplayCue.BellBoy.Hat.Double"), TEXT("BellBoy hat on head (2 hits)"));
 	Add(GameplayTags.GameplayCue_BellBoy_Taunted, TEXT("GameplayCue.BellBoy.Taunted"), TEXT("Taunted enemy marker"));

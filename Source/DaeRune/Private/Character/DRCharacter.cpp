@@ -318,6 +318,7 @@ void ADRCharacter::PossessedBy(AController* NewController)
 	}
 
 	InitializeMoveSpeedBinding();
+	InitializeHealSoundBinding();
 
 	// 대기실 상태이면 카메라 자동 관리 비활성화 (Possess로 인한 ViewTarget 자동 전환 방지)
 	if (ADRPlayerController* DRPC = Cast<ADRPlayerController>(NewController))
@@ -339,6 +340,7 @@ void ADRCharacter::OnRep_PlayerState()
 	// 클라이언트에서 GAS 초기화
 	InitAbilityActorInfo();
 	InitializeMoveSpeedBinding();
+	InitializeHealSoundBinding();
 
 	// 클라이언트 쪽 같은 치유 경로 — 다른 플레이어의 폰도 여기로 온다 (Plan(옷장) M3)
 	ApplyCosmeticsFromPlayerState();
@@ -1136,6 +1138,81 @@ void ADRCharacter::InitializeMoveSpeedBinding()
 
 		// 초기 이동 속도 설정
 		GetCharacterMovement()->MaxWalkSpeed = DRAS->GetMoveSpeed();
+	}
+}
+
+void ADRCharacter::InitializeHealSoundBinding()
+{
+	// 데디케이티드 서버에는 들을 사람이 없다
+	if (!AbilitySystemComponent || GetNetMode() == NM_DedicatedServer) return;
+
+	FOnGameplayAttributeValueChange& HealthDelegate =
+		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UDRAttributeSet::GetHealthAttribute());
+	HealthDelegate.RemoveAll(this);
+	HealthDelegate.AddUObject(this, &ADRCharacter::OnHealthChangedForHealSound);
+
+	FOnGameplayAttributeValueChange& MaxHealthDelegate =
+		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UDRAttributeSet::GetMaxHealthAttribute());
+	MaxHealthDelegate.RemoveAll(this);
+	MaxHealthDelegate.AddUObject(this, &ADRCharacter::OnMaxHealthChangedForHealSound);
+
+	// 빙의 · 클래스 교체 직후 들어오는 초기화 값(만피 채우기 · 칩 적용)을 회복으로 세지 않게 잠깐 쉰다
+	if (const UWorld* World = GetWorld())
+	{
+		HealSoundArmedTime = World->GetTimeSeconds() + 1.0;
+	}
+}
+
+void ADRCharacter::OnMaxHealthChangedForHealSound(const FOnAttributeChangeData& Data)
+{
+	if (!FMath::IsNearlyEqual(Data.NewValue, Data.OldValue))
+	{
+		MaxHealthChangedFrame = GFrameCounter;
+	}
+}
+
+void ADRCharacter::OnHealthChangedForHealSound(const FOnAttributeChangeData& Data)
+{
+	// 0 에서 오른 것은 시작 · 부활 초기화다 (복제된 첫 값 포함)
+	if (Data.OldValue <= 0.f || Data.NewValue <= Data.OldValue + KINDA_SMALL_NUMBER) return;
+
+	PendingHealAmount += Data.NewValue - Data.OldValue;
+	PendingHealFrame = GFrameCounter;
+
+	if (!bHealSoundEvaluationQueued)
+	{
+		bHealSoundEvaluationQueued = true;
+		GetWorldTimerManager().SetTimerForNextTick(this, &ADRCharacter::EvaluatePendingHealSound);
+	}
+}
+
+void ADRCharacter::EvaluatePendingHealSound()
+{
+	bHealSoundEvaluationQueued = false;
+	const float Amount = PendingHealAmount;
+	PendingHealAmount = 0.f;
+
+	// 최대 체력과 같은 프레임에 오른 체력은 최대 체력 조정(칩 · 오염 · 만피 채우기)이다
+	if (Amount <= 0.f || MaxHealthChangedFrame == PendingHealFrame || bDead) return;
+
+	const UWorld* World = GetWorld();
+	if (!World || World->GetTimeSeconds() < HealSoundArmedTime) return;
+
+	const double Now = World->GetTimeSeconds();
+	const bool bAfterQuiet = LastHealTime < 0.0 || Now - LastHealTime >= HealSoundQuietTime;
+	LastHealTime = Now;
+
+	const UDRAttributeSet* DRAS = Cast<UDRAttributeSet>(AttributeSets);
+	const float MaxHealth = DRAS ? DRAS->GetMaxHealth() : 0.f;
+	const bool bBigHeal = MaxHealth > 0.f && Amount >= MaxHealth * HealSoundBigHealFraction;
+	if (!bBigHeal && !bAfterQuiet) return;
+
+	if (LastHealSoundTime >= 0.0 && Now - LastHealSoundTime < HealSoundMinInterval) return;
+	LastHealSoundTime = Now;
+
+	if (USoundBase* Sound = UDRSoundDataAsset::Find(&UDRSoundDataAsset::PlayerHealSound))
+	{
+		UGameplayStatics::SpawnSoundAttached(Sound, GetRootComponent());
 	}
 }
 

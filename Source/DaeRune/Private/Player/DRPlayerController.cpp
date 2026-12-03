@@ -48,6 +48,7 @@
 #include "Game/DRSettingsManager.h"
 #include "Game/DRGameUserSettings.h"
 #include "Actor/DRBGMActor.h"
+#include "Sound/DRSoundDataAsset.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/Widget/DRWaitingRoomWidget.h"
 #include "UI/DRUpgradeUILibrary.h"
@@ -1517,6 +1518,16 @@ bool ADRPlayerController::OpenScreen(EDRScreen Screen, ADRS2SlidePuzzle* Puzzle)
 		ActiveScreen = EDRScreen::None;
 		RestoreDefaultInputMode();
 		return false;
+	}
+
+	// 화면 진입음 — 칩(업그레이드) · 스테이지 선택만
+	if (Screen == EDRScreen::Upgrade)
+	{
+		UDRSoundDataAsset::Play2D(this, &UDRSoundDataAsset::UpgradeScreenOpenSound);
+	}
+	else if (Screen == EDRScreen::StageSelect)
+	{
+		UDRSoundDataAsset::Play2D(this, &UDRSoundDataAsset::StageSelectOpenSound);
 	}
 
 	OnScreenOpened(Screen);   // BP 연출 훅 (선택)
