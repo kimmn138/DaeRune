@@ -399,6 +399,9 @@ void UOverlayWidgetController::HandlePhaseObjectiveChanged()
 		OnObjectiveCompleted.Broadcast();
 	}
 
+	// 숫자 대신 보일 문구 (스테이지2 방2 금고 비밀번호). 목표 · 숫자 · 표시 여부를 BP 가 다 처리한 뒤에 보낸다
+	OnObjectiveProgressTextChanged.Broadcast(DRGameState->GetObjectiveProgressText());
+
 	// ===== 페이즈 알람 배너 (Plan6 §5.4) =====
 	// 목표 데이터의 PhaseAlarmText를 우선 사용하고, 비어 있으면 레거시 문구로 폴백한다.
 	// 알람은 목표가 도착한 이 시점에 띄운다 (페이즈 인덱스 복제가 목표보다 먼저 도착하기 때문).

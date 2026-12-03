@@ -39,6 +39,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnObjectiveProgressChangedSignatur
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnObjectiveProgressVisibilityChangedSignature, bool, bShouldShow);
 // 목표 클리어 연출 델리게이트 (클리어 애니메이션 → 시작 애니메이션 시퀀스 트리거)
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnObjectiveCompletedSignature);
+// 진행 줄에 숫자 대신 보일 문구 (비면 숫자)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnObjectiveProgressTextChangedSignature, const FText&, ProgressText);
 // 디버프 변경시 델리게이트
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FStatusEffectWidgetSignature, const FEffectInfo&, EffectInfo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FEffectTagRemovedSignature, FGameplayTag, EffectTag, bool, IsDebuff);
@@ -133,6 +135,11 @@ public:
 	// 목표 클리어 시 1회 발화 (위젯: 클리어 애니 재생 → 종료 후 새 목표 텍스트 적용 + 시작 애니 재생)
 	UPROPERTY(BlueprintAssignable, Category = "Phase|Objective")
 	FOnObjectiveCompletedSignature OnObjectiveCompleted;
+
+	// 진행 줄에 숫자(현재 / 필요) 대신 보일 문구 (ADRStageGameState::SetObjectiveProgressText). 비면 숫자.
+	// 위 목표 델리게이트들 다음에 온다 — UDRPhaseObjectiveWidget 이 BP 가 채운 숫자 위에 덮어쓴다
+	UPROPERTY(BlueprintAssignable, Category = "Phase|Objective")
+	FOnObjectiveProgressTextChangedSignature OnObjectiveProgressTextChanged;
 
 	// 디버프 변경 브로드캐스트 델리게이트
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GAS|Debuff")

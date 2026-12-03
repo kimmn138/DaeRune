@@ -194,6 +194,14 @@ public:
     // Player 화면에 보일 목표 (덮어쓰기 대상이면 그 목표, 아니면 공용 목표)
     FPhaseObjectiveData GetPhaseObjectiveFor(const APlayerState* Player) const;
 
+    /**
+     * 진행 줄에 숫자(현재 / 필요) 대신 보일 문구 (서버 전용, 비우면 숫자). 스테이지2 방2 = 알아낸 금고 비밀번호 "- 4 -".
+     * 지금 목표에 딸린 것이라 SetPhaseObjective 가 지운다 — 공용 목표를 바꾼 뒤에 다시 건다.
+     */
+    void SetObjectiveProgressText(const FText& NewText);
+
+    const FText& GetObjectiveProgressText() const { return ObjectiveProgressText; }
+
     // ========== 웨이브 방어 UI 표시 플래그 (Plan6 §5.4) ==========
     // 웨이브 타이머 UI + 클렌저 사이트 HP UI 를 띄울지 여부.
     // 기존에는 OverlayWidgetController가 "페이즈 인덱스 == 2"로 판단했으나,
@@ -265,6 +273,9 @@ protected:
 
     UFUNCTION()
     void OnRep_PlayerObjectiveOverride();
+
+    UFUNCTION()
+    void OnRep_ObjectiveProgressText();
 
     UFUNCTION()
     void OnRep_WaveDefenseUIActive();
@@ -361,6 +372,10 @@ private:
     // 한 플레이어에게만 보이는 목표 (SetPlayerObjectiveOverride)
     UPROPERTY(ReplicatedUsing = OnRep_PlayerObjectiveOverride)
     FDRPlayerObjectiveOverride PlayerObjectiveOverride;
+
+    // 진행 줄 문구 (SetObjectiveProgressText)
+    UPROPERTY(ReplicatedUsing = OnRep_ObjectiveProgressText)
+    FText ObjectiveProgressText;
 
     // 웨이브 방어 UI(타이머 + 클렌저 HP) 표시 여부 (Plan6 §5.4)
     UPROPERTY(ReplicatedUsing = OnRep_WaveDefenseUIActive)

@@ -18,6 +18,8 @@ ADRS2SwitchPuzzle::ADRS2SwitchPuzzle()
 	SetRootComponent(SceneRoot);
 
 	OutlineHighlight = CreateDefaultSubobject<UDROutlineHighlightComponent>(TEXT("OutlineHighlight"));
+	// 외곽선은 조작하는 레버(연결 액터)만. 이 액터의 메시는 전구 · 판이라 빛나면 전구도 조작하는 줄 안다 (2026-12-03 플레이 피드백)
+	OutlineHighlight->bOutlineOwnerMeshes = false;
 }
 
 void ADRS2SwitchPuzzle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

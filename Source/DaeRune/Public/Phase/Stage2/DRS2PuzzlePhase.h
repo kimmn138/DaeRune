@@ -62,6 +62,9 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "S2|Room2")
 	int32 DigitsRevealed = 0;
 
+	// 공개된 자리 (비트 i = SecretCode[i]). 목표 UI 진행 줄에 그 자리만 숫자로 보인다 — CCTV 자리는 공개 개념이 없다
+	uint8 RevealedDigitMask = 0;
+
 	UPROPERTY(BlueprintReadOnly, Category = "S2|Room2")
 	bool bSafeOpened = false;
 
@@ -78,4 +81,7 @@ private:
 	// 퍼즐 3종 + 금고의 외곽선 강조 (어떤 물체가 퍼즐 · 금고인지 가장자리로 알린다)
 	void SetRoom2Outlines(ADRS2StageDirector* Director, bool bOn);
 	static void SetOutline(AActor* Puzzle, bool bOn);
+
+	// 목표 UI 진행 줄에 지금까지 알아낸 비밀번호를 보인다 ("- - -" → "- 4 -" → "0 4 -")
+	void RefreshCodeProgressText();
 };

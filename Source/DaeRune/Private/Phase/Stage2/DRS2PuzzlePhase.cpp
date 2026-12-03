@@ -97,8 +97,11 @@ void UDRS2PuzzlePhase::OnPhaseStart()
 	}
 
 	// 진행도 분모 2 = 스크린에 숫자가 뜨는 퍼즐 수 (8퍼즐 + 스위치). CCTV는 제외한다.
+	// 화면에는 숫자 대신 알아낸 비밀번호가 보인다 (RefreshCodeProgressText) — 진행도는 그 문구가 없을 때의 대비다
 	SetupPhaseObjectiveByRow(TEXT("S2P2_Puzzle"), 2);
 	GameState->UpdatePhaseObjectiveProgress(0);
+	RevealedDigitMask = 0;
+	RefreshCodeProgressText();
 
 	// 퍼즐 3종 + 금고 외곽선 — 풀린 퍼즐은 그것만 끄고, 금고가 열리면 전부 끈다
 	SetRoom2Outlines(Director, true);
@@ -134,7 +137,39 @@ void UDRS2PuzzlePhase::HandlePuzzleSolved(AActor* Puzzle)
 	++DigitsRevealed;
 	GameState->UpdatePhaseObjectiveProgress(DigitsRevealed);
 
+	// 이 퍼즐이 화면에 띄운 자리 (OnPhaseStart 의 배분과 같다: 0 = 8퍼즐, 1 = 스위치)
+	if (const ADRS2StageDirector* Director = GetDirector())
+	{
+		if (Puzzle == Director->Room2SlidePuzzle.Get())
+		{
+			RevealedDigitMask |= 1 << 0;
+		}
+		else if (Puzzle == Director->Room2SwitchPuzzle.Get())
+		{
+			RevealedDigitMask |= 1 << 1;
+		}
+	}
+	RefreshCodeProgressText();
+
 	UE_LOG(LogDR, Log, TEXT("[S2P2] 비밀번호 공개 %d/2"), DigitsRevealed);
+}
+
+void UDRS2PuzzlePhase::RefreshCodeProgressText()
+{
+	if (!GameState || bSafeOpened) return;
+
+	// 모르는 자리는 "-". 숫자와 기호뿐이라 번역하지 않는다
+	FString Code;
+	for (int32 Index = 0; Index < SecretCode.Num(); ++Index)
+	{
+		if (Index > 0)
+		{
+			Code += TEXT(" ");
+		}
+		Code += (RevealedDigitMask & (1 << Index)) ? FString::FromInt(SecretCode[Index]) : FString(TEXT("-"));
+	}
+
+	GameState->SetObjectiveProgressText(FText::AsCultureInvariant(Code));
 }
 
 void UDRS2PuzzlePhase::HandleSafeOpened(AActor* SpawnedPart)

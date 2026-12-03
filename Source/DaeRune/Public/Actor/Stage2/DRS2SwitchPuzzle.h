@@ -133,7 +133,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "S2|Puzzle")
 	TObjectPtr<USceneComponent> SceneRoot;
 
-	// 방2 페이즈가 켜는 외곽선 강조 (어떤 물체가 퍼즐 · 금고인지 알린다. 연결된 레버 · 버튼 · 단말기도 함께)
+	// 방2 페이즈가 켜는 외곽선 강조. 스위치 퍼즐은 연결된 레버만 그린다(전구 · 판 제외, bOutlineOwnerMeshes = false)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "S2|Puzzle")
 	TObjectPtr<UDROutlineHighlightComponent> OutlineHighlight;
 

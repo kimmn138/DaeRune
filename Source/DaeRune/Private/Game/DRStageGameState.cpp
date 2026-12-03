@@ -68,6 +68,7 @@ void ADRStageGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
     DOREPLIFETIME(ADRStageGameState, CurrentPhaseObjective);
     DOREPLIFETIME(ADRStageGameState, CurrentObjectiveProgress);
     DOREPLIFETIME(ADRStageGameState, PlayerObjectiveOverride);
+    DOREPLIFETIME(ADRStageGameState, ObjectiveProgressText);
 }
 
 void ADRStageGameState::RegisterDoorManager(ADRDoorManager* InDoorManager)
@@ -177,8 +178,17 @@ void ADRStageGameState::SetPhaseObjective(const FPhaseObjectiveData& ObjectiveDa
     
     CurrentPhaseObjective = ObjectiveData;
     CurrentObjectiveProgress = 0;
-    // 한 사람용 목표는 바뀌기 전 목표에 딸린 것이다
+    // 한 사람용 목표 · 진행 줄 문구는 바뀌기 전 목표에 딸린 것이다
     PlayerObjectiveOverride = FDRPlayerObjectiveOverride();
+    ObjectiveProgressText = FText::GetEmpty();
+    OnPhaseObjectiveChangedDelegate.Broadcast();
+}
+
+void ADRStageGameState::SetObjectiveProgressText(const FText& NewText)
+{
+    if (!HasAuthority() || ObjectiveProgressText.EqualTo(NewText)) return;
+
+    ObjectiveProgressText = NewText;
     OnPhaseObjectiveChangedDelegate.Broadcast();
 }
 
@@ -229,6 +239,11 @@ void ADRStageGameState::OnRep_CurrentObjectiveProgress()
 }
 
 void ADRStageGameState::OnRep_PlayerObjectiveOverride()
+{
+    OnPhaseObjectiveChangedDelegate.Broadcast();
+}
+
+void ADRStageGameState::OnRep_ObjectiveProgressText()
 {
     OnPhaseObjectiveChangedDelegate.Broadcast();
 }

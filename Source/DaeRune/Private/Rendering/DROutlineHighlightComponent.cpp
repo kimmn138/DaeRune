@@ -54,7 +54,10 @@ void UDROutlineHighlightComponent::AddLinkedActor(AActor* Actor)
 
 void UDROutlineHighlightComponent::ApplyAll()
 {
-	ApplyTo(GetOwner(), bHighlighted);
+	if (bOutlineOwnerMeshes)
+	{
+		ApplyTo(GetOwner(), bHighlighted);
+	}
 
 	for (const TWeakObjectPtr<AActor>& Linked : LinkedActors)
 	{

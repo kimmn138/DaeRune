@@ -38,6 +38,10 @@ public:
 	// 주인과 함께 외곽선을 그릴 액터. 각 머신이 그 액터의 BeginPlay 에서 등록하며, 현재 상태를 바로 적용한다
 	void AddLinkedActor(AActor* Actor);
 
+	// 주인 액터의 메시도 그릴지. 끄면 연결한 액터만 그린다 — 스위치 퍼즐은 레버만(전구까지 빛나면 전구도 조작하는 줄 안다)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outline")
+	bool bOutlineOwnerMeshes = true;
+
 protected:
 	virtual void BeginPlay() override;
 
