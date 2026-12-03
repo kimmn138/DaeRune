@@ -7,6 +7,7 @@
 #include "DRS2TeleportGate.generated.h"
 
 class UBoxComponent;
+class UStaticMeshComponent;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class ADRCharacter;
@@ -48,6 +49,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamRecalled);
  *
  * 길 안내 강조: 페이즈가 SetGuideHighlight 로 "다음에 갈 문"을 지정하면 그 게이트가 활성인 동안 문이 빛난다.
  *   D1 = 방1 클리어 ~ 부품 소지자 방2 퇴장, D3 = 방3 입장 ~ 부품 소지자 방4 입장 (방4 실패로 재시도하면 다시)
+ *   같은 동안 문 앞 바닥에 문을 가리키는 네온 화살표(GuideArrowMesh)도 켜진다 (2026-12-03).
+ *   위치는 BeginPlay 에서 정한다: 문 메시의 가장 얇은 수평 축 = 문 법선, 그중 판정 박스(문 앞) 쪽이 앞,
+ *   바닥은 Camera 채널 complex 트레이스(스테이지 메시는 단순 충돌이 없다). Custom Primitive Data 0/1 = 길이 · 폭(uu), 2 = 켜짐 0~1
  *
  * 위치 이동은 서버 권한으로만 수행한다.
  */
@@ -90,6 +94,8 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "S2|Gate")
 	FOnTeamRecalled OnTeamRecalled;
+
+	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	virtual void BeginPlay() override;
@@ -139,6 +145,33 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Gate")
 	FName GuideHighlightParameterName = TEXT("Highlight");
 
+	// 길 안내 화살표 — 메시(엔진 Plane, 100x100 · 법선 +Z) · 머티리얼(MI_GateGuideArrow)은 BP 에서 정한다. 비어 있으면 화살표 없음
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow")
+	TObjectPtr<UStaticMeshComponent> GuideArrowMesh;
+
+	// 화살표 평면 길이(문을 향한 방향) · 폭(uu). 둘레 60uu(머티리얼 Margin)는 빛 번짐 자리라 셰브론은 그 안에 그려진다.
+	// Stage2 방2 · 방4 문 앞 어두운 바닥 띠(문에서 ~590uu)를 넘지 않는 길이
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow", meta = (ClampMin = "50"))
+	float GuideArrowLength = 560.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow", meta = (ClampMin = "50"))
+	float GuideArrowWidth = 400.f;
+
+	// 문 앞면에서 화살표 평면의 문 쪽 끝까지 거리(uu)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow", meta = (ClampMin = "0"))
+	float GuideArrowDoorGap = 20.f;
+
+	// 바닥과 겹쳐 깜빡이지 않게 띄우는 높이(uu)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow", meta = (ClampMin = "0"))
+	float GuideArrowFloorOffset = 2.f;
+
+	// 켜지기(꼬리부터 하나씩 깜빡이며) · 꺼지기 시간(초)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow", meta = (ClampMin = "0.01"))
+	float GuideArrowShowDuration = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|Gate|Guide Arrow", meta = (ClampMin = "0.01"))
+	float GuideArrowHideDuration = 0.4f;
+
 	UPROPERTY(ReplicatedUsing = OnRep_bActive, BlueprintReadOnly, Category = "S2|Gate")
 	bool bActive = false;
 
@@ -176,6 +209,18 @@ private:
 	// 활성이면서 길 안내 강조일 때만 문을 빛낸다 (서버/클라 공통)
 	void RefreshGuideHighlight();
 
+	// 문 앞 바닥에 화살표를 놓는다 (데디케이티드 서버 제외 모든 머신, BeginPlay)
+	void PlaceGuideArrow();
+
+	// 화살표 켜짐을 목표(켜짐 1 / 꺼짐 0)로 옮기기 시작한다. bInstant 면 바로
+	void StartGuideArrowFade(bool bShow, bool bInstant);
+
+	void ApplyGuideArrowReveal();
+
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> GuideHighlightMID;
+
+	bool bGuideArrowPlaced = false;
+	float GuideArrowReveal = 0.f;
+	float GuideArrowRevealTarget = 0.f;
 };

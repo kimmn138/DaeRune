@@ -3,16 +3,32 @@
 #include "Actor/Stage2/DRS2TeleportGate.h"
 
 #include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Character/DRCharacter.h"
+#include "CollisionQueryParams.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Game/DRGameStateBase.h"
+#include "GameFramework/Pawn.h"
 #include "Interaction/CombatInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "DaeRune/DRLogChannels.h"
 
+namespace DRGuideArrow
+{
+	// Custom Primitive Data 칸 — MI_GateGuideArrow 의 Length / Width / Reveal 파라미터와 맞춘다
+	constexpr int32 LengthIndex = 0;
+	constexpr int32 WidthIndex = 1;
+	constexpr int32 RevealIndex = 2;
+}
+
 ADRS2TeleportGate::ADRS2TeleportGate()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	// 바닥 화살표가 켜지고 꺼지는 동안만 켠다 (StartGuideArrowFade)
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	bReplicates = true;
 
@@ -38,6 +54,17 @@ ADRS2TeleportGate::ADRS2TeleportGate()
 
 	DefaultDestination = CreateDefaultSubobject<USceneComponent>(TEXT("DefaultDestination"));
 	DefaultDestination->SetupAttachment(SceneRoot);
+
+	// 위치 · 크기는 BeginPlay 에서 문 앞 바닥에 맞춘다 (PlaceGuideArrow)
+	GuideArrowMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GuideArrowMesh"));
+	GuideArrowMesh->SetupAttachment(SceneRoot);
+	GuideArrowMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	GuideArrowMesh->SetGenerateOverlapEvents(false);
+	GuideArrowMesh->SetCastShadow(false);
+	GuideArrowMesh->SetCanEverAffectNavigation(false);
+	GuideArrowMesh->bReceivesDecals = false;
+	GuideArrowMesh->bVisibleInRayTracing = false;
+	GuideArrowMesh->SetHiddenInGame(true);
 }
 
 void ADRS2TeleportGate::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -67,9 +94,111 @@ void ADRS2TeleportGate::BeginPlay()
 		GateMesh->SetOverlayMaterial(GuideHighlightMID);
 	}
 
+	PlaceGuideArrow();
+
 	// 초기 발광 상태 반영 (서버/클라 공통)
 	OnGateActiveChanged(bActive);
 	RefreshGuideHighlight();
+}
+
+void ADRS2TeleportGate::PlaceGuideArrow()
+{
+	if (!GuideArrowMesh || !GuideArrowMesh->GetStaticMesh() || !GateMesh->GetStaticMesh() || GetNetMode() == NM_DedicatedServer) return;
+
+	// 문 법선 = 문 메시의 가장 얇은 수평 축 (문 메시는 맵에서 떼어 온 판이라 로컬 축에 맞춰져 있다)
+	const FVector LocalExtent = GateMesh->GetStaticMesh()->GetBoundingBox().GetExtent();
+	const FVector Scale = GateMesh->GetComponentScale().GetAbs();
+	const bool bThinAlongX = LocalExtent.X * Scale.X < LocalExtent.Y * Scale.Y;
+	const float HalfThickness = FMath::Min(LocalExtent.X * Scale.X, LocalExtent.Y * Scale.Y);
+
+	FVector Front = GateMesh->GetComponentTransform().TransformVectorNoScale(bThinAlongX ? FVector::XAxisVector : FVector::YAxisVector);
+	Front.Z = 0.f;
+	if (!Front.Normalize()) return;
+
+	// 앞 = 판정 박스(문 앞에서 플레이어가 들어서는 곳) 쪽
+	const FVector DoorCenter = GateMesh->Bounds.Origin;
+	if (FVector::DotProduct(TriggerBox->GetComponentLocation() - DoorCenter, Front) < 0.f)
+	{
+		Front = -Front;
+	}
+
+	const FVector ArrowCenter = DoorCenter + Front * (HalfThickness + GuideArrowDoorGap + GuideArrowLength * 0.5f);
+
+	// 바닥 높이: 화살표 꼬리 · 가운데 · 끝을 위에서 쏴서 가장 높은 곳 (스테이지 메시는 단순 충돌이 없어 complex 로).
+	// 트리거 박스는 Camera 채널을 무시하고, 폰은 거른다
+	const double DoorBottomZ = DoorCenter.Z - GateMesh->Bounds.BoxExtent.Z;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(S2GateGuideArrow), /*bTraceComplex*/ true, this);
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		Params.AddIgnoredActor(*It);
+	}
+
+	bool bFoundFloor = false;
+	double FloorZ = -UE_BIG_NUMBER;
+	for (const float Along : { -0.5f, 0.f, 0.5f })
+	{
+		const FVector Probe = ArrowCenter + Front * (GuideArrowLength * Along * 0.9f);
+		FHitResult Hit;
+		if (GetWorld()->LineTraceSingleByChannel(Hit, FVector(Probe.X, Probe.Y, DoorBottomZ + 150.f), FVector(Probe.X, Probe.Y, DoorBottomZ - 300.f), ECC_Camera, Params)
+			&& !Hit.bStartPenetrating)
+		{
+			bFoundFloor = true;
+			FloorZ = FMath::Max(FloorZ, Hit.ImpactPoint.Z);
+		}
+	}
+	if (!bFoundFloor)
+	{
+		UE_LOG(LogDR, Warning, TEXT("[S2Gate] %s: 문 앞 바닥을 찾지 못해 길 안내 화살표를 놓지 않습니다."), *GetName());
+		return;
+	}
+
+	// Plane 의 +X(U 가 커지는 쪽)가 문을 향하게 — 머티리얼은 U 가 큰 쪽을 화살표 끝으로 그린다
+	GuideArrowMesh->SetWorldLocationAndRotation(FVector(ArrowCenter.X, ArrowCenter.Y, FloorZ + GuideArrowFloorOffset), (-Front).Rotation());
+	GuideArrowMesh->SetWorldScale3D(FVector(GuideArrowLength / 100.f, GuideArrowWidth / 100.f, 1.f));
+
+	// 머티리얼이 무늬 크기를 uu 로 맞추도록 실제 크기를 넘긴다
+	GuideArrowMesh->SetCustomPrimitiveDataFloat(DRGuideArrow::LengthIndex, GuideArrowLength);
+	GuideArrowMesh->SetCustomPrimitiveDataFloat(DRGuideArrow::WidthIndex, GuideArrowWidth);
+
+	bGuideArrowPlaced = true;
+}
+
+void ADRS2TeleportGate::StartGuideArrowFade(bool bShow, bool bInstant)
+{
+	GuideArrowRevealTarget = bShow ? 1.f : 0.f;
+	if (bInstant || !bGuideArrowPlaced)
+	{
+		GuideArrowReveal = GuideArrowRevealTarget;
+		ApplyGuideArrowReveal();
+		SetActorTickEnabled(false);
+		return;
+	}
+	if (!FMath::IsNearlyEqual(GuideArrowReveal, GuideArrowRevealTarget))
+	{
+		SetActorTickEnabled(true);
+	}
+}
+
+void ADRS2TeleportGate::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const float Duration = GuideArrowRevealTarget > GuideArrowReveal ? GuideArrowShowDuration : GuideArrowHideDuration;
+	GuideArrowReveal = FMath::FInterpConstantTo(GuideArrowReveal, GuideArrowRevealTarget, DeltaSeconds, 1.f / Duration);
+	ApplyGuideArrowReveal();
+	if (FMath::IsNearlyEqual(GuideArrowReveal, GuideArrowRevealTarget))
+	{
+		SetActorTickEnabled(false);
+	}
+}
+
+void ADRS2TeleportGate::ApplyGuideArrowReveal()
+{
+	if (!GuideArrowMesh) return;
+
+	// 숨김/보임 전환은 켜짐 0 경계에서만 — 메시 · 머티리얼 PSO 는 등록(로딩) 때 이미 프리캐시된다
+	GuideArrowMesh->SetHiddenInGame(!bGuideArrowPlaced || GuideArrowReveal <= 0.f);
+	GuideArrowMesh->SetCustomPrimitiveDataFloat(DRGuideArrow::RevealIndex, GuideArrowReveal);
 }
 
 void ADRS2TeleportGate::SetGateActive(bool bNewActive)
@@ -108,10 +237,14 @@ void ADRS2TeleportGate::OnRep_bGuideHighlight()
 void ADRS2TeleportGate::RefreshGuideHighlight()
 {
 	// 꺼진 게이트가 빛나면 못 쓰는 문으로 안내하게 되므로 활성일 때만 켠다
+	const bool bShow = bActive && bGuideHighlight;
 	if (GuideHighlightMID)
 	{
-		GuideHighlightMID->SetScalarParameterValue(GuideHighlightParameterName, (bActive && bGuideHighlight) ? 1.f : 0.f);
+		GuideHighlightMID->SetScalarParameterValue(GuideHighlightParameterName, bShow ? 1.f : 0.f);
 	}
+
+	// 바닥 화살표도 같은 조건. BeginPlay 전(첫 복제 · 늦게 들어온 클라)에는 깜빡임 연출 없이 바로
+	StartGuideArrowFade(bShow, /*bInstant*/ !HasActorBegunPlay());
 }
 
 void ADRS2TeleportGate::SetEntryRule(ES2GateEntryRule NewRule)
