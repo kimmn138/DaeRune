@@ -9,6 +9,8 @@
 #include "AbilitySystemComponent.h"
 #include "Actor/Stage2/DRS2MoleGame.h"
 #include "Components/CapsuleComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "Net/UnrealNetwork.h"
 #include "DaeRune/DRLogChannels.h"
 #include "TimerManager.h"
@@ -212,6 +214,21 @@ void ADRS2Mole::OnRep_bVanishing()
 	if (bVanishing)
 	{
 		HitBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+		// 잡힘 = 근접 피격 판정(AcceptsHitFrom)을 통과해 HandleProximityHit 까지 온 경우뿐 — 그때만 터지고 홀로그램이 바로 꺼진다
+		if (bKilledByPlayer && GetNetMode() != NM_DedicatedServer)
+		{
+			if (KillEffect)
+			{
+				const FVector Center = (MoleMesh && MoleMesh->GetStaticMesh()) ? MoleMesh->Bounds.Origin : GetActorLocation();
+				UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, KillEffect, Center, GetActorRotation(), FVector(KillEffectScale));
+			}
+			if (MoleMesh)
+			{
+				MoleMesh->SetVisibility(false);
+			}
+		}
+
 		OnVanishVisual(bKilledByPlayer);
 	}
 }

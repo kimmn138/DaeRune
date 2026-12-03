@@ -11,6 +11,7 @@
 
 class UAbilitySystemComponent;
 class UCapsuleComponent;
+class UNiagaraSystem;
 class ADRS2MoleGame;
 
 /**
@@ -108,6 +109,14 @@ protected:
 	// 소멸 연출 시간 (이 시간이 지나면 Destroy)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole", meta = (ClampMin = "0.0"))
 	float VanishDuration = 0.3f;
+
+	// 잡혔을 때(근접 피격 판정을 통과한 경우만) 두더지 자리에서 터지는 이펙트 — 두더지 색(파랑). BP 기본값 NS_DRFX_MoleHit.
+	// 시간이 다 돼 사라질 때는 나오지 않는다. 터지는 순간 홀로그램 메시는 숨긴다 (2026-12-03)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole|FX")
+	TObjectPtr<UNiagaraSystem> KillEffect;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "S2|Mole|FX", meta = (ClampMin = "0.01"))
+	float KillEffectScale = 1.f;
 
 	// 소멸 진행 중 여부 (중복 피격/만료 방지 + 연출 트리거)
 	UPROPERTY(ReplicatedUsing = OnRep_bVanishing, BlueprintReadOnly, Category = "S2|Mole")

@@ -54,6 +54,14 @@ void UDRInteractionPromptWidget::NativePreConstruct()
 		return;
 	}
 
+	// 설치 안내 색을 칠하기 전에 디자이너 글자색을 기억한다
+	if (!bDefaultColorsCaptured)
+	{
+		DefaultPromptTextColor = Text_Prompt->GetColorAndOpacity();
+		DefaultKeyTextColor = Text_Key->GetColorAndOpacity();
+		bDefaultColorsCaptured = true;
+	}
+
 	// 게임에서는 감지 컴포넌트가 SetPrompt 하기 전까지 아무것도 띄우지 않는다
 	CurrentPrompt = FDRInteractionPrompt();
 	HidePanel(Panel_Prompt, PromptFadeElapsed);
@@ -67,10 +75,13 @@ void UDRInteractionPromptWidget::SetPrompt(const FDRInteractionPrompt& Prompt)
 
 	CurrentPrompt = Prompt;
 
+	const bool bInstall = Prompt.Style == EDRInteractionPromptStyle::Install;
+
 	if (Prompt.HasText())
 	{
 		Text_Prompt->SetText(Prompt.Text);
-		ApplyKey(Prompt.Key);
+		Text_Prompt->SetColorAndOpacity(bInstall ? InstallTextColor : DefaultPromptTextColor);
+		ApplyKey(Prompt.Key, Prompt.Style);
 		ShowPanel(Panel_Prompt, PromptFadeElapsed);
 	}
 	else
@@ -80,6 +91,7 @@ void UDRInteractionPromptWidget::SetPrompt(const FDRInteractionPrompt& Prompt)
 
 	if (Prompt.bShowCarriedPart)
 	{
+		ApplyCarriedPartIcon(Prompt.Style);
 		ShowPanel(Panel_CarriedPart, PartFadeElapsed);
 	}
 	else
@@ -88,7 +100,7 @@ void UDRInteractionPromptWidget::SetPrompt(const FDRInteractionPrompt& Prompt)
 	}
 }
 
-void UDRInteractionPromptWidget::ApplyKey(const FKey& Key)
+void UDRInteractionPromptWidget::ApplyKey(const FKey& Key, EDRInteractionPromptStyle Style)
 {
 	// 키 없는 안내(지금은 쓸 수 없다는 문구)면 키 자리를 통째로 접는다 — 간격도 같이 사라져 문구가 가운데로 온다
 	if (!Key.IsValid())
@@ -98,7 +110,13 @@ void UDRInteractionPromptWidget::ApplyKey(const FKey& Key)
 	}
 	Panel_Key->SetVisibility(ESlateVisibility::HitTestInvisible);
 
-	const TObjectPtr<UTexture2D>* Icon = KeyIcons.Find(Key);
+	// 설치 안내는 같은 키의 주황 그림 (없으면 보통 그림)
+	const bool bInstall = Style == EDRInteractionPromptStyle::Install;
+	const TObjectPtr<UTexture2D>* Icon = bInstall ? InstallKeyIcons.Find(Key) : nullptr;
+	if (!Icon || !*Icon)
+	{
+		Icon = KeyIcons.Find(Key);
+	}
 	if (Icon && *Icon)
 	{
 		DRInteractionPrompt::SetImage(Image_Key, *Icon, KeyIconHeight);
@@ -109,16 +127,18 @@ void UDRInteractionPromptWidget::ApplyKey(const FKey& Key)
 	{
 		// 그림이 아직 없는 키 — 키 이름("F" · "Space")을 둥근 키캡에 쓴다
 		Text_Key->SetText(Key.GetDisplayName(false));
+		Text_Key->SetColorAndOpacity(bInstall ? InstallTextColor : DefaultKeyTextColor);
 		Image_Key->SetVisibility(ESlateVisibility::Collapsed);
 		Panel_KeyCap->SetVisibility(ESlateVisibility::HitTestInvisible);
 	}
 }
 
-void UDRInteractionPromptWidget::ApplyCarriedPartIcon()
+void UDRInteractionPromptWidget::ApplyCarriedPartIcon(EDRInteractionPromptStyle Style)
 {
-	if (CarriedPartIcon)
+	UTexture2D* Icon = (Style == EDRInteractionPromptStyle::Install && InstallCarriedPartIcon) ? InstallCarriedPartIcon.Get() : CarriedPartIcon.Get();
+	if (Icon)
 	{
-		DRInteractionPrompt::SetImage(Image_CarriedPart, CarriedPartIcon, CarriedPartIconHeight);
+		DRInteractionPrompt::SetImage(Image_CarriedPart, Icon, CarriedPartIconHeight);
 		Image_CarriedPart->SetVisibility(ESlateVisibility::HitTestInvisible);
 		Panel_PartPlaceholder->SetVisibility(ESlateVisibility::Collapsed);
 	}

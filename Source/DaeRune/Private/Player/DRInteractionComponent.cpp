@@ -292,7 +292,9 @@ ADRCleanserSite* UDRInteractionComponent::FindSite() const
 	// 다른 사람이 마지막 부품을 넣어 다 찼으면 고르지 않는다 — 그때 F 는 떨어뜨리기이고 안내도 그렇게 바뀐다
 	const FHitResult* Hit = GetInteractionViewBlockingHit();
 	ADRCleanserSite* HitSite = Hit ? Cast<ADRCleanserSite>(Hit->GetActor()) : nullptr;
-	return (HitSite && OverlappedSites.Contains(HitSite) && HitSite->CanAcceptPart()) ? HitSite : nullptr;
+	// 사이트가 설치 조준 부위를 정해 두었으면 그 부위를 볼 때만 (스테이지2 방4 = 앞의 테이블 단상, 뒤의 큰 원통은 아님)
+	return (HitSite && OverlappedSites.Contains(HitSite) && HitSite->CanAcceptPart() && HitSite->IsInstallTarget(Hit->GetComponent()))
+		? HitSite : nullptr;
 }
 
 ADRRobotVacuumCharacter* UDRInteractionComponent::FindMount() const
@@ -417,6 +419,11 @@ FDRInteractionPrompt UDRInteractionComponent::BuildPrompt() const
 		if (CurrentDetectedSite)
 		{
 			DRInteractionComponent::FillPromptFrom(CurrentDetectedSite, DRCharacter, InteractKey, Prompt);
+			// 설치는 떨어뜨리기와 글자만 달라 색으로 구분한다 (키가 있을 때 = 지금 설치할 수 있을 때)
+			if (Prompt.Key.IsValid())
+			{
+				Prompt.Style = EDRInteractionPromptStyle::Install;
+			}
 		}
 		// 주운 직후(PartDropCooldown)에는 서버가 떨어뜨리기를 거절한다 — 그동안은 부품 아이콘만 띄운다
 		else if (DRCharacter->CanDropCarriedPartNow())

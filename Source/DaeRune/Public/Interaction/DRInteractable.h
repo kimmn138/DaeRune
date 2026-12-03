@@ -9,6 +9,15 @@
 
 class ADRCharacter;
 
+/** 안내 줄 모양 */
+UENUM(BlueprintType)
+enum class EDRInteractionPromptStyle : uint8
+{
+	Default,
+	// 클렌저 사이트에 부품 설치 — 떨어뜨리기와 글자만 달라서 벨보이 주황빨강 글자 · 아이콘으로 구분한다 (2026-12-03)
+	Install
+};
+
 /**
  * 화면 상호작용 안내 한 줄 — 조준선 아래 "[F] 부품 줍기", 부품을 들고 있으면 그 아래 부품 아이콘.
  * UDRInteractionComponent 가 채워 UDRInteractionPromptWidget 에 넘긴다.
@@ -30,13 +39,16 @@ struct FDRInteractionPrompt
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	bool bShowCarriedPart = false;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
+	EDRInteractionPromptStyle Style = EDRInteractionPromptStyle::Default;
+
 	bool HasText() const { return !Text.IsEmpty(); }
 	bool IsEmpty() const { return !HasText() && !bShowCarriedPart; }
 
 	// 같은 안내인지 — 감지 주기마다 다시 만들므로(금고 숫자는 Format) 글자로도 비교한다
 	bool IsSameAs(const FDRInteractionPrompt& Other) const
 	{
-		return Key == Other.Key && bShowCarriedPart == Other.bShowCarriedPart
+		return Key == Other.Key && bShowCarriedPart == Other.bShowCarriedPart && Style == Other.Style
 			&& (Text.IdenticalTo(Other.Text) || Text.ToString().Equals(Other.Text.ToString(), ESearchCase::CaseSensitive));
 	}
 };

@@ -54,6 +54,20 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction Prompt|Icons", meta = (ClampMin = "1"))
 	float CarriedPartIconHeight = 74.f;
 
+	// ===== 설치 안내 (EDRInteractionPromptStyle::Install) — 떨어뜨리기와 글자만 달라 벨보이 주황빨강으로 구분한다 =====
+
+	// 설치 안내 글자색. 기본 = 벨보이 조준선 · 프레임 그림의 주황빨강 #FB8647
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction Prompt|Install")
+	FSlateColor InstallTextColor = FSlateColor(FLinearColor(0.965f, 0.238f, 0.063f));
+
+	// 설치 안내의 키 그림 (KeyIcons 그림을 같은 색으로 바꾼 것). 없는 키는 KeyIcons 그림을 쓴다
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction Prompt|Install")
+	TMap<FKey, TObjectPtr<UTexture2D>> InstallKeyIcons;
+
+	// 설치 안내 동안의 부품 아이콘 (CarriedPartIcon 을 같은 색으로 바꾼 것). 비면 CarriedPartIcon
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction Prompt|Install")
+	TObjectPtr<UTexture2D> InstallCarriedPartIcon;
+
 	// 안내 줄 · 부품 아이콘이 새로 뜰 때 서서히 나타나는 시간 (0 = 바로)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interaction Prompt", meta = (ClampMin = "0"))
 	float FadeInDuration = 0.12f;
@@ -98,8 +112,13 @@ protected:
 	TObjectPtr<UWidget> Panel_PartPlaceholder;
 
 private:
-	void ApplyKey(const FKey& Key);
-	void ApplyCarriedPartIcon();
+	void ApplyKey(const FKey& Key, EDRInteractionPromptStyle Style = EDRInteractionPromptStyle::Default);
+	void ApplyCarriedPartIcon(EDRInteractionPromptStyle Style = EDRInteractionPromptStyle::Default);
+
+	// 디자이너에 정한 글자색 (설치 안내가 끝나면 되돌린다)
+	FSlateColor DefaultPromptTextColor;
+	FSlateColor DefaultKeyTextColor;
+	bool bDefaultColorsCaptured = false;
 
 	// 접혀 있던 패널을 보이며 서서히 나타나게 한다 (이미 보이던 것은 그대로)
 	void ShowPanel(UWidget* Panel, float& FadeElapsed);

@@ -123,6 +123,9 @@ public:
 	// 지금 부품을 더 받을 수 있나 (설치 단계 + 빈 슬롯) — 감지 켜기 · 시점 감지 · 서버 설치가 같은 조건을 쓴다
 	bool CanAcceptPart() const { return CurrentState == ECleanserSiteState::Active && InstalledPartsCount < RequiredPartsCount; }
 
+	// 시점 광선이 맞은 부위가 설치 조준 부위인가 (InstallTargetComponents 가 비면 사이트 어디든)
+	bool IsInstallTarget(const UPrimitiveComponent* HitComponent) const;
+
 	// 현재 상태 가져오기
 	UFUNCTION(BlueprintCallable, Category = "CleanserSite")
 	ECleanserSiteState GetCurrentState() const { return CurrentState; }
@@ -206,6 +209,11 @@ protected:
 	// 화면 상호작용 안내 — 부품을 든 채 이 사이트를 볼 때
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Cleanser Site")
 	FText InstallPromptText;
+
+	// 설치 조준 부위 (컴포넌트 이름). 부품을 든 채 이 부위를 볼 때만 설치 안내가 뜨고 F 가 설치다 — 비면 사이트 어디든.
+	// 스테이지2 방4 설치대(BP_S2InstallStation) = 앞의 테이블 단상(CleanserMesh, CleanserMesh1~8) — 뒤의 큰 원통을 봐도 설치되던 것 (2026-12-03)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Cleanser Site")
+	TArray<FName> InstallTargetComponents;
 
 	// ========== 설치된 부품 메시 슬롯 ==========
 

@@ -3,6 +3,8 @@
 #include "Actor/Stage2/DRS2MoleGame.h"
 
 #include "Actor/Stage2/DRS2Mole.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 #include "DaeRune/DRLogChannels.h"
@@ -11,11 +13,30 @@ const FS2MoleTier ADRS2MoleGame::DefaultTier = FS2MoleTier();
 
 ADRS2MoleGame::ADRS2MoleGame()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	// 바닥 홀로그램이 켜지고 꺼지는 동안만 켠다 (StartFloorHoloFade)
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	bReplicates = true;
 
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot")));
+
+	FloorHoloArea = CreateDefaultSubobject<UBoxComponent>(TEXT("FloorHoloArea"));
+	FloorHoloArea->SetupAttachment(GetRootComponent());
+	FloorHoloArea->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FloorHoloArea->SetGenerateOverlapEvents(false);
+	FloorHoloArea->SetCanEverAffectNavigation(false);
+	FloorHoloArea->SetBoxExtent(FVector(500.f, 500.f, 25.f));
+
+	FloorHoloMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FloorHoloMesh"));
+	FloorHoloMesh->SetupAttachment(GetRootComponent());
+	FloorHoloMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FloorHoloMesh->SetGenerateOverlapEvents(false);
+	FloorHoloMesh->SetCastShadow(false);
+	FloorHoloMesh->SetCanEverAffectNavigation(false);
+	FloorHoloMesh->bReceivesDecals = false;
+	FloorHoloMesh->bVisibleInRayTracing = false;
+	FloorHoloMesh->SetHiddenInGame(true);
 
 	// Plan6 §14.4.3 표 기본값
 	Tiers.Add({ 0,  2.0f, 0.8f });
@@ -34,6 +55,9 @@ void ADRS2MoleGame::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 void ADRS2MoleGame::BeginPlay()
 {
 	Super::BeginPlay();
+
+	PlaceFloorHolo();
+	StartFloorHoloFade(/*bInstant*/ true);
 
 	if (HasAuthority() && SpawnPoints.Num() == 0)
 	{
@@ -55,7 +79,7 @@ void ADRS2MoleGame::StartGame()
 	DestroyAllMoles();
 
 	KillCount = 0;
-	bActive = true;
+	SetGameActive(true);
 	OnRep_KillCount();
 
 	OnProgress.Broadcast(KillCount, GoalKills);
@@ -73,7 +97,7 @@ void ADRS2MoleGame::AbortAndReset()
 	DestroyAllMoles();
 
 	KillCount = 0;
-	bActive = false;
+	SetGameActive(false);
 	OnRep_KillCount();
 
 	OnProgress.Broadcast(KillCount, GoalKills);
@@ -173,7 +197,7 @@ void ADRS2MoleGame::OnMoleKilled(ADRS2Mole* Mole)
 
 	if (KillCount >= GoalKills)
 	{
-		bActive = false;
+		SetGameActive(false);
 		StopSpawning();
 
 		UE_LOG(LogDR, Log, TEXT("[S2MoleGame] 클리어 - %d마리 달성"), KillCount);
@@ -216,4 +240,76 @@ void ADRS2MoleGame::DestroyAllMoles()
 void ADRS2MoleGame::OnRep_KillCount()
 {
 	OnKillCountChanged(KillCount, GoalKills);
+}
+
+void ADRS2MoleGame::SetGameActive(bool bNewActive)
+{
+	if (!HasAuthority() || bActive == bNewActive) return;
+
+	bActive = bNewActive;
+
+	// 리슨 서버에서도 바닥 홀로그램이 켜지도록 수동 호출
+	OnRep_bActive();
+}
+
+void ADRS2MoleGame::OnRep_bActive()
+{
+	// BeginPlay 전(첫 복제 · 늦게 들어온 클라)에는 켜짐 연출 없이 바로
+	StartFloorHoloFade(/*bInstant*/ !HasActorBegunPlay());
+}
+
+void ADRS2MoleGame::PlaceFloorHolo()
+{
+	if (!FloorHoloMesh || !FloorHoloMesh->GetStaticMesh() || GetNetMode() == NM_DedicatedServer) return;
+
+	// 범위 상자 윗면 가운데에 Plane(100x100 · 법선 +Z)을 상자 크기로 깐다
+	const FVector Extent = FloorHoloArea->GetScaledBoxExtent();
+	const FTransform& AreaTransform = FloorHoloArea->GetComponentTransform();
+	FloorHoloMesh->SetWorldLocationAndRotation(
+		AreaTransform.TransformPositionNoScale(FVector(0.f, 0.f, Extent.Z)),
+		FRotator(0.f, AreaTransform.Rotator().Yaw, 0.f));
+	FloorHoloMesh->SetWorldScale3D(FVector(Extent.X * 2.f / 100.f, Extent.Y * 2.f / 100.f, 1.f));
+
+	// 머티리얼이 가장자리를 uu 로 흐리도록 실제 크기를 넘긴다
+	FloorHoloMesh->SetCustomPrimitiveDataFloat(0, Extent.X * 2.f);
+	FloorHoloMesh->SetCustomPrimitiveDataFloat(1, Extent.Y * 2.f);
+
+	bFloorHoloPlaced = true;
+}
+
+void ADRS2MoleGame::StartFloorHoloFade(bool bInstant)
+{
+	FloorHoloRevealTarget = bActive ? 1.f : 0.f;
+	if (bInstant || !bFloorHoloPlaced)
+	{
+		FloorHoloReveal = FloorHoloRevealTarget;
+		ApplyFloorHoloReveal();
+		SetActorTickEnabled(false);
+		return;
+	}
+	if (!FMath::IsNearlyEqual(FloorHoloReveal, FloorHoloRevealTarget))
+	{
+		SetActorTickEnabled(true);
+	}
+}
+
+void ADRS2MoleGame::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const float Duration = FloorHoloRevealTarget > FloorHoloReveal ? FloorHoloShowDuration : FloorHoloHideDuration;
+	FloorHoloReveal = FMath::FInterpConstantTo(FloorHoloReveal, FloorHoloRevealTarget, DeltaSeconds, 1.f / Duration);
+	ApplyFloorHoloReveal();
+	if (FMath::IsNearlyEqual(FloorHoloReveal, FloorHoloRevealTarget))
+	{
+		SetActorTickEnabled(false);
+	}
+}
+
+void ADRS2MoleGame::ApplyFloorHoloReveal()
+{
+	if (!FloorHoloMesh) return;
+
+	FloorHoloMesh->SetHiddenInGame(!bFloorHoloPlaced || FloorHoloReveal <= 0.f);
+	FloorHoloMesh->SetCustomPrimitiveDataFloat(2, FloorHoloReveal);
 }

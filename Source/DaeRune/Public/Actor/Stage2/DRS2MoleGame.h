@@ -7,6 +7,8 @@
 #include "DRS2MoleGame.generated.h"
 
 class ADRS2Mole;
+class UBoxComponent;
+class UStaticMeshComponent;
 
 /** 난이도 티어 1구간 (Plan6 §14.4.3) */
 USTRUCT(BlueprintType)
@@ -38,6 +40,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnMoleGameCleared);
  *
  * 스폰 간격 < 유지 시간이므로 두더지는 동시에 여러 마리 존재한다.
  * MaxConcurrentMoles 로 동시 존재 수를 제한한다.
+ *
+ * 바닥 홀로그램 (2026-12-03): 게임 중(bActive) 방4 바닥을 두더지 색 홀로그램으로 칠해 두더지가 바닥에서 튀어나오는 것이
+ * 어색하지 않게 한다. FloorHoloArea(레벨 배치본에서 방4 바닥에 맞춤) 윗면에 평면(FloorHoloMesh)을 깔고, 머티리얼이
+ * 장면 깊이로 아래 바닥 위치를 되짚어 위를 향한 면에만 그린다 — 가운데 단처럼 바닥 높이가 달라도 바닥에 붙어 보인다.
+ * Custom Primitive Data 0/1 = 평면 크기(uu), 2 = 켜짐 0~1 (켜고 끄는 동안만 틱).
  */
 UCLASS()
 class DAERUNE_API ADRS2MoleGame : public AActor
@@ -75,6 +82,8 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "S2|MoleGame")
 	FOnMoleGameCleared OnCleared;
 
+	virtual void Tick(float DeltaSeconds) override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -98,17 +107,38 @@ protected:
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "S2|MoleGame")
 	TArray<TObjectPtr<AActor>> SpawnPoints;
 
+	// ========== 바닥 홀로그램 ==========
+
+	// 홀로그램을 칠할 바닥 범위 (충돌 없음). 윗면 = 홀로그램 평면 높이 — 바닥 · 가운데 단보다 높고 가장 낮은 눈높이(자판기 57)보다 낮게
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "S2|MoleGame|FloorHolo")
+	TObjectPtr<UBoxComponent> FloorHoloArea;
+
+	// 홀로그램 평면 — 메시(엔진 Plane) · 머티리얼(M_DRFX_MoleFloorHolo)은 BP 에서 정한다. 비어 있으면 홀로그램 없음
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "S2|MoleGame|FloorHolo")
+	TObjectPtr<UStaticMeshComponent> FloorHoloMesh;
+
+	// 켜지기(지직거리며) · 꺼지기 시간(초)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|MoleGame|FloorHolo", meta = (ClampMin = "0.01"))
+	float FloorHoloShowDuration = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|MoleGame|FloorHolo", meta = (ClampMin = "0.01"))
+	float FloorHoloHideDuration = 0.6f;
+
 	// ========== 복제 상태 ==========
 
 	// 진행도 UI 용
 	UPROPERTY(ReplicatedUsing = OnRep_KillCount, BlueprintReadOnly, Category = "S2|MoleGame")
 	int32 KillCount = 0;
 
-	UPROPERTY(Replicated, BlueprintReadOnly, Category = "S2|MoleGame")
+	UPROPERTY(ReplicatedUsing = OnRep_bActive, BlueprintReadOnly, Category = "S2|MoleGame")
 	bool bActive = false;
 
 	UFUNCTION()
 	void OnRep_KillCount();
+
+	// 바닥 홀로그램을 켜고 끈다 (서버/클라 공통)
+	UFUNCTION()
+	void OnRep_bActive();
 
 	// 진행도 표시 연출 훅
 	UFUNCTION(BlueprintImplementableEvent, Category = "S2|MoleGame")
@@ -128,6 +158,21 @@ private:
 
 	// 살아있는 두더지 전부 제거 (연출 없이)
 	void DestroyAllMoles();
+
+	// 서버: 게임 진행 여부를 바꾸고 바닥 홀로그램에 알린다
+	void SetGameActive(bool bNewActive);
+
+	// FloorHoloArea 윗면에 홀로그램 평면을 놓는다 (데디케이티드 서버 제외 모든 머신, BeginPlay)
+	void PlaceFloorHolo();
+
+	// 켜짐을 목표(진행 중 1 / 아니면 0)로 옮기기 시작한다. bInstant 면 바로
+	void StartFloorHoloFade(bool bInstant);
+
+	void ApplyFloorHoloReveal();
+
+	bool bFloorHoloPlaced = false;
+	float FloorHoloReveal = 0.f;
+	float FloorHoloRevealTarget = 0.f;
 
 	UPROPERTY()
 	TArray<TWeakObjectPtr<ADRS2Mole>> ActiveMoles;

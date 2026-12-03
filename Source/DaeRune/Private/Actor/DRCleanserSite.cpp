@@ -410,6 +410,11 @@ void ADRCleanserSite::RefreshOverlapStateFor(ADRCharacter* Character)
 	PC->GetInteractionComponent()->SetSiteDetectionEnabled(bShouldDetect, this);
 }
 
+bool ADRCleanserSite::IsInstallTarget(const UPrimitiveComponent* HitComponent) const
+{
+	return InstallTargetComponents.Num() == 0 || (HitComponent && InstallTargetComponents.Contains(HitComponent->GetFName()));
+}
+
 FText ADRCleanserSite::GetInteractionPromptText(const ADRCharacter* Interactor, bool& bOutUsable) const
 {
 	// 감지(FindSite)가 부품을 더 받을 수 있는 사이트만 고르므로 여기 오는 것은 설치할 수 있을 때뿐이다
