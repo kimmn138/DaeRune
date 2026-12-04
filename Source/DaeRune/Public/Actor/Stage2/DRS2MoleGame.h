@@ -117,7 +117,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "S2|MoleGame|FloorHolo")
 	TObjectPtr<UStaticMeshComponent> FloorHoloMesh;
 
-	// 켜지기(지직거리며) · 꺼지기 시간(초)
+	// 켜지기 · 꺼지기 시간(초) — 바닥 전체가 부드럽게 밝아지고 어두워진다
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "S2|MoleGame|FloorHolo", meta = (ClampMin = "0.01"))
 	float FloorHoloShowDuration = 0.8f;
 
