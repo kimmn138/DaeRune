@@ -2,10 +2,14 @@
 
 
 #include "UI/Widget/DRHealthWaterBarWidget.h"
+#include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystemComponent.h"
 #include "Components/Image.h"
 #include "Components/PanelWidget.h"
 #include "Blueprint/WidgetTree.h"
+#include "DRGameplayTags.h"
 #include "Engine/Texture2D.h"
+#include "GameFramework/PlayerState.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UI/DRHealthUILibrary.h"
 #include "UI/WidgetController/OverlayWidgetController.h"
@@ -15,6 +19,9 @@ namespace
 	// 링 재질의 채움 값 (400 기준 표시 체력 — M_UI_HP_RingFill 이 × 1/400 한다) · 색
 	const FName RingFillParam(TEXT("CurrentHP"));
 	const FName RingTintParam(TEXT("Tint"));
+
+	// 모자 보호막 재질(M_UI_HatShield)의 전체 투명도 — 페이드에 쓴다
+	const FName HatShieldOpacityParam(TEXT("Opacity"));
 
 	// WBP 그래프 변수 (체력 값의 원본은 BP 가 컨트롤러에서 받아 둔다)
 	bool ReadBPNumber(const UObject* Obj, FName Name, double& Out)
@@ -54,6 +61,7 @@ void UDRHealthWaterBarWidget::NativeOnInitialized()
 	}
 
 	CreateGhostRing();
+	CreateHatShield();
 }
 
 void UDRHealthWaterBarWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -62,6 +70,7 @@ void UDRHealthWaterBarWidget::NativeTick(const FGeometry& MyGeometry, float InDe
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
 	TickGhostRing(InDeltaTime);
+	TickHatShield(InDeltaTime);
 }
 
 void UDRHealthWaterBarWidget::NativeDestruct()
@@ -279,4 +288,57 @@ void UDRHealthWaterBarWidget::ApplyRingValues()
 	{
 		GhostRingImage->SetRenderOpacity(Image_HpRingFull->GetRenderOpacity());
 	}
+}
+
+// ================= 모자 보호막 =================
+
+void UDRHealthWaterBarWidget::CreateHatShield()
+{
+	if (!Image_HpRingFull || !WidgetTree || !HatShieldMaterial || HatShieldImage) return;
+
+	UPanelWidget* Parent = Image_HpRingFull->GetParent();
+	if (!Parent) return;
+
+	HatShieldMID = UMaterialInstanceDynamic::Create(HatShieldMaterial, this);
+	HatShieldMID->SetScalarParameterValue(HatShieldOpacityParam, 0.f);
+
+	// 체력 링 바로 다음(위)에 같은 슬롯 설정(칸 가득)으로 끼운다 — 원판 · 링은 덮고, 그 뒤 순서의 체력 숫자 등은 막 위에 남는다.
+	// 링 바깥 테두리 · 빛이 칸 밖으로 나가게 그림만 키운다 (가운데 기준)
+	HatShieldImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("Image_HatShield"));
+	FSlateBrush Brush;
+	Brush.SetResourceObject(HatShieldMID);
+	Brush.DrawAs = ESlateBrushDrawType::Image;
+	HatShieldImage->SetBrush(Brush);
+	HatShieldImage->SetRenderScale(FVector2D(HatShieldScale));
+	HatShieldImage->SetVisibility(ESlateVisibility::Hidden);
+	Parent->InsertChildAt(Parent->GetChildIndex(Image_HpRingFull) + 1, HatShieldImage, Image_HpRingFull->Slot);
+}
+
+bool UDRHealthWaterBarWidget::IsWearingBellBoyHat() const
+{
+	// 플레이어 ASC 는 PlayerState 에 있다 (부활 · 캐릭터 교체에도 같은 것). 모자 GE 는 Mixed 복제라 주인 클라에도 태그가 온다
+	APlayerState* PS = GetOwningPlayerState();
+	const UAbilitySystemComponent* ASC = PS ? UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(PS) : nullptr;
+	return ASC && ASC->HasMatchingGameplayTag(FDRGameplayTags::Get().Buff_BellBoy_Hat);
+}
+
+void UDRHealthWaterBarWidget::TickHatShield(float DeltaTime)
+{
+	if (!HatShieldImage || !HatShieldMID) return;
+
+	const bool bHat = IsWearingBellBoyHat();
+	const float Duration = bHat ? HatShieldFadeInDuration : HatShieldFadeOutDuration;
+	HatShieldAlpha = FMath::Clamp(HatShieldAlpha + (bHat ? 1.f : -1.f) * DeltaTime / FMath::Max(Duration, 0.01f), 0.f, 1.f);
+
+	const bool bShow = HatShieldAlpha > 0.f;
+	if (bShow != bHatShieldShown)
+	{
+		bHatShieldShown = bShow;
+		HatShieldImage->SetVisibility(bShow ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+	}
+	if (!bShow) return;
+
+	HatShieldMID->SetScalarParameterValue(HatShieldOpacityParam, EaseOutCubic(HatShieldAlpha));
+	// 체력 링의 시작 연출 · 투명도를 따라간다
+	HatShieldImage->SetRenderOpacity(Image_HpRingFull->GetRenderOpacity());
 }

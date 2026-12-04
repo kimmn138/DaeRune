@@ -8,6 +8,7 @@
 
 class UImage;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UTexture2D;
 class UOverlayWidgetController;
 
@@ -22,6 +23,9 @@ class UOverlayWidgetController;
  *  - 피해: 체력 링은 바로 줄고, 흰 조각이 DamageChipHoldTime 동안 남았다가 DamageChipDrainDuration 에 걸쳐 따라 줄어든다.
  *  - 회복: 흰 링이 먼저 새 체력까지 가고, 체력 링이 HealFillDuration 에 걸쳐 따라 차오른 뒤 HealFlashDuration 동안 번쩍인다.
  * BP 그래프는 그대로 두고, BP 의 시작 게이지 연출(IsIntroShowed)이 끝난 뒤에만 BP Tick 다음에 링 값(CurrentHP)을 덮어쓴다.
+ *
+ * 모자 보호막 (2026-12-04): 벨보이 모자(Buff.BellBoy.Hat — 아군이 써도 된다)를 쓰고 있는 동안 체력 링 바로 위에
+ * 벨보이 색 반투명 막(HatShieldMaterial)을 덮는다. 모자를 쓰면 켜지고 벗으면(막고 사라지면) 꺼진다.
  */
 UCLASS()
 class DAERUNE_API UDRHealthWaterBarWidget : public UDRUserWidget
@@ -74,6 +78,23 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Health|Ghost")
 	FLinearColor GhostTint = FLinearColor(2.4f, 1.08f, 1.f, 0.85f);
 
+	// 모자 보호막 재질 (WBP 기본값에서 M_UI_HatShield). 비어 있으면 표시 없음
+	UPROPERTY(EditDefaultsOnly, Category = "Health|HatShield")
+	TObjectPtr<UMaterialInterface> HatShieldMaterial;
+
+	// 체력 원 칸 대비 크기 — 1 보다 커야 링 바깥 테두리 · 빛이 칸 밖으로 나간다
+	// (재질 RimRadius 0.86 × 1.2 = 링 바깥 가장자리보다 조금 바깥)
+	UPROPERTY(EditDefaultsOnly, Category = "Health|HatShield", meta = (ClampMin = "1.0"))
+	float HatShieldScale = 1.2f;
+
+	// 모자를 쓸 때 나타나는 시간 (초)
+	UPROPERTY(EditDefaultsOnly, Category = "Health|HatShield", meta = (ClampMin = "0.01"))
+	float HatShieldFadeInDuration = 0.2f;
+
+	// 모자가 사라질 때 꺼지는 시간 (초)
+	UPROPERTY(EditDefaultsOnly, Category = "Health|HatShield", meta = (ClampMin = "0.01"))
+	float HatShieldFadeOutDuration = 0.35f;
+
 private:
 	UFUNCTION()
 	void HandleWaterTankExpandedChanged(bool bExpanded);
@@ -117,6 +138,21 @@ private:
 
 	float FlashRemaining = 0.f;
 	bool bGhostActive = false;
+
+	// ===== 모자 보호막 =====
+	void CreateHatShield();
+	void TickHatShield(float DeltaTime);
+	bool IsWearingBellBoyHat() const;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> HatShieldImage;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> HatShieldMID;
+
+	// 0 = 꺼짐 · 1 = 다 켜짐 (페이드 진행)
+	float HatShieldAlpha = 0.f;
+	bool bHatShieldShown = false;
 
 	// 디자이너에 넣어 둔 원래 테두리 (칩을 뺐을 때 되돌릴 값)
 	UPROPERTY(Transient)
