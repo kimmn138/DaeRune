@@ -9,6 +9,7 @@
 
 class UBoxComponent;
 class ADRPlayerController;
+class UDRLobbyOutlineComponent;
 
 /**
  * 로비에서 걸어가 상호작용하면 로컬 화면을 여는 장치의 공통 부분 (업그레이드 장치 · 옷장).
@@ -57,6 +58,10 @@ protected:
 	 */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBoxComponent> CollisionBox;
+
+	// 자유 이동 동안 장치를 외곽선으로 강조한다. 모양이 레벨 메시인 장치(옷장 · 캐릭터 선택 콘솔)는 인스턴스의 LevelOutlineActors 에 그 메시를 넣는다
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UDRLobbyOutlineComponent> OutlineHighlight;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Station|Collision")
 	bool bFitCollisionToMesh = true;

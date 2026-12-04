@@ -8,6 +8,7 @@
 #include "Player/DRPlayerController.h"
 #include "Player/DRInteractionComponent.h"
 #include "Game/DRLobbyGameMode.h"
+#include "Rendering/DRLobbyOutlineComponent.h"
 #include "Engine/World.h"
 
 #define LOCTEXT_NAMESPACE "DRInteraction"
@@ -29,6 +30,8 @@ ADRStageSelectActor::ADRStageSelectActor()
     InteractionBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     InteractionBox->SetCollisionResponseToAllChannels(ECR_Ignore);
     InteractionBox->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+
+    OutlineHighlight = CreateDefaultSubobject<UDRLobbyOutlineComponent>(TEXT("OutlineHighlight"));
 
     // 화면 상호작용 안내 문구 (UDRInteractionComponent 가 띄운다)
     PromptText = LOCTEXT("StageSelect", "스테이지 선택하기");

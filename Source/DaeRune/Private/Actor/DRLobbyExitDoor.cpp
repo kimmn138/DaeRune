@@ -5,6 +5,7 @@
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
 #include "Player/DRPlayerController.h"
+#include "Rendering/DRLobbyOutlineComponent.h"
 
 #define LOCTEXT_NAMESPACE "DRInteraction"
 
@@ -24,6 +25,8 @@ ADRLobbyExitDoor::ADRLobbyExitDoor()
 	TraceBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	TraceBox->SetGenerateOverlapEvents(false);
 	TraceBox->SetCanEverAffectNavigation(false);
+
+	OutlineHighlight = CreateDefaultSubobject<UDRLobbyOutlineComponent>(TEXT("OutlineHighlight"));
 
 	PromptText = LOCTEXT("LobbyExitDoor", "메인 메뉴로 돌아가기");
 	HostPromptText = LOCTEXT("LobbyExitDoorHost", "메인 메뉴로 돌아가기 (방이 닫힙니다)");

@@ -9,6 +9,7 @@
 
 class UBoxComponent;
 class ADRPlayerController;
+class UDRLobbyOutlineComponent;
 
 /**
  * 로비의 나가는 문 (자유 이동 스폰 자리 뒤 양문) — 가까이서 조준하면 "[F] 메인 메뉴로 돌아가기", 누르면 메인 메뉴로 나간다.
@@ -35,6 +36,10 @@ public:
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBoxComponent> TraceBox;
+
+	// 자유 이동 동안 문을 외곽선으로 강조한다 (문 메시는 레벨 배치물 — 인스턴스의 LevelOutlineActors)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UDRLobbyOutlineComponent> OutlineHighlight;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ExitDoor")
 	FText PromptText;

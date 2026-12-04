@@ -9,6 +9,7 @@
 #include "GameFramework/Character.h"
 #include "Player/DRPlayerController.h"
 #include "Player/DRInteractionComponent.h"
+#include "Rendering/DRLobbyOutlineComponent.h"
 
 ADRLocalInteractStation::ADRLocalInteractStation()
 {
@@ -32,6 +33,8 @@ ADRLocalInteractStation::ADRLocalInteractStation()
 	CollisionBox->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);		// 시작 연출 카메라 경로 트레이스도
 	CollisionBox->SetGenerateOverlapEvents(false);
 	CollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	OutlineHighlight = CreateDefaultSubobject<UDRLobbyOutlineComponent>(TEXT("OutlineHighlight"));
 }
 
 void ADRLocalInteractStation::OnConstruction(const FTransform& Transform)

@@ -9,6 +9,7 @@
 
 class UBoxComponent;
 class ADRPlayerController;
+class UDRLobbyOutlineComponent;
 
 /**
  * 로비의 스테이지 선택 포털 — 범위 안에서 F 를 누르면 스테이지 선택 화면을 연다 (★호스트 전용★).
@@ -36,6 +37,10 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> PortalMesh;
+
+    // 자유 이동 동안 천장 모니터를 외곽선으로 강조한다 (모니터는 레벨 메시 — 인스턴스의 LevelOutlineActors)
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UDRLobbyOutlineComponent> OutlineHighlight;
 
     // 목적지 맵 이름
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Portal")

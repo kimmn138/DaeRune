@@ -14,6 +14,7 @@
  * (Content/Blueprints/VFX/InteractOutline/) — 볼륨이 없는 맵에서는 아무것도 보이지 않는다.
  *
  * 켜고 끄기는 서버(SetHighlighted)가 하고, 복제된 값으로 각 머신이 자기 메시에 적용한다.
+ * 로비 장치는 파생 UDRLobbyOutlineComponent 가 각 머신에서 로비 상태를 보고 켠다.
  */
 UCLASS(ClassGroup = (DaeRune), meta = (BlueprintSpawnableComponent))
 class DAERUNE_API UDROutlineHighlightComponent : public UActorComponent
@@ -42,8 +43,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Outline")
 	bool bOutlineOwnerMeshes = true;
 
+	// 레벨에서 고르는, 함께 그릴 액터 — 장치 모양이 레벨 메시일 때(로비 옷장 · 콘솔 · 천장 모니터 · 문). BeginPlay 에 연결한다
+	UPROPERTY(EditInstanceOnly, Category = "Outline")
+	TArray<TSoftObjectPtr<AActor>> LevelOutlineActors;
+
 protected:
 	virtual void BeginPlay() override;
+
+	// 권한 확인 없이 이 머신에서만 켜고 끈다 — 각 머신이 스스로 정하는 파생용 (UDRLobbyOutlineComponent)
+	void SetHighlightedLocally(bool bNewHighlighted);
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_bHighlighted)
