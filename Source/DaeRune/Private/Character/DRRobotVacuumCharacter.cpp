@@ -28,8 +28,10 @@
 #include "AbilitySystem/DRAbilitySystemLibrary.h"
 #include "Character/DREnemy.h"
 #include "Game/DRProgressionConfig.h"
+#include "DaeRune/DaeRune.h"
 #include "DaeRune/DRLogChannels.h"
 #include "EngineUtils.h"
+#include "UI/Widget/DRDashScreenWidget.h"
 
 #define LOCTEXT_NAMESPACE "DRInteraction"
 
@@ -38,6 +40,26 @@ namespace
 	// 지속 돌진 관통 판정 스윕의 최대 길이. 한 틱에 이보다 멀리 옮겨졌으면(텔레포트 게이트 등) 지금 자리만 본다 —
 	// 벽 너머 적까지 쓸지 않게. 지속 돌진 ≈ 1100uu/s 라 0.3초 넘게 끊긴 틱만 걸린다
 	constexpr float PassThroughMaxSweepDistance = 400.f;
+}
+
+namespace DRDashVFX
+{
+	// 돌진 이펙트 User 파라미터 이름 — NS_DRFX_DashCharge / NS_DRFX_DashTrail (Saved/DRFX/scripts/build_dash_vfx.txt) 와 함께 바꾼다
+	const FName InflowRate(TEXT("InflowRate"));       // 흡입구로 빨려 드는 바람결 수 (/s)
+	const FName InflowSpeed(TEXT("InflowSpeed"));     // 슬롯 쪽으로 빨려 드는 속도 = 바람 속도 (★음수 — From Point 의 반대 방향★)
+	const FName InflowSizeMin(TEXT("InflowSizeMin")); // 바람결 굵기 · 길이 (길이 = 잔상)
+	const FName InflowSizeMax(TEXT("InflowSizeMax"));
+	const FName InflowTint(TEXT("InflowTint"));       // 바람결 색 × 밝기
+	const FName EnergyRate(TEXT("EnergyRate"));       // 초록 빛 알갱이 수 (/s, 1인칭 0)
+	const FName GlowColor(TEXT("GlowColor"));         // 흡입구 빛 색 × 밝기
+	const FName GlowSize(TEXT("GlowSize"));
+	const FName TrailLife(TEXT("TrailLife"));         // 몸 뒤 바람 자취 수명 = 잔상 길이
+	const FName TrailTint(TEXT("TrailTint"));
+	const FName LineRate(TEXT("LineRate"));           // 몸을 스쳐 뒤로 흐르는 바람결 수 (/s)
+	const FName LineSpeed(TEXT("LineSpeed"));
+	const FName LineSizeMin(TEXT("LineSizeMin"));     // 바람결 굵기 · 길이
+	const FName LineSizeMax(TEXT("LineSizeMax"));
+	const FName DustRate(TEXT("DustRate"));           // 바닥에서 밀려나는 먼지 (/s, 공중이면 0)
 }
 
 ADRRobotVacuumCharacter::ADRRobotVacuumCharacter()
@@ -58,38 +80,37 @@ ADRRobotVacuumCharacter::ADRRobotVacuumCharacter()
 	MountPromptText = LOCTEXT("VacuumMount", "탑승하기");
 	DismountPromptText = LOCTEXT("VacuumDismount", "내리기");
 
-	// 돌진 불꽃 껍질 — 평소엔 숨겨 두고 bIsDashing 동안만 보인다 (RefreshTagDrivenVFX)
-	DashVFXMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DashVFXMesh"));
-	DashVFXMesh->SetupAttachment(GetMesh());
-	DashVFXMesh->SetRelativeLocation(FVector(0.f, 0.f, 45.f));     // 몸통 높이 (메시 원점 = 바닥)
-	DashVFXMesh->SetRelativeRotation(FRotator(0.f, 0.f, -90.f));   // 에디터 표기 (X=-90, 0, 0) = Roll
-	DashVFXMesh->SetRelativeScale3D(FVector(1.2f, 1.2f, 2.0f));
-	DashVFXMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	DashVFXMesh->SetGenerateOverlapEvents(false);
-	DashVFXMesh->SetCastShadow(false);
-	DashVFXMesh->SetOwnerNoSee(true);
-	DashVFXMesh->SetHiddenInGame(true);
-
-	// 돌진 먼지 · 빛 줄기 — 캡슐(앞 = +X, 원점 = 몸 가운데)에 붙인다. 에셋은 C++ 만 참조해 DRFX/Systems 가 DirectoriesToAlwaysCook
-	DashDustVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashDustVFX"));
-	DashDustVFX->SetupAttachment(GetCapsuleComponent());
-	DashDustVFX->SetRelativeLocation(FVector(-40.f, 0.f, -44.f));   // 몸 뒤쪽 바닥 (캡슐 반높이 49)
-	DashDustVFX->SetAutoActivate(false);
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashDustAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashDust.NS_DRFX_DashDust"));
-	if (DashDustAsset.Succeeded()) DashDustVFX->SetAsset(DashDustAsset.Object);
-
-	DashSpeedLinesVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashSpeedLinesVFX"));
-	DashSpeedLinesVFX->SetupAttachment(GetCapsuleComponent());
-	DashSpeedLinesVFX->SetRelativeLocation(FVector(10.f, 0.f, -5.f));
-	DashSpeedLinesVFX->SetAutoActivate(false);
-	DashSpeedLinesVFX->SetOwnerNoSee(true);
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashLinesAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashSpeedLines.NS_DRFX_DashSpeedLines"));
-	if (DashLinesAsset.Succeeded()) DashSpeedLinesVFX->SetAsset(DashLinesAsset.Object);
-
+	// 돌진 이펙트 (2026-12-06, 원신 풍 — 예전 불꽃 껍질 · 먼지 · 빛 줄기는 뺐다).
+	// 에셋은 C++ 만 참조해 DRFX/Systems · UI/ScreenEffects 가 DirectoriesToAlwaysCook. 켜고 끄기 · 세기는 UpdateDashVFX (Tick)
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashChargeAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashCharge.NS_DRFX_DashCharge"));
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashTrailAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashTrail.NS_DRFX_DashTrail"));
 	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DashImpactAsset(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_DashImpact.NS_DRFX_DashImpact"));
-	if (DashImpactAsset.Succeeded()) DashImpactEffect = DashImpactAsset.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> DashScreenAsset(TEXT("/Game/Blueprints/UI/ScreenEffects/M_UI_DashScreen.M_UI_DashScreen"));
 
-	// 껍질 메시(구체) · 재질(Flames_Mat)과 사운드 큐는 BP_DRVacuumCleaner 기본값으로 넣는다
+	// 흡입구 = 헤드 앞면 슬롯 (공기탄과 같은 AirShotPort — 소켓 +X = 슬롯 밖, +Z = 위)
+	DashChargeVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashChargeVFX"));
+	DashChargeVFX->SetupAttachment(GetMesh(), FName("AirShotPort"));
+	DashChargeVFX->SetAutoActivate(false);
+	DashChargeVFX->SetOwnerNoSee(true);
+	if (DashChargeAsset.Succeeded()) DashChargeVFX->SetAsset(DashChargeAsset.Object);
+
+	DashChargeFirstPersonVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashChargeFirstPersonVFX"));
+	DashChargeFirstPersonVFX->SetupAttachment(FirstPersonMesh, FName("AirShotPort"));
+	DashChargeFirstPersonVFX->SetAutoActivate(false);
+	DashChargeFirstPersonVFX->SetOnlyOwnerSee(true);
+	if (DashChargeAsset.Succeeded()) DashChargeFirstPersonVFX->SetAsset(DashChargeAsset.Object);
+
+	// 캡슐(앞 = +X, 원점 = 몸 가운데)에 붙인다
+	DashTrailVFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("DashTrailVFX"));
+	DashTrailVFX->SetupAttachment(GetCapsuleComponent());
+	DashTrailVFX->SetAutoActivate(false);
+	DashTrailVFX->SetOwnerNoSee(true);
+	if (DashTrailAsset.Succeeded()) DashTrailVFX->SetAsset(DashTrailAsset.Object);
+
+	if (DashImpactAsset.Succeeded()) DashImpactEffect = DashImpactAsset.Object;
+	if (DashScreenAsset.Succeeded()) DashScreenMaterial = DashScreenAsset.Object;
+
+	// 사운드 큐는 BP_DRVacuumCleaner 기본값으로 넣는다
 	// (큐가 감쇠(SA_Short) · 사운드 클래스(SC_SFX) · 루프 여부를 들고 있다)
 }
 
@@ -137,6 +158,13 @@ void ADRRobotVacuumCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	ClearEnemyPassThrough();   // 지속 돌진 적 관통도 같은 이유
 
 	StopAllLoopSounds();
+
+	// 1인칭 돌진 화면 효과는 뷰포트에 붙어 있다 — 폰이 사라지면(클래스 교체 · 리스폰 · 레벨 전환) 함께 뗀다
+	if (DashScreenWidget)
+	{
+		DashScreenWidget->RemoveFromParent();
+		DashScreenWidget = nullptr;
+	}
 
 	Super::EndPlay(EndPlayReason);
 }
@@ -208,11 +236,7 @@ void ADRRobotVacuumCharacter::Tick(float DeltaTime)
 
 	UpdateWalkSound();
 
-	// 돌진 중 점프 · 낙하하면 먼지만 끈다 (켜고 끄는 건 상태가 바뀔 때만 일어난다)
-	if (bIsDashing)
-	{
-		UpdateDashTrailVFX();
-	}
+	UpdateDashVFX(DeltaTime);
 
 	if (IsLocallyControlled())
 	{
@@ -255,6 +279,8 @@ void ADRRobotVacuumCharacter::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(ADRRobotVacuumCharacter, RiderOnTop);
 	DOREPLIFETIME(ADRRobotVacuumCharacter, bSustainedDash);
 	DOREPLIFETIME(ADRRobotVacuumCharacter, bIsDashing);
+	DOREPLIFETIME(ADRRobotVacuumCharacter, DashStage);      // 남의 화면 돌진 이펙트 세기
+	DOREPLIFETIME(ADRRobotVacuumCharacter, DashStageMax);
 	DOREPLIFETIME(ADRRobotVacuumCharacter, bDashPassThroughAllies);   // ★Plan5(돌진칩)★ 모든 머신이 이동 무시를 맞춘다 (D-115)
 
 	// 애님 전용 플래그 (ABP가 매 프레임 폴링 — RepNotify 불필요)
@@ -557,34 +583,149 @@ void ADRRobotVacuumCharacter::OnRep_IsDashing()
 void ADRRobotVacuumCharacter::RefreshTagDrivenVFX()
 {
 	Super::RefreshTagDrivenVFX();   // 공속 버프 몸 이펙트
-
-	if (GetNetMode() == NM_DedicatedServer) return;
-
-	if (DashVFXMesh)
-	{
-		DashVFXMesh->SetHiddenInGame(!(bIsDashing && !bDead));
-	}
-
-	UpdateDashTrailVFX();
+	// 돌진 이펙트는 Tick(UpdateDashVFX)이 충전 · 돌진 · 사망 상태를 보고 켜고 끈다
 }
 
-void ADRRobotVacuumCharacter::UpdateDashTrailVFX()
+void ADRRobotVacuumCharacter::SetDashStage(int32 Stage, int32 MaxStage)
+{
+	if (!HasAuthority()) return;
+	DashStage = static_cast<uint8>(FMath::Clamp(Stage, 0, 255));
+	DashStageMax = static_cast<uint8>(FMath::Clamp(MaxStage, 1, 255));
+}
+
+void ADRRobotVacuumCharacter::UpdateDashVFX(float DeltaTime)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
 
-	const bool bDashOn = bIsDashing && !bDead;
-	const UCharacterMovementComponent* Move = GetCharacterMovement();
-	const bool bGrounded = Move && Move->IsMovingOnGround();
+	// 목표 세기 — 충전 중 · 돌진 중 (죽으면 0), 칸 0~1
+	const float ChargeTarget = (bIsDashCharging && !bDead) ? 1.f : 0.f;
+	const float MoveTarget = (bIsDashing && !bDead) ? 1.f : 0.f;
+	const float StageTarget = DashStageMax > 0 ? FMath::Clamp(static_cast<float>(DashStage) / DashStageMax, 0.f, 1.f) : 0.f;
 
-	// Deactivate = 새로 뿜지 않고 남은 입자는 수명대로 사라진다 (돌진이 끝나도 먼지가 툭 꺼지지 않게)
+	const bool bIdle = ChargeTarget == 0.f && MoveTarget == 0.f && DashChargeFX == 0.f && DashMoveFX == 0.f;
+	if (bIdle && DashStageFX == 0.f && DashScreenImpactAge < 0.f) return;
+
+	// 서서히 따라간다 — 충전이 시작되면 바람 · 빛이 천천히 모이고, 칸이 오를 때마다 조금씩 세진다
+	const float Blend = 1.f - FMath::Exp(-DeltaTime / FMath::Max(DashVFXBlendTime, 0.01f));
+	auto Follow = [Blend](float& Value, float Target)
+	{
+		Value = FMath::Lerp(Value, Target, Blend);
+		if (FMath::Abs(Value - Target) < 0.005f) Value = Target;
+	};
+	Follow(DashChargeFX, ChargeTarget);
+	Follow(DashMoveFX, MoveTarget);
+	Follow(DashStageFX, StageTarget);
+
+	// 칸이 오를수록 같은 모양에서 바람 속도 · 잔상 길이 · 밝기만 커진다 (0칸 = 충전 막 시작)
+	const float Stage = DashStageFX;
 	auto SetActive = [](UNiagaraComponent* Comp, bool bOn)
 	{
 		if (!Comp) return;
+		// Deactivate = 새로 뿜지 않고 남은 입자는 수명대로 사라진다 (툭 꺼지지 않게)
 		if (bOn && !Comp->IsActive()) Comp->Activate(true);
 		else if (!bOn && Comp->IsActive()) Comp->Deactivate();
 	};
-	SetActive(DashDustVFX, bDashOn && bGrounded);
-	SetActive(DashSpeedLinesVFX, bDashOn);
+
+	// ---- 충전: 흡입구로 바람 · 빛이 모인다 (3인칭은 초록 빛 에너지까지, 1인칭은 작고 옅게)
+	const bool bChargeOn = DashChargeFX > 0.01f;
+	auto ApplyCharge = [&](UNiagaraComponent* Comp, float RateScale, float EnergyScale, float SizeScale, float BrightScale, const FLinearColor& GlowTint)
+	{
+		SetActive(Comp, bChargeOn);
+		if (!Comp || !bChargeOn) return;
+		const float Bright = FMath::Lerp(0.7f, 1.5f, Stage) * BrightScale;
+		Comp->SetVariableFloat(DRDashVFX::InflowRate, FMath::Lerp(12.f, 44.f, Stage) * DashChargeFX * RateScale);
+		Comp->SetVariableFloat(DRDashVFX::InflowSpeed, -FMath::Lerp(150.f, 330.f, Stage));
+		const float Length = FMath::Lerp(14.f, 34.f, Stage) * SizeScale;
+		Comp->SetVariableVec2(DRDashVFX::InflowSizeMin, FVector2D(2.f, Length * 0.65f));
+		Comp->SetVariableVec2(DRDashVFX::InflowSizeMax, FVector2D(3.f, Length));
+		Comp->SetVariableLinearColor(DRDashVFX::InflowTint, FLinearColor(Bright, Bright, Bright, 1.f));
+		Comp->SetVariableFloat(DRDashVFX::EnergyRate, FMath::Lerp(6.f, 34.f, Stage) * DashChargeFX * EnergyScale);
+		const float Glow = FMath::Lerp(0.35f, 1.5f, Stage) * DashChargeFX * BrightScale;
+		Comp->SetVariableLinearColor(DRDashVFX::GlowColor, FLinearColor(GlowTint.R * Glow, GlowTint.G * Glow, GlowTint.B * Glow, 1.f));
+		Comp->SetVariableFloat(DRDashVFX::GlowSize, FMath::Lerp(16.f, 46.f, Stage) * SizeScale);
+	};
+	// 3인칭: 초록 빛 에너지 / 1인칭: 흰 민트 빛 조금 (화면 효과가 주 — 흡입구엔 빛과 바람결 몇 가닥만)
+	ApplyCharge(DashChargeVFX, 1.f, 1.f, 1.f, 1.f, FLinearColor(0.35f, 1.f, 0.55f));
+	ApplyCharge(DashChargeFirstPersonVFX, 0.35f, 0.f, 0.7f, 0.85f, FLinearColor(0.55f, 1.f, 0.72f));
+
+	// ---- 돌진 (3인칭): 몸 뒤 짧은 바람 자취 + 바닥 가까이 밀려나는 먼지
+	const bool bMoveOn = DashMoveFX > 0.01f;
+	SetActive(DashTrailVFX, bMoveOn);
+	if (DashTrailVFX && bMoveOn)
+	{
+		const UCharacterMovementComponent* Move = GetCharacterMovement();
+		const bool bGrounded = Move && Move->IsMovingOnGround();
+		const float Bright = FMath::Lerp(0.7f, 1.4f, Stage);
+		DashTrailVFX->SetVariableFloat(DRDashVFX::TrailLife, FMath::Lerp(0.1f, 0.22f, Stage));
+		DashTrailVFX->SetVariableLinearColor(DRDashVFX::TrailTint, FLinearColor(Bright, Bright, Bright, 1.f));
+		DashTrailVFX->SetVariableFloat(DRDashVFX::LineRate, FMath::Lerp(24.f, 70.f, Stage) * DashMoveFX);
+		DashTrailVFX->SetVariableFloat(DRDashVFX::LineSpeed, FMath::Lerp(420.f, 900.f, Stage));
+		const float LineLength = FMath::Lerp(30.f, 70.f, Stage);
+		DashTrailVFX->SetVariableVec2(DRDashVFX::LineSizeMin, FVector2D(2.6f, LineLength * 0.6f));
+		DashTrailVFX->SetVariableVec2(DRDashVFX::LineSizeMax, FVector2D(3.4f, LineLength));
+		DashTrailVFX->SetVariableFloat(DRDashVFX::DustRate, bGrounded ? FMath::Lerp(14.f, 40.f, Stage) * DashMoveFX : 0.f);
+	}
+
+	// ---- 1인칭 화면 효과 (내 청소기만)
+	if (IsLocallyControlled())
+	{
+		UpdateDashScreenEffect(DashChargeFX, DashMoveFX, Stage, DeltaTime);
+	}
+}
+
+void ADRRobotVacuumCharacter::UpdateDashScreenEffect(float Charge, float Dash, float Stage01, float DeltaTime)
+{
+	// 충돌: 부딪힌 순간부터 DashScreenImpactDuration 동안 좌우로 터지는 바람결 (진행 0~1)
+	float ImpactProgress = 0.f;
+	float ImpactStrength = 0.f;
+	if (DashScreenImpactAge >= 0.f)
+	{
+		DashScreenImpactAge += DeltaTime;
+		ImpactProgress = DashScreenImpactAge / FMath::Max(DashScreenImpactDuration, 0.05f);
+		if (ImpactProgress >= 1.f)
+		{
+			DashScreenImpactAge = -1.f;
+			ImpactProgress = 0.f;
+		}
+		else
+		{
+			ImpactStrength = 1.f;
+		}
+	}
+
+	if (Charge <= 0.01f && Dash <= 0.01f && ImpactStrength <= 0.f)
+	{
+		if (DashScreenWidget && DashScreenWidget->GetVisibility() != ESlateVisibility::Collapsed)
+		{
+			DashScreenWidget->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		return;
+	}
+
+	if (!DashScreenWidget)
+	{
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		if (!PC || !PC->IsLocalController() || !DashScreenMaterial) return;
+		DashScreenWidget = CreateWidget<UDRDashScreenWidget>(PC, UDRDashScreenWidget::StaticClass());
+		if (!DashScreenWidget) return;
+		DashScreenWidget->SetMaterial(DashScreenMaterial);
+		DashScreenWidget->AddToViewport(-2);   // HUD · 피격 비네트(-1) 아래
+	}
+	if (DashScreenWidget->GetVisibility() != ESlateVisibility::HitTestInvisible)
+	{
+		DashScreenWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
+	}
+
+	// 바람 흐름: 충전 = 화면 가장자리에서 가운데(흡입구 쪽)로 빨려 들고, 돌진 = 가운데에서 밖으로 스쳐 간다.
+	// 위상을 쌓아 칸이 올라 속도가 바뀌어도 결이 튀지 않는다
+	const float Direction = Dash > Charge ? -1.f : 1.f;
+	DashScreenFlowPhase = FMath::Fmod(DashScreenFlowPhase + DeltaTime * FMath::Lerp(0.7f, 1.6f, Stage01) * Direction, 1000.f);
+	DashScreenFocusPhase = FMath::Fmod(DashScreenFocusPhase + DeltaTime * FMath::Lerp(9.f, 15.f, Stage01), 1000.f);   // 집중선은 초당 9~15번 다시 뽑는다
+
+	const float EdgeWind = FMath::Max(Charge * FMath::Lerp(0.35f, 1.f, Stage01), Dash * FMath::Lerp(0.45f, 1.f, Stage01));
+	const float FocusLines = Dash * FMath::Lerp(0.35f, 1.f, Stage01);
+	DashScreenWidget->SetEffect(EdgeWind, FocusLines, FMath::Lerp(0.7f, 1.25f, Stage01), FMath::Lerp(1.f, 1.8f, Stage01),
+		DashScreenFlowPhase, DashScreenFocusPhase, ImpactProgress, ImpactStrength);
 }
 
 void ADRRobotVacuumCharacter::SetSustainedDash(bool bEnabled)
@@ -752,7 +893,7 @@ void ADRRobotVacuumCharacter::NotifyDashPassThrough(ADREnemy* Enemy, const FHitR
 	OnDashPassThrough.Broadcast(Enemy, Hit);
 }
 
-void ADRRobotVacuumCharacter::MulticastPlayDashImpactSound_Implementation(FVector_NetQuantize Location)
+void ADRRobotVacuumCharacter::MulticastPlayDashImpact_Implementation(FVector_NetQuantize Location, FVector_NetQuantizeNormal Normal)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
 
@@ -761,13 +902,21 @@ void ADRRobotVacuumCharacter::MulticastPlayDashImpactSound_Implementation(FVecto
 		UGameplayStatics::PlaySoundAtLocation(this, DashImpactSound, Location);
 	}
 
-	// 파편은 몸 앞 충돌면에서 바깥(뒤쪽)으로 튄다 — Location 은 청소기 위치라 캡슐 반지름만큼 앞으로
+	// 부딪힌 면에서 바람이 옆으로 터진다 — +X = 면 바깥(청소기 쪽), 옆 = 면을 따라.
+	// 1인칭은 이 자리가 카메라 바로 앞(약 17uu)이라 근접 페이드로 거의 안 보인다 → 화면 효과로 좌우로 터지는 바람결을 그린다
+	if (IsLocallyControlled())
+	{
+		DashScreenImpactAge = 0.f;
+	}
 	if (DashImpactEffect)
 	{
-		const FVector Forward = GetActorForwardVector();
-		const float Radius = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleRadius() : 45.f;
-		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, DashImpactEffect, FVector(Location) + Forward * (Radius + 5.f),
-			(-Forward).Rotation());
+		FVector Facing = FVector(Normal);
+		if (Facing.IsNearlyZero())
+		{
+			Facing = -GetActorForwardVector();
+		}
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, DashImpactEffect, FVector(Location) + Facing * 4.f, Facing.Rotation(),
+			FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
 	}
 }
 
@@ -813,7 +962,11 @@ void ADRRobotVacuumCharacter::OnCapsuleHit(UPrimitiveComponent* HitComponent, AA
 	// 속도 게이트는 벽/지형(수직면)에만 적용. Pawn 충돌은 armed(돌진 중)만으로 유효 판정 —
 	// 충돌 프레임에서 CMC가 블로킹을 해소하며 GetVelocity가 순항 속도보다 저평가돼
 	// 적/플레이어 타격이 간헐적으로 누락되던 문제를 제거한다.
-	if (!bHitPawn && GetVelocity().Size2D() < DashImpactMinSpeed) return;
+	// 벽도 같은 이유로 직전 갱신 속도와 큰 쪽을 본다 — 충돌 이벤트는 이동이 끝난 뒤 나가고, 그때 GetVelocity 는
+	// 막히기 전까지 실제로 간 거리로 다시 계산돼 있다 (2026-12-06 실측: 평평한 벽 정면 충돌 순간 114~128, 직전 770~880 →
+	// 정면 충돌 대부분이 무시되고 돌진이 벽을 민 채 게이지 감소로 끝났다)
+	const float ImpactSpeed = FMath::Max(GetVelocity().Size2D(), GetCharacterMovement()->GetLastUpdateVelocity().Size2D());
+	if (!bHitPawn && ImpactSpeed < DashImpactMinSpeed) return;
 
 	// 중복 발화 방지: 1회 브로드캐스트 후 해제 (GA가 FinishDash에서 재확인)
 	bDashCollisionArmed = false;
@@ -901,9 +1054,55 @@ FVector ADRRobotVacuumCharacter::GetCombatSocketLocation_Implementation(const FG
 	if (MontageTag.MatchesTagExact(FDRGameplayTags::Get().CombatSocket_LeftHand)
 		&& FirstPersonMesh && FirstPersonMesh->DoesSocketExist(FPMuzzleSocketName))
 	{
-		return FirstPersonMesh->GetSocketLocation(FPMuzzleSocketName);
+		return GetAirShotSpawnLocation();
 	}
 	return Super::GetCombatSocketLocation_Implementation(MontageTag);
+}
+
+FVector ADRRobotVacuumCharacter::GetAirShotSpawnLocation() const
+{
+	FVector Muzzle = FirstPersonMesh->GetSocketLocation(FPMuzzleSocketName);
+	const UCameraComponent* Camera = GetFollowCamera();
+	if (!Camera) return Muzzle;
+
+	// FP 모델 수평 유지(UpdateFirstPersonMeshLevel)는 로컬 조종자만 한다 — 서버의 원격 플레이어 FP 모델은 시선과 같이 숙여져
+	// 아래를 보면 헤드 슬롯이 바닥 밑까지 내려간다. 그 플레이어 화면과 같은 자세(정면을 볼 때 자리)의 슬롯으로 계산한다
+	if (!IsLocallyControlled() && bKeepFirstPersonMeshLevelWhenLookingDown && bHasFirstPersonMeshBase)
+	{
+		const FRotator ViewRotation = GetControlRotation();
+		if (FRotator::NormalizeAxis(ViewRotation.Pitch) < 0.f)
+		{
+			const FTransform LevelView(FRotator(0.f, ViewRotation.Yaw, ViewRotation.Roll), Camera->GetComponentLocation());
+			const FTransform SocketInMesh = FirstPersonMesh->GetSocketTransform(FPMuzzleSocketName, RTS_Component);
+			Muzzle = (SocketInMesh * FirstPersonMeshBaseRelative * LevelView).GetLocation();
+		}
+	}
+
+	// 헤드는 캡슐보다 100uu 넘게 앞에 있다 — 벽에 붙어 쏘면 슬롯이 벽(이동 차단 볼륨) 속이나 너머다.
+	// 카메라에서 슬롯 사이에 투사체가 부딪히는 것이 있으면 그 앞에서 쏜다 (벽 너머로 쏘이지 않게, 투사체 구 반지름 25 보다 멀리)
+	constexpr float WallMargin = 30.f;
+	const FVector Eye = Camera->GetComponentLocation();
+	FHitResult Hit;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(VacuumAirShotMuzzle), false, this);
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Eye, Muzzle, ECC_Projectile, Params) && !Hit.bStartPenetrating)
+	{
+		Muzzle = Hit.Location - (Muzzle - Eye).GetSafeNormal() * FMath::Min(WallMargin, Hit.Distance);
+	}
+	return Muzzle;
+}
+
+FVector ADRRobotVacuumCharacter::GetAirShotPortLocation() const
+{
+	if (IsLocallyControlled() && FirstPersonMesh && FirstPersonMesh->IsVisible() && FirstPersonMesh->DoesSocketExist(FPMuzzleSocketName))
+	{
+		return FirstPersonMesh->GetSocketLocation(FPMuzzleSocketName);
+	}
+	const USkeletalMeshComponent* Body = GetMesh();
+	if (Body && Body->DoesSocketExist(TPMuzzleSocketName))
+	{
+		return Body->GetSocketLocation(TPMuzzleSocketName);
+	}
+	return GetActorLocation();
 }
 
 // ========== 사운드 ==========
@@ -1062,9 +1261,9 @@ EDataValidationResult ADRRobotVacuumCharacter::IsDataValid(FDataValidationContex
 		}
 	}
 
-	if (!DashVFXMesh || !DashVFXMesh->GetStaticMesh())
+	if (!DashScreenMaterial)
 	{
-		Context.AddWarning(FText::FromString(TEXT("DashVFXMesh 에 메시가 없다 — 돌진 불꽃 껍질이 안 보인다 (구체 + Flames_Mat)")));
+		Context.AddWarning(FText::FromString(TEXT("DashScreenMaterial 이 비어 있다 — 1인칭 돌진 화면 효과(가장자리 바람 · 집중선)가 안 나온다")));
 	}
 	return Result;
 }

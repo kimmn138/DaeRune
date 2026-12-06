@@ -9,10 +9,19 @@
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
 #include "DaeRune/DaeRune.h"
+#include "GameFramework/PlayerState.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "GameFramework/WorldSettings.h"
 #include "Net/UnrealNetwork.h"
+#include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "TimerManager.h"
+
+namespace DRAirShotVFX
+{
+	// 스폰 자리와 발사구가 이보다 멀면(리스폰 직후 · 순간이동 등) 따라붙지 않고 투사체에서 바로 시작한다
+	constexpr float MaxPortOffset = 400.f;
+}
 
 ADRVacuumAirProjectile::ADRVacuumAirProjectile()
 {
@@ -37,6 +46,10 @@ ADRVacuumAirProjectile::ADRVacuumAirProjectile()
 	ProjectileMovement->Bounciness = 0.f;
 	ProjectileMovement->Friction = 0.f;
 	ProjectileMovement->bRotationFollowsVelocity = true;   // 미끄러지는 동안 날이 바닥과 나란히 눕는다
+
+	// 비행 이펙트를 발사구에서 투사체로 따라붙이는 동안만 틱한다 (StartFlightEffect 가 켜고, 다 따라붙으면 끈다)
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 }
 
 void ADRVacuumAirProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -63,10 +76,14 @@ void ADRVacuumAirProjectile::BeginPlay()
 
 	ProjectileMovement->OnProjectileBounce.AddUniqueDynamic(this, &ADRVacuumAirProjectile::HandleProjectileBounce);
 
-	// 바닥 먼지는 보이는 머신에서만 (데디서버 제외)
-	if (GetNetMode() != NM_DedicatedServer && SkimTrailEffect)
+	// 비행 이펙트 · 바닥 먼지는 보이는 머신에서만 (데디서버 제외)
+	if (GetNetMode() != NM_DedicatedServer)
 	{
-		GetWorldTimerManager().SetTimer(SkimTrailTimerHandle, this, &ADRVacuumAirProjectile::SpawnSkimTrail, SkimTrailInterval, true);
+		StartFlightEffect();
+		if (SkimTrailEffect)
+		{
+			GetWorldTimerManager().SetTimer(SkimTrailTimerHandle, this, &ADRVacuumAirProjectile::SpawnSkimTrail, SkimTrailInterval, true);
+		}
 	}
 
 	// 이 직후 엔진이 스폰 순간 겹친 대상의 오버랩을 처리한다 (같은 프레임) — OnSphereOverlap 의 아군 예외용
@@ -82,11 +99,92 @@ void ADRVacuumAirProjectile::BeginPlay()
 	}
 }
 
+void ADRVacuumAirProjectile::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	StopFlightEffect();
+	Super::EndPlay(EndPlayReason);
+}
+
 void ADRVacuumAirProjectile::Destroyed()
 {
+	// 맞아 사라지는 자리에서 바람을 떼어 낸다 — 남은 바람결 · 먼지는 그 자리에서 사라진다
+	StopFlightEffect();
 	// 페이드 소멸은 임팩트 연출(사운드/나이아가라) 생략 — 부모 Destroyed의 OnHit 호출 차단
 	if (bFading) bHit = true;
 	Super::Destroyed();
+}
+
+void ADRVacuumAirProjectile::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// 발사구 → 투사체로 따라붙기 (처음엔 빠르게, 끝에서 부드럽게)
+	FlightEffectAge += DeltaSeconds;
+	const float Alpha = FlightEffectCatchUpTime > 0.f ? FMath::Clamp(FlightEffectAge / FlightEffectCatchUpTime, 0.f, 1.f) : 1.f;
+	if (FlightEffectComponent)
+	{
+		FlightEffectComponent->SetRelativeLocation(FlightEffectStartOffset * FMath::Square(1.f - Alpha));
+	}
+	if (Alpha >= 1.f || !FlightEffectComponent)
+	{
+		SetActorTickEnabled(false);
+	}
+}
+
+void ADRVacuumAirProjectile::StartFlightEffect()
+{
+	UWorld* World = GetWorld();
+	if (!FlightEffect || !World || FlightEffectComponent) return;
+
+	// 투사체가 아니라 월드 설정 액터가 가진다 — 투사체가 파괴돼도 떼어 낸 뒤 남은 입자를 끝까지 그린다 (bAutoDestroy)
+	UNiagaraComponent* Effect = NewObject<UNiagaraComponent>(World->GetWorldSettings());
+	Effect->SetAsset(FlightEffect);
+	Effect->SetAutoDestroy(true);
+	Effect->bAutoActivate = false;
+	Effect->bAllowAnyoneToDestroyMe = true;
+	Effect->SetVisibleInRayTracing(false);
+	Effect->RegisterComponentWithWorld(World);
+	Effect->AttachToComponent(GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+
+	// 이 머신 화면의 발사구에서 시작한다 — 쏜 청소기(소유자 = 플레이어 스테이트)의 헤드 슬롯.
+	// 쏜 사람 1인칭은 스폰 자리와 거의 같고, 남의 화면 3인칭 헤드는 80uu 넘게 뒤 · 원격은 지연만큼 더 뒤다
+	FlightEffectStartOffset = FVector::ZeroVector;
+	if (const APlayerState* ShooterState = Cast<APlayerState>(GetOwner()))
+	{
+		if (const ADRRobotVacuumCharacter* Vacuum = Cast<ADRRobotVacuumCharacter>(ShooterState->GetPawn()))
+		{
+			const FVector Offset = GetActorTransform().InverseTransformPositionNoScale(Vacuum->GetAirShotPortLocation());
+			if (Offset.SizeSquared() < FMath::Square(DRAirShotVFX::MaxPortOffset))
+			{
+				FlightEffectStartOffset = Offset;
+			}
+		}
+	}
+	Effect->SetRelativeLocation(FlightEffectStartOffset);
+	Effect->Activate(true);
+	FlightEffectComponent = Effect;
+
+	FlightEffectAge = 0.f;
+	if (FlightEffectCatchUpTime > 0.f && !FlightEffectStartOffset.IsNearlyZero(1.f))
+	{
+		SetActorTickEnabled(true);
+	}
+	else
+	{
+		Effect->SetRelativeLocation(FVector::ZeroVector);
+	}
+}
+
+void ADRVacuumAirProjectile::StopFlightEffect()
+{
+	UNiagaraComponent* Effect = FlightEffectComponent;
+	FlightEffectComponent = nullptr;
+	SetActorTickEnabled(false);
+	if (IsValid(Effect))
+	{
+		Effect->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		Effect->Deactivate();
+	}
 }
 
 void ADRVacuumAirProjectile::StartFade()
@@ -111,6 +209,8 @@ void ADRVacuumAirProjectile::OnRep_Fading()
 {
 	if (bFading)
 	{
+		// 멈춘 자리에서 바람이 더 나오지 않게 — 남은 입자만 사라진다
+		StopFlightEffect();
 		OnFadeStarted();
 	}
 }
@@ -173,7 +273,7 @@ void ADRVacuumAirProjectile::HandleProjectileBounce(const FHitResult& ImpactResu
 	}
 	else
 	{
-		// 클라: 벽을 따라 미끄러지지 않고 멈춰 서버의 파괴를 기다린다 (Destroyed 에서 임팩트 연출)
+		// 클라: 벽을 따라 미끄러지지 않고 멈춰 서버의 파괴를 기다린다 (착탄 이펙트는 서버가 맞은 면을 정해 보낸다 — bImpactOnSurface)
 		ProjectileMovement->Velocity = FVector::ZeroVector;
 	}
 }
@@ -242,7 +342,7 @@ void ADRVacuumAirProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComp
 	//   ★아래 "강화탄 아군 = 넉백만" 분기보다 앞★ 이어야 강화탄도 아군에게 피해를 준다 (T-107)
 	if (bHitsAllies && bFriend)
 	{
-		if (!bHit) OnHit();
+		if (!bHit) PlayImpact(OtherActor, OtherComp, bFromSweep ? &SweepResult : nullptr);
 		if (HasAuthority())
 		{
 			ApplyImpactDamage(OtherActor);
@@ -258,7 +358,7 @@ void ADRVacuumAirProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComp
 	// 강화탄 + 아군 플레이어 → 데미지 없이 넉백만 (부모 파이프라인은 IsNotFriend에서 아군을 걸러버림)
 	if (bEnhanced && bFriend)
 	{
-		if (!bHit) OnHit();
+		if (!bHit) PlayImpact(OtherActor, OtherComp, bFromSweep ? &SweepResult : nullptr);
 
 		if (HasAuthority())
 		{

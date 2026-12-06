@@ -49,6 +49,10 @@ protected:
 	// ★팀 판정은 하지 않는다 — 호출부 책임★. 칩 지식은 없다(적 투사체와 공유 클래스) (Plan5(공기탄칩) D-94 · T-106)
 	void ApplyImpactDamage(AActor* Target);
 
+	// 적중 연출 한 번 — bImpactOnSurface 면 서버가 맞은 면을 찾아 모두에게 보내고(클라는 그걸 기다린다), 아니면 이 머신에서 OnHit.
+	// 피해를 넣기 전에 부른다 (적이면 이펙트를 피해의 타격 큐에 싣는다). 파생 클래스의 아군 적중 분기도 이걸 쓴다
+	void PlayImpact(AActor* HitActor, UPrimitiveComponent* HitComponent, const FHitResult* SweepHit);
+
 	// 충돌 감지용 구체 컴포넌트
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<USphereComponent> Sphere;
@@ -68,7 +72,7 @@ private:
 	/**
 	 * 착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.
 	 * 살아 있는 적에게 맞으면 그 피해의 적 타격 큐가 이 이펙트를 맞은 자리(각 머신의 메시 몸통)에 띄우고, 등급 히트 스파크는 뜨지 않는다.
-	 * 끄면 예전처럼 서버는 발사체 위치, 클라는 파괴될 때 자기 위치에 회전 없이 띄운다 (자판기 동전 BP_Coin 이 켠다)
+	 * 끄면 예전처럼 서버는 발사체 위치, 클라는 파괴될 때 자기 위치에 회전 없이 띄운다 (자판기 동전 · 캡슐, 청소기 공기탄이 켠다)
 	 */
 	UPROPERTY(EditDefaultsOnly)
 	bool bImpactOnSurface = false;

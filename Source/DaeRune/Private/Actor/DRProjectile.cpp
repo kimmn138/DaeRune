@@ -192,14 +192,7 @@ void ADRProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AA
 	// 이펙트 재생 — 맞은 면 착탄은 서버가 맞은 점을 정해 모두에게 보낸다 (피해를 넣기 전에: 적이면 이펙트를 피해의 타격 큐에 싣는다)
 	if (!bHit)
 	{
-		if (!bImpactOnSurface)
-		{
-			OnHit();
-		}
-		else if (HasAuthority())
-		{
-			HandleSurfaceImpact(OtherActor, OtherComp, bFromSweep ? &SweepResult : nullptr);
-		}
+		PlayImpact(OtherActor, OtherComp, bFromSweep ? &SweepResult : nullptr);
 	}
 
 	// 서버에서만 데미지 처리
@@ -212,6 +205,18 @@ void ADRProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AA
 	}
 	// 클라이언트는 타격 플래그만 세운다
 	else bHit = true;
+}
+
+void ADRProjectile::PlayImpact(AActor* HitActor, UPrimitiveComponent* HitComponent, const FHitResult* SweepHit)
+{
+	if (!bImpactOnSurface)
+	{
+		OnHit();
+	}
+	else if (HasAuthority())
+	{
+		HandleSurfaceImpact(HitActor, HitComponent, SweepHit);
+	}
 }
 
 void ADRProjectile::ApplyImpactDamage(AActor* Target)

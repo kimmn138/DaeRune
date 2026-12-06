@@ -5,10 +5,20 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/DRAbilitySystemLibrary.h"
 #include "Character/DRRobotVacuumCharacter.h"
+#include "Components/CapsuleComponent.h"
 #include "DRGameplayTags.h"
+#include "Engine/BlockingVolume.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Game/DRProgressionConfig.h"
+#include "Interaction/CombatInterface.h"
 #include "DaeRune/DRLogChannels.h"
+
+namespace
+{
+	// 연출 자리를 보이는 바닥에서 못 찾았을 때 캡슐 아래 끝(이동 바닥 = 차단 볼륨 윗면)에서 띄우는 높이 (uu).
+	// 로비처럼 바닥 메시에 충돌이 없는 곳은 보이는 바닥이 차단 볼륨보다 몇 uu 위라(로비 -9 대 -17) 그대로 두면 연출이 바닥 속에 묻혔다
+	constexpr float EffectFloorFallbackLift = 8.f;
+}
 
 UDRVacuumJetJump::UDRVacuumJetJump()
 {
@@ -70,6 +80,11 @@ void UDRVacuumJetJump::ActivateAbility(const FGameplayAbilitySpecHandle Handle, 
 	if (Avatar && Avatar->HasAuthority())
 	{
 		UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
+
+		// 연출 자리 · 바닥/공중 — 튀어 오르기(LaunchCharacter) 전에 정한다
+		bool bEffectInAir = false;
+		const ACharacter* AvatarCharacter = Cast<ACharacter>(Avatar);
+		const FVector EffectOrigin = AvatarCharacter ? FindEffectOrigin(AvatarCharacter, bEffectInAir) : Avatar->GetActorLocation();
 
 		// ★Plan5(물점프칩)★ ② 0.3초 무적 — 쓰는 순간부터. 물값은 위 CommitAbility 에서 이미 냈다 (D-108).
 		//   여기서는 표식(State.Invulnerable)만 건다. 막는 건 기본 피해 관문(UDRAttributeSet)이다
@@ -134,15 +149,56 @@ void UDRVacuumJetJump::ActivateAbility(const FGameplayAbilitySpecHandle Handle, 
 			}
 		}
 
-		// 물 분사 VFX/SFX — 서버 Execute → ASC가 전 클라이언트에 리플리케이트. ②(피해 0)여도 그대로
+		// 연출 — 서버 Execute → ASC가 전 클라이언트에 리플리케이트. ②(피해 0)여도 그대로 (UDRGameplayCue_VacuumJetJump)
 		if (ASC)
 		{
+			// ★예측 키 없이 보낸다★ — 이 어빌리티는 예측 실행이라 지금 서버의 ScopedPredictionKey 가 쓴 클라의 키다. 그 키를 단 큐는
+			// 그 클라가 "이미 예측해 틀었다"며 건너뛰는데 클라는 큐를 틀지 않으므로, 쓴 사람 화면에만 연출이 안 보였다 (2026-12-06 2인 PIE)
+			FScopedPredictionWindow NoPrediction(ASC, FPredictionKey(), false);
 			FGameplayCueParameters CueParams;
-			CueParams.Location = Origin;
+			CueParams.Location = EffectOrigin;
+			CueParams.Normal = FVector::UpVector;
+			CueParams.RawMagnitude = OuterRadius;                       // 바람 파동이 피해 범위(바깥 반경)까지 퍼진다
+			CueParams.NormalizedMagnitude = bEffectInAir ? 1.f : 0.f;   // 1 = 공중 사용 — 지면 먼지 대신 공중 바람 고리 · 사방 입자
 			ASC->ExecuteGameplayCue(FDRGameplayTags::Get().GameplayCue_Skill_VacuumJetJump, CueParams);
 		}
 	}
 
 	// 즉발 스킬 — 처리 후 바로 종료
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+}
+
+FVector UDRVacuumJetJump::FindEffectOrigin(const ACharacter* Character, bool& bOutInAir) const
+{
+	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+	const FVector Feet = Character->GetActorLocation() - FVector(0.f, 0.f, Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 0.f);
+	const UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	const bool bFalling = Move && Move->IsFalling();
+
+	// 발밑의 보이는 바닥 — 맵 메시는 단순 충돌이 없어 Camera 채널 복합 충돌로 찾고, 이동 차단 볼륨 · 캐릭터는 건너뛴다
+	// (ADRProjectile 착탄 자리와 같은 방식 — 파동이 바닥에 묻히거나 뜨지 않게)
+	if (UWorld* World = Character->GetWorld())
+	{
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(VacuumJetJumpFloor), true, Character);
+		const FVector Start = Feet + FVector(0.f, 0.f, 40.f);
+		const FVector End = Feet - FVector(0.f, 0.f, EffectGroundCheckDistance);
+		FHitResult Hit;
+		for (int32 Attempt = 0; Attempt < 4; ++Attempt)
+		{
+			if (!World->LineTraceSingleByChannel(Hit, Start, End, ECC_Camera, Params)) break;
+			AActor* HitActor = Hit.GetActor();
+			if (!Hit.bStartPenetrating && !(HitActor && (HitActor->IsA<ABlockingVolume>() || HitActor->Implements<UCombatInterface>())))
+			{
+				bOutInAir = false;
+				return Hit.ImpactPoint;
+			}
+			if (!HitActor) break;
+			Params.AddIgnoredActor(HitActor);
+		}
+	}
+
+	// 가까이 보이는(충돌 있는) 바닥이 없다 — 걷는 중이면 발밑에서 바닥 연출, 떨어지는 중이면 공중 연출. 캡슐 아래 끝에서 조금 띄운다
+	// (메시 아래 끝은 머신마다 달라 쓰지 않는다 — 내 청소기는 3인칭 메시가 숨어 애니메이션이 안 돌아 1.5, 서버가 본 남의 청소기는 -39)
+	bOutInAir = bFalling;
+	return Feet + FVector(0.f, 0.f, EffectFloorFallbackLift);
 }

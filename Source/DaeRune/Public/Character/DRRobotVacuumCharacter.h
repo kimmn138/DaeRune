@@ -119,21 +119,44 @@ public:
 	UFUNCTION()
 	void OnRep_IsDashing();
 
-	/**
-	 * 돌진하는 동안만 보이는 불꽃 껍질 — 구체 메시 + Flames_Mat (팀원 지정: 회전 X -90 · 크기 1.2/1.2/2.0).
-	 * 3인칭 메시에 붙고 본인 1인칭 화면에서는 보이지 않는다 (공속 버프 이펙트와 같은 OwnerNoSee).
-	 * 위치 · 회전 · 크기는 BP_DRVacuumCleaner 컴포넌트에서 조정한다.
-	 */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
-	TObjectPtr<UStaticMeshComponent> DashVFXMesh;
+	// 지금 충전 · 돌진 칸 (서버가 GA 게이지를 그대로 넣는다 — 0 = 충전 막 시작 · 돌진 끝). 게이지는 소유 클라에만
+	// Client RPC 로 가므로, 남의 화면 이펙트 세기를 위해 따로 복제한다
+	// (이펙트는 Tick 이 이 값을 따라가므로 RepNotify 가 없다)
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Dash")
+	uint8 DashStage = 0;
 
-	// 돌진 중 바닥을 긁고 지나간 자리에 남는 먼지 (NS_DRFX_DashDust, 월드 공간) — 땅에 붙어 있을 때만 (2026-11-26)
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
-	TObjectPtr<class UNiagaraComponent> DashDustVFX;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Dash")
+	uint8 DashStageMax = 5;
 
-	// 돌진 중 몸 둘레를 앞에서 뒤로 흐르는 빛 줄기 (NS_DRFX_DashSpeedLines, 로컬 공간) — 1인칭에서는 카메라를 스쳐 가려 OwnerNoSee
+	void SetDashStage(int32 Stage, int32 MaxStage);   // 서버 전용 (UDRVacuumDash::NotifyGauge)
+
+	// ========== 돌진 이펙트 (2026-12-06 — 1인칭 = 화면 효과, 3인칭 = 몸 이펙트) ==========
+	// 세기는 칸(DashStage)을 따라 DashVFXBlendTime 동안 부드럽게 오른다 — 칸마다 바람 속도 · 잔상 길이 · 밝기가 조금씩 커진다
+
+	// 3인칭: 충전 중 흡입구(헤드 슬롯 AirShotPort)로 바람과 초록 빛 에너지가 서서히 모인다 (NS_DRFX_DashCharge, OwnerNoSee)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
-	TObjectPtr<class UNiagaraComponent> DashSpeedLinesVFX;
+	TObjectPtr<class UNiagaraComponent> DashChargeVFX;
+
+	// 1인칭: 같은 흡입구 이펙트를 1인칭 헤드 슬롯에 — 작고 옅게, 초록 알갱이 없이 바람 · 약간의 빛만 (OnlyOwnerSee)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
+	TObjectPtr<class UNiagaraComponent> DashChargeFirstPersonVFX;
+
+	// 3인칭: 돌진 중 몸 뒤로 짧은 바람 자취 + 바닥 가까이 밀려나는 흰 먼지 (NS_DRFX_DashTrail, OwnerNoSee — 1인칭은 화면 효과)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VFX|Dash")
+	TObjectPtr<class UNiagaraComponent> DashTrailVFX;
+
+	// 1인칭 화면 효과 머티리얼 (UI) — 충전 · 돌진 중 화면 가장자리 얇은 바람 흐름 · 돌진 중 집중선 · 충돌 순간 좌우로 터지는 바람결 (UDRDashScreenWidget)
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Dash")
+	TObjectPtr<class UMaterialInterface> DashScreenMaterial;
+
+	// 이펙트 세기가 목표(충전 시작 · 칸 오름 · 돌진 끝)를 따라가는 시간 (초) — 짧으면 칸마다 툭 튄다
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Dash", meta = (ClampMin = "0.01"))
+	float DashVFXBlendTime = 0.3f;
+
+	// 1인칭 충돌 화면 효과 길이 (초) — 부딪힌 순간 화면 가운데에서 좌우로 바람결이 터져 나간다.
+	// 1인칭은 충돌점이 카메라 바로 앞(약 17uu)이라 충돌 이펙트(DashImpactEffect)가 근접 페이드로 거의 지워진다
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Dash", meta = (ClampMin = "0.05"))
+	float DashScreenImpactDuration = 0.3f;
 
 	// GA가 지속 돌진 시작/종료 시 호출 (서버) — 복제 플래그 + State.RobotVacuum.SustainedDash 태그 동기화
 	void SetSustainedDash(bool bEnabled);
@@ -147,9 +170,10 @@ public:
 	UFUNCTION()
 	void OnRep_DashPassThroughAllies();
 
-	// 돌진 충돌 임팩트 사운드 (Armadillo MulticastPlayRollImpactSound 패턴 — GA가 FinishDash에서 호출)
+	// 돌진 충돌 소리 + 충돌 지점에서 바람이 옆으로 터지는 이펙트 (Armadillo MulticastPlayRollImpactSound 패턴 — GA가 FinishDash에서 호출).
+	// Location · Normal = 부딪힌 점 · 그 면의 바깥(청소기 쪽) 법선
 	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastPlayDashImpactSound(FVector_NetQuantize Location);
+	void MulticastPlayDashImpact(FVector_NetQuantize Location, FVector_NetQuantizeNormal Normal);
 
 	// ========== 더블 점프 ==========
 
@@ -223,13 +247,22 @@ public:
 
 	// ========== FP 기준 발사 (Plan5 §6) ==========
 
-	// 공기탄 발사 기준 소켓 — FP 메시의 총구
+	// 공기탄 발사 기준 소켓 — FP 메시 청소기 헤드 앞면의 슬롯(발사구).
+	// 2026-12-06: 헤드 뒤 위쪽의 옛 "Muzzle" 에서 쏘아 1인칭에서 바람이 헤드 위로 솟아 나왔다 → 슬롯 "AirShotPort"(CleanerHead 뼈)
 	UPROPERTY(EditDefaultsOnly, Category = "Combat")
-	FName FPMuzzleSocketName = FName("Muzzle");
+	FName FPMuzzleSocketName = FName("AirShotPort");
 
-	// CombatSocket.LeftHand(GA_VacuumAirShot의 FireSocketTag) 요청을 FP 메시 Muzzle로 라우팅
-	// — 발사 위치/반동 기준을 1인칭 모델에 맞춤
+	// 3인칭 메시의 같은 슬롯 — 남의 화면에서 공기탄 이펙트가 시작하는 자리 (헤드가 FP 보다 80uu 넘게 뒤에 있다)
+	UPROPERTY(EditDefaultsOnly, Category = "Combat")
+	FName TPMuzzleSocketName = FName("AirShotPort");
+
+	// CombatSocket.LeftHand(GA_VacuumAirShot의 FireSocketTag) 요청을 FP 메시 슬롯으로 라우팅
+	// — 발사 위치/반동 기준을 1인칭 모델에 맞춤 (GetAirShotSpawnLocation)
 	virtual FVector GetCombatSocketLocation_Implementation(const FGameplayTag& MontageTag) override;
+
+	// 이 머신 화면에 보이는 공기탄 발사구 — 내 1인칭이면 FP 헤드 슬롯, 아니면 3인칭 헤드 슬롯.
+	// 공기탄 비행 이펙트가 여기서 시작해 투사체로 따라붙는다 (ADRVacuumAirProjectile)
+	FVector GetAirShotPortLocation() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -271,7 +304,7 @@ protected:
 
 	// 돌진 충돌 오판 방지 최소 속도 — 벽/지형(수직면)에만 적용. Pawn(적/타 플레이어) 충돌은
 	// armed(돌진 중)만으로 유효하므로 이 값의 영향을 받지 않는다 (OnCapsuleHit 참고).
-	// 기본 이속 550 · 최소 돌진(1칸) 순항 660 기준, 충돌 순간 감속을 흡수하도록 충분히 낮게 설정.
+	// 기본 이속 550 · 최소 돌진(1칸) 순항 660 기준. 충돌 직전 갱신 속도와 충돌 프레임 속도 중 큰 쪽과 비교한다.
 	UPROPERTY(EditDefaultsOnly, Category = "Dash")
 	float DashImpactMinSpeed = 350.f;
 
@@ -284,7 +317,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Dash")
 	TObjectPtr<USoundBase> DashImpactSound;
 
-	// 돌진 충돌 때 앞쪽 충돌 지점에서 튀는 파편 (NS_DRFX_DashImpact — 사망 폭발 복제) · 비우면 없음
+	// 돌진 충돌 지점에서 바람이 옆으로 터지는 짧은 타격 (NS_DRFX_DashImpact, +X = 면 법선) · 비우면 없음
 	UPROPERTY(EditDefaultsOnly, Category = "Dash")
 	TObjectPtr<class UNiagaraSystem> DashImpactEffect;
 
@@ -400,11 +433,30 @@ private:
 	// 돌진 충전 / 최대 충전 루프 갱신 (두 플래그의 OnRep 공용 — 둘 중 하나만 난다)
 	void UpdateDashChargeSound();
 
-	// 돌진 먼지 · 빛 줄기 켜고 끄기 (Tick · OnRep 공용 — 먼지는 땅에 붙어 있을 때만)
-	void UpdateDashTrailVFX();
+	// 돌진 이펙트 (Tick, 보이는 머신만): 충전 · 돌진 세기를 부드럽게 따라가고, 3인칭 이펙트 · 1인칭 화면 효과에 넣는다
+	void UpdateDashVFX(float DeltaTime);
+
+	// 1인칭 화면 효과 (로컬 조종자만) — 필요할 때 만들고, 세기 0 이면 접는다
+	void UpdateDashScreenEffect(float Charge, float Dash, float Stage01, float DeltaTime);
+
+	// 지금 이펙트 세기 (0~1, 부드럽게 따라간다) — 충전 · 돌진 · 칸
+	float DashChargeFX = 0.f;
+	float DashMoveFX = 0.f;
+	float DashStageFX = 0.f;
+	// 1인칭 화면 바람 흐름 위상 (속도가 바뀌어도 튀지 않게 쌓는다) · 집중선 다시 뽑기 위상
+	float DashScreenFlowPhase = 0.f;
+	float DashScreenFocusPhase = 0.f;
+	// 1인칭 충돌 화면 효과 경과 시간 (초, 음수 = 없음) — MulticastPlayDashImpact 가 0 으로 시작한다
+	float DashScreenImpactAge = -1.f;
+
+	UPROPERTY(Transient)
+	TObjectPtr<class UDRDashScreenWidget> DashScreenWidget;
 
 	// 1인칭 모델 수평 유지 (Tick, 로컬 조종자만) — bKeepFirstPersonMeshLevelWhenLookingDown
 	void UpdateFirstPersonMeshLevel();
+
+	// 서버: 공기탄 스폰 자리 — 그 플레이어 화면과 같은 (수평 유지한) FP 헤드 슬롯. 벽 너머면 벽 앞으로 당긴다
+	FVector GetAirShotSpawnLocation() const;
 
 	// BP 에 놓인 1인칭 모델의 카메라 기준 자세 (BeginPlay 에서 기록)
 	FTransform FirstPersonMeshBaseRelative;

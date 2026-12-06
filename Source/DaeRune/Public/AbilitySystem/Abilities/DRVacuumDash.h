@@ -108,6 +108,11 @@ private:
 	bool bDashing = false;          // ReleaseGauge 이후 (버프 적용 상태)
 	bool bImpactBound = false;
 
+	// 충돌 이펙트 자리 (HandleDashImpact 가 넣고 FinishDash 가 멀티캐스트로 보낸다)
+	FVector ImpactLocation = FVector::ZeroVector;
+	FVector ImpactNormal = FVector::ZeroVector;
+	bool bHasImpactLocation = false;
+
 	FTimerHandle ChargeTimerHandle;
 	FTimerHandle DecayTimerHandle;
 	FActiveGameplayEffectHandle SpeedBuffHandle;

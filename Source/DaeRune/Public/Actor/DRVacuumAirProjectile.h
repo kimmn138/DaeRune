@@ -7,6 +7,7 @@
 #include "DRVacuumAirProjectile.generated.h"
 
 class UBoxComponent;
+class UNiagaraComponent;
 class UNiagaraSystem;
 
 /**
@@ -15,6 +16,8 @@ class UNiagaraSystem;
  * - 강화탄(bEnhanced): 아군 플레이어에게 데미지 없이 넉백만 적용 (부모는 아군을 걸러버리므로 오버라이드)
  * - 바닥 활주: 바닥(BlockingVolume 윗면)에 닿으면 사라지지 않고 바닥을 따라 미끄러진다 — 벽 · 천장에 닿으면 예전처럼 사라진다.
  *   청소기는 노즐을 바닥에 끌고 다녀서, 아래를 보고 쏘면 탄이 바로 바닥에 닿는다 (2026-11-09)
+ * - 이펙트(2026-12-06, 원신 풍): 비행 = FlightEffect(헤드 슬롯에서 나가는 얇은 바람 줄기 + 낮은 흰 먼지 흐름, 월드 소유),
+ *   바닥 = 앞에서 잠깐 이는 흰 먼지, 착탄 = 맞은 면에서 한 번 빠르게 퍼지는 얇은 파동 (bImpactOnSurface)
  */
 UCLASS()
 class DAERUNE_API ADRVacuumAirProjectile : public ADRProjectile
@@ -25,6 +28,7 @@ public:
 	ADRVacuumAirProjectile();
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	// 3단계 강화탄 여부 (스폰 시 서버가 주입, 클라 연출 구분용으로 복제)
 	UPROPERTY(Replicated, BlueprintReadWrite, meta = (ExposeOnSpawn = true), Category = "AirShot")
@@ -41,6 +45,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Destroyed() override;
 
 	// 강화탄 아군 넉백 분기 후 부모 파이프라인 위임
@@ -70,17 +75,31 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Fading)
 	bool bFading = false;
 
+	// ========== 비행 이펙트 ==========
+
+	// 날아가는 바람 (NS_DRFX_AirShot) — 투사체 컴포넌트가 아니라 월드가 가진 컴포넌트로 띄워 투사체 루트에 붙인다.
+	// 투사체가 맞아 사라지거나 페이드에 들어가면 떼어 내고 끈다 → 남은 바람결 · 먼지가 그 자리에서 자연스럽게 사라진다
+	// (투사체 컴포넌트면 파괴되는 프레임에 줄기째 지워진다). 데디서버는 띄우지 않는다
+	UPROPERTY(EditDefaultsOnly, Category = "AirShot|VFX")
+	TObjectPtr<UNiagaraSystem> FlightEffect;
+
+	// 비행 이펙트가 이 머신 화면의 발사구(쏜 청소기의 헤드 슬롯)에서 투사체로 따라붙는 시간.
+	// 스폰 자리는 서버의 1인칭 헤드라 남이 보는 3인칭 헤드보다 80uu 넘게 앞이고, 원격 머신은 지연만큼 더 앞에서 처음 본다
+	UPROPERTY(EditDefaultsOnly, Category = "AirShot|VFX", meta = (ClampMin = "0"))
+	float FlightEffectCatchUpTime = 0.06f;
+
 	// ========== 바닥 활주 ==========
 
 	// 이 값 이상으로 위를 향한 면(법선 Z)은 바닥 — 미끄러진다. 그보다 가파르면 벽 · 천장 — 사라진다 (0.7 ≈ 45°, 캐릭터가 걷는 경사와 같다)
 	UPROPERTY(EditDefaultsOnly, Category = "AirShot|Skim", meta = (ClampMin = "0", ClampMax = "1"))
 	float FloorNormalMinZ = 0.7f;
 
-	// 처음 바닥에 닿을 때 한 번 — 바람이 바닥을 치며 퍼지는 고리 + 먼지 (WindBladeDestory_NS)
+	// 처음 바닥에 닿을 때 한 번 — 바람이 바닥을 치며 낮은 흰 먼지가 앞 · 옆으로 퍼진다 (NS_DRFX_AirShotTouchdown, +X = 진행 방향 · +Z = 바닥 법선)
 	UPROPERTY(EditDefaultsOnly, Category = "AirShot|Skim")
 	TObjectPtr<UNiagaraSystem> SkimTouchdownEffect;
 
-	// 바닥 가까이 지나가는 동안 SkimTrailInterval 마다 바닥에 남기는 먼지 (WindBladeSkimDust_NS — 월드 공간이라 뒤에 남는다)
+	// 바닥 가까이 지나가는 동안 SkimTrailInterval 마다 바닥에 띄우는 먼지 (NS_DRFX_AirShotSkimDust — 월드 공간).
+	// 진행 방향 앞에서 낮은 흰 먼지가 잠깐 일고, 뒤에 남은 것은 빨리 걷힌다
 	UPROPERTY(EditDefaultsOnly, Category = "AirShot|Skim")
 	TObjectPtr<UNiagaraSystem> SkimTrailEffect;
 
@@ -109,6 +128,17 @@ private:
 
 	// 착지 연출을 이 머신에서 이미 띄웠나 (반발 이벤트 · RepNotify 중 먼저 온 쪽만)
 	bool bTouchdownPlayed = false;
+
+	// 비행 이펙트 (월드 소유 — 투사체가 사라진 뒤에도 남은 입자를 끝까지 그린다)
+	UPROPERTY(Transient)
+	TObjectPtr<UNiagaraComponent> FlightEffectComponent;
+	// 투사체 기준 발사구 자리 (따라붙는 동안 이 오프셋이 0 으로 줄어든다)
+	FVector FlightEffectStartOffset = FVector::ZeroVector;
+	float FlightEffectAge = 0.f;
+
+	void StartFlightEffect();
+	// 떼어 내고 새 입자만 멈춘다 (bAutoDestroy — 남은 입자가 다 사라지면 컴포넌트도 지워진다)
+	void StopFlightEffect();
 
 	// 스폰 위치가 바닥에 박혀 있으면 구 반지름만큼 위로 (서버, BeginPlay)
 	void LiftAboveFloor();

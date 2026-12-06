@@ -220,6 +220,11 @@ void UDRVacuumDash::HandleDashImpact(AActor* HitActor, const FHitResult& Hit)
 	// 게이지는 FinishDash 가 0 으로 돌리기 전에 판정한다
 	ApplyDashHitDamage(HitActor);
 
+	// 충돌 이펙트 자리 — 캡슐이 실제로 닿은 점 · 그 면의 바깥 법선 (FinishDash 가 멀티캐스트로 보낸다)
+	ImpactLocation = Hit.ImpactPoint;
+	ImpactNormal = Hit.ImpactNormal;
+	bHasImpactLocation = !Hit.ImpactNormal.IsNearlyZero();
+
 	// ★Plan5(돌진칩)★ 자해 = 지속 돌진 + 지형 충돌만 (사용자 확정 — 적 · 아군 충돌은 자해 없음). 기본 50, 칩① ×2 (D-112 · D-114).
 	//   자해량은 SetByCaller(Data.SelfDamage) — GE 에 값을 박지 않는다 (T-120)
 	if (bWasSustained && !bHitPawn && SelfDamageEffect)
@@ -293,8 +298,18 @@ void UDRVacuumDash::FinishDash(bool bFromImpact, AActor* HitActor)
 
 		if (bFromImpact)
 		{
-			Vacuum->MulticastPlayDashImpactSound(Vacuum->GetActorLocation());
+			// 닿은 점을 못 받았으면(예외) 몸 앞 캡슐 끝
+			FVector Location = ImpactLocation;
+			FVector Normal = ImpactNormal;
+			if (!bHasImpactLocation)
+			{
+				const FVector Forward = Vacuum->GetActorForwardVector();
+				Location = Vacuum->GetActorLocation() + Forward * Vacuum->GetSimpleCollisionRadius();
+				Normal = -Forward;
+			}
+			Vacuum->MulticastPlayDashImpact(Location, Normal);
 		}
+		bHasImpactLocation = false;
 	}
 
 	// 종료 연출 몽타주 (§13.5-④⑤): 충돌 = Crush(일반/지속 공통), S 브레이크(지속) = Stop, 자연 감쇠 = 없음.
@@ -324,6 +339,12 @@ void UDRVacuumDash::FinishDash(bool bFromImpact, AActor* HitActor)
 void UDRVacuumDash::NotifyGauge()
 {
 	OnGaugeChanged(Gauge, MaxGauge);
+
+	// 남의 화면 돌진 이펙트 세기 — 게이지는 소유 클라에만 가므로 캐릭터에 복제한다 (서버 인스턴스만)
+	if (ADRRobotVacuumCharacter* Vacuum = GetVacuum(); Vacuum && Vacuum->HasAuthority())
+	{
+		Vacuum->SetDashStage(Gauge, MaxGauge);
+	}
 
 	if (UDRAbilitySystemComponent* DRASC = Cast<UDRAbilitySystemComponent>(GetAbilitySystemComponentFromActorInfo()))
 	{
