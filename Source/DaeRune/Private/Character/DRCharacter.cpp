@@ -48,14 +48,9 @@
 #include "DaeRune/DRLogChannels.h"
 #include "Misc/ScopeExit.h"
 #include "NiagaraSystem.h"
+#include "Combat/DRWaterCannonVFXComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Misc/DataValidation.h"
-
-namespace
-{
-	// 3P 물대포 빔 나이아가라 파라미터 (빔 갱신이 초당 30회라 FName 을 매번 만들지 않는다)
-	const FName ThirdPersonBeamScaleParam(TEXT("WaterCannonScale"));
-	const FName ThirdPersonBeamHitParam(TEXT("HitEffectPosition"));
-}
 
 ADRCharacter::ADRCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UDRCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
@@ -105,6 +100,9 @@ ADRCharacter::ADRCharacter(const FObjectInitializer& ObjectInitializer)
 
 	// 3인칭 메시 설정
 	GetMesh()->SetOwnerNoSee(true);
+
+	// 물대포 물줄기 · 착탄 이펙트 (정원사만 켠다 — 꺼져 있는 동안은 틱도 없다)
+	WaterCannonVFX = CreateDefaultSubobject<UDRWaterCannonVFXComponent>(TEXT("WaterCannonVFX"));
 
 	// 호스트(Listen Server)에서 simulated/autonomous proxy의 AnimBP가 항상 평가되고 본도 갱신되도록 강제.
 	// AlwaysTickPose만으로는 본 갱신이 가시성 판정에 게이팅되어 시각적으로 안 보일 수 있음.
@@ -172,6 +170,10 @@ void ADRCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 	// 사망 몽타주 인덱스 (서버 결정, 모든 클라이언트 동일 인덱스 재생)
 	DOREPLIFETIME(ADRCharacter, DeathMontageIndex);
+
+	// 공속 버프 스택 · 한도 — 다른 클라의 3인칭 발사구 조명 단계용 (GE 스택은 소유 클라에만 온다)
+	DOREPLIFETIME(ADRCharacter, AttackSpeedBuffStacks);
+	DOREPLIFETIME(ADRCharacter, AttackSpeedBuffMaxStacks);
 }
 
 void ADRCharacter::OnRep_MountedOn()
@@ -825,125 +827,29 @@ void ADRCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		ForceDropCarriedPart();
 	}
 
-	StopWaterPumpThirdPersonBeam();
+	if (WaterCannonVFX)
+	{
+		WaterCannonVFX->StopBeam();
+	}
 
 	Super::EndPlay(EndPlayReason);
 }
 
 void ADRCharacter::OnRep_WaterPumpActive()
 {
-	// 소유 클라이언트는 WaterPump 어빌리티에서 1P 빔을 직접 관리
-	// 이 함수는 비소유 클라이언트(+ 리슨 서버 호스트의 수동 호출)에서만 3P 빔을 관리
-	if (IsLocallyControlled()) return;
+	// 소유 클라이언트는 WaterPump 어빌리티가 1P 물줄기를 직접 켠다.
+	// 여기는 다른 사람 화면의 3P (리슨 서버 호스트는 어빌리티가 수동 호출)
+	if (IsLocallyControlled() || !WaterCannonVFX) return;
 
 	if (bWaterPumpActive)
 	{
-		// 빠른 토글로 OnRep이 false 분기를 건너뛰고 들어온 경우 이전 빔 누수 방지
-		StopWaterPumpThirdPersonBeam();
-
-		// 3P Niagara 빔 생성
-		USkeletalMeshComponent* ThirdPersonMesh = GetMesh();
-		if (WaterPumpEffectAsset && ThirdPersonMesh
-			&& ThirdPersonMesh->DoesSocketExist(WaterPumpMuzzleSocket))
-		{
-			WaterPumpThirdPersonBeam = UNiagaraFunctionLibrary::SpawnSystemAttached(
-				WaterPumpEffectAsset,
-				ThirdPersonMesh,
-				WaterPumpMuzzleSocket,
-				FVector::ZeroVector,
-				FRotator::ZeroRotator,
-				EAttachLocation::SnapToTarget,
-				false
-			);
-
-			if (WaterPumpThirdPersonBeam)
-			{
-				WaterPumpThirdPersonBeam->SetOwnerNoSee(true);
-				WaterPumpThirdPersonBeam->SetVectorParameter(ThirdPersonBeamHitParam, WaterPumpBeamEndPoint);
-			}
-		}
-
-		// 보간 위치 초기화
-		WaterPumpBeamDisplayEndPoint = WaterPumpBeamEndPoint;
-
-		// 3P 빔 위치 업데이트 타이머 시작 (30fps)
-		GetWorldTimerManager().SetTimer(
-			WaterPumpBeamUpdateTimer,
-			this,
-			&ADRCharacter::UpdateWaterPumpThirdPersonBeam,
-			0.033f,
-			true
-		);
-
-		// 즉시 한 번 업데이트하여 초기 회전/위치 보정 (33ms 갭 제거)
-		UpdateWaterPumpThirdPersonBeam();
+		// 조준점은 서버가 복제하는 WaterPumpBeamEndPoint — 컴포넌트가 매 프레임 읽어 보간한다
+		WaterCannonVFX->StartBeam(GetMesh(), WaterPumpMuzzleSocket, false, WaterPumpWeaponRange);
 	}
 	else
 	{
-		// 3P Niagara 빔 파괴
-		StopWaterPumpThirdPersonBeam();
-		WaterPumpBeamDisplayEndPoint = FVector::ZeroVector;
+		WaterCannonVFX->StopBeam();
 	}
-}
-
-void ADRCharacter::StopWaterPumpThirdPersonBeam()
-{
-	if (UWorld* World = GetWorld())
-	{
-		World->GetTimerManager().ClearTimer(WaterPumpBeamUpdateTimer);
-	}
-
-	if (WaterPumpThirdPersonBeam)
-	{
-		WaterPumpThirdPersonBeam->DeactivateImmediate();
-		WaterPumpThirdPersonBeam->DestroyComponent();
-		WaterPumpThirdPersonBeam = nullptr;
-	}
-}
-
-void ADRCharacter::UpdateWaterPumpThirdPersonBeam()
-{
-	if (!WaterPumpThirdPersonBeam) return;
-	if (WaterPumpBeamEndPoint.IsNearlyZero()) return;
-
-	USkeletalMeshComponent* ThirdPersonMesh = GetMesh();
-	if (!ThirdPersonMesh) return;
-
-	// 소켓 위치 획득
-	const FVector SocketLocation = ThirdPersonMesh->GetSocketLocation(WaterPumpMuzzleSocket);
-
-	// 클라이언트 측 보간 (서버 0.1초 갱신을 30fps로 부드럽게)
-	const float InterpSpeed = 15.0f;
-	WaterPumpBeamDisplayEndPoint = FMath::VInterpTo(
-		WaterPumpBeamDisplayEndPoint,
-		WaterPumpBeamEndPoint,
-		0.033f,
-		InterpSpeed
-	);
-
-	// 빔 벡터/길이 계산
-	FVector BeamVector = WaterPumpBeamDisplayEndPoint - SocketLocation;
-	float BeamLength = BeamVector.Size();
-	if (BeamLength <= KINDA_SMALL_NUMBER) return;
-
-	FVector BeamDir = BeamVector / BeamLength;
-	const FRotator BeamRotation = BeamDir.Rotation();
-
-	// 1인칭과 같은 방식으로 길이 정규화 (어빌리티가 동기화한 사거리 사용)
-	const float NormalizedLength = BeamLength / FMath::Max(WaterPumpWeaponRange, KINDA_SMALL_NUMBER);
-
-	const float XValue = FMath::Clamp(NormalizedLength * 1000.0f, 0.0f, 1000.0f);
-	const float ZScale = FMath::Clamp(NormalizedLength * 5.0f, 0.0f, 5.0f);
-
-	// Niagara 업데이트
-	WaterPumpThirdPersonBeam->SetWorldLocation(SocketLocation);
-	WaterPumpThirdPersonBeam->SetWorldRotation(BeamRotation);
-
-	// 빔 길이 반영
-	WaterPumpThirdPersonBeam->SetVectorParameter(ThirdPersonBeamScaleParam, FVector(0.2f, 0.2f, ZScale));
-
-	// 우선 기존 3인칭 방식 유지
-	WaterPumpThirdPersonBeam->SetVectorParameter(ThirdPersonBeamHitParam, FVector(XValue, 0.0f, 0.0f));
 }
 
 void ADRCharacter::OnRep_bIsCarryingPart()
@@ -1337,8 +1243,169 @@ void ADRCharacter::FirstPersonHitReactTagChanged(const FGameplayTag CallbackTag,
 
 void ADRCharacter::AttackSpeedBuffTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
+	// 서버: 스택은 태그 이벤트 없이도 바뀐다(중첩 · 칩 ③ 1스택씩 감소) — 버프가 있는 동안 0.1초마다 읽어 복제한다
+	if (HasAuthority())
+	{
+		UpdateAttackSpeedBuffStacks();
+		if (AttackSpeedBuffStacks > 0 && !GetWorldTimerManager().IsTimerActive(AttackSpeedStackPollTimer))
+		{
+			GetWorldTimerManager().SetTimer(AttackSpeedStackPollTimer, this, &ADRCharacter::UpdateAttackSpeedBuffStacks, 0.1f, true);
+		}
+	}
+
 	// 두 태그 중 하나만 빠져도 다른 쪽이 남아 있을 수 있어 NewCount 대신 현재 태그를 다시 본다
 	RefreshTagDrivenVFX();
+}
+
+namespace DRAttackSpeedPortVFX
+{
+	// NS_DRFX_AttackSpeedPort 의 User 파라미터 — 에셋과 같이 바꾼다
+	const FName GlowSize(TEXT("PortGlowSize"));
+	const FName GlowColor(TEXT("PortGlowColor"));
+	const FName MoteRate(TEXT("PortMoteRate"));
+
+	// 단계(1스택 0 → 최대 스택 1)에 따른 글로우 — 1스택에서도 은은히 보이고 최대 스택에서 또렷하게
+	constexpr float GlowSizeMin = 12.f;
+	constexpr float GlowSizeMax = 34.f;
+	constexpr float GlowBrightnessMin = 0.2f;
+	constexpr float GlowBrightnessMax = 1.6f;
+	constexpr float MoteRateMin = 2.f;
+	constexpr float MoteRateMax = 16.f;
+	// 점광원은 1스택에서 최대 밝기의 이 비율부터
+	constexpr float LightMinFraction = 0.1f;
+
+	// 밝기는 단계마다 같은 배율로 — 직선 보간은 톤매핑에 눌려 1스택에서 크게 뛰고 그 뒤 차이가 안 보였다
+	float GeometricLerp(float Min, float Max, float Alpha)
+	{
+		return Min * FMath::Pow(Max / Min, Alpha);
+	}
+}
+
+void ADRCharacter::OnRep_AttackSpeedBuffStacks()
+{
+	ApplyAttackSpeedBuffLevel();
+}
+
+void ADRCharacter::UpdateAttackSpeedBuffStacks()
+{
+	if (!HasAuthority()) return;
+
+	int32 Stacks = 0;
+	int32 MaxStacks = 0;
+	if (!bDead)
+	{
+		UDRAbilitySystemLibrary::GetAttackSpeedBuffStacks(AbilitySystemComponent, Stacks, MaxStacks);
+	}
+	const uint8 NewStacks = static_cast<uint8>(FMath::Clamp(Stacks, 0, 255));
+	const uint8 NewMaxStacks = static_cast<uint8>(FMath::Clamp(MaxStacks, 0, 255));
+	if (NewStacks != AttackSpeedBuffStacks || NewMaxStacks != AttackSpeedBuffMaxStacks)
+	{
+		AttackSpeedBuffStacks = NewStacks;
+		AttackSpeedBuffMaxStacks = NewMaxStacks;
+		ApplyAttackSpeedBuffLevel();   // 리슨 서버 호스트 화면 (OnRep 은 클라에서만)
+	}
+	if (NewStacks == 0)
+	{
+		GetWorldTimerManager().ClearTimer(AttackSpeedStackPollTimer);
+	}
+}
+
+void ADRCharacter::ApplyAttackSpeedBuffLevel()
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+
+	const int32 Stacks = bDead ? 0 : AttackSpeedBuffStacks;
+	const int32 MaxStacks = FMath::Max<int32>(AttackSpeedBuffMaxStacks, Stacks);
+	const bool bBuffed = Stacks > 0;
+	// 단계: 1스택 0 → 최대 스택 1 (한도가 1이면 바로 1)
+	const float Step = !bBuffed ? 0.f : (MaxStacks > 1 ? static_cast<float>(Stacks - 1) / (MaxStacks - 1) : 1.f);
+
+	// 이펙트 재생 속도 — 1스택 1배에서 스택마다 빨라져 최대 스택에서 AttackSpeedBuffMaxPlayRate
+	const float PlayRate = bBuffed ? FMath::Lerp(1.f, AttackSpeedBuffMaxPlayRate, Step) : 1.f;
+	if (AttackSpeedBuffVFXComponent)
+	{
+		AttackSpeedBuffVFXComponent->SetCustomTimeDilation(PlayRate);
+	}
+
+	const bool bFirstPersonView = IsLocallyControlled() && FirstPersonMesh && !AttackSpeedPortFirstPersonSocket.IsNone();
+
+	// ① 포구 글로우 — 3인칭은 다른 사람 화면에만(OwnerNoSee), 1인칭은 본인 화면에만(OnlyOwnerSee)
+	auto UpdateGlow = [&](TObjectPtr<UNiagaraComponent>& Glow, USkeletalMeshComponent* Parent, FName Socket, const FVector& Offset,
+		float SizeScale, bool bFirstPerson)
+	{
+		if (bBuffed && !Glow && AttackSpeedPortVFX && Parent && !Socket.IsNone())
+		{
+			Glow = UNiagaraFunctionLibrary::SpawnSystemAttached(AttackSpeedPortVFX, Parent, Socket, Offset, FRotator::ZeroRotator,
+				EAttachLocation::KeepRelativeOffset, /*bAutoDestroy*/ false, /*bAutoActivate*/ false);
+			if (Glow)
+			{
+				Glow->SetOwnerNoSee(!bFirstPerson);
+				Glow->SetOnlyOwnerSee(bFirstPerson);
+			}
+		}
+		if (!Glow) return;
+		if (!bBuffed)
+		{
+			if (Glow->IsActive())
+			{
+				Glow->Deactivate();   // 남은 빛 알갱이는 자연스럽게 사라진다
+			}
+			return;
+		}
+		const float Brightness = DRAttackSpeedPortVFX::GeometricLerp(DRAttackSpeedPortVFX::GlowBrightnessMin, DRAttackSpeedPortVFX::GlowBrightnessMax, Step);
+		Glow->SetVariableFloat(DRAttackSpeedPortVFX::GlowSize,
+			FMath::Lerp(DRAttackSpeedPortVFX::GlowSizeMin, DRAttackSpeedPortVFX::GlowSizeMax, Step) * SizeScale);
+		Glow->SetVariableLinearColor(DRAttackSpeedPortVFX::GlowColor, FLinearColor(Brightness, Brightness, Brightness, 1.f));
+		Glow->SetVariableFloat(DRAttackSpeedPortVFX::MoteRate,
+			FMath::Lerp(DRAttackSpeedPortVFX::MoteRateMin, DRAttackSpeedPortVFX::MoteRateMax, Step));
+		Glow->SetCustomTimeDilation(PlayRate);
+		if (!Glow->IsActive())
+		{
+			Glow->Activate(true);
+		}
+	};
+	UpdateGlow(AttackSpeedPortVFXComponent, GetMesh(), AttackSpeedPortSocket, FVector::ZeroVector, 1.f, false);
+	if (bFirstPersonView)
+	{
+		UpdateGlow(AttackSpeedPortVFXComponentFP, FirstPersonMesh, AttackSpeedPortFirstPersonSocket, AttackSpeedPortFirstPersonOffset,
+			AttackSpeedPortFirstPersonScale, true);
+	}
+
+	// ② 발사구 점광원 — 빛에는 화면 구분이 없어 머신마다 자기 화면에 맞는 자리에 하나만 둔다:
+	//    본인 = 1인칭 포신 링 아래(링만 비춤), 다른 사람 = 3인칭 발사구(둘레 몸통 · 발밑)
+	const float LightMax = bFirstPersonView ? AttackSpeedPortFirstPersonLightMaxIntensity : AttackSpeedPortLightMaxIntensity;
+	USkeletalMeshComponent* LightParent = bFirstPersonView ? FirstPersonMesh.Get() : GetMesh();
+	const FName LightSocket = bFirstPersonView ? AttackSpeedPortFirstPersonSocket : AttackSpeedPortSocket;
+	if (LightMax > 0.f && LightParent && !LightSocket.IsNone())
+	{
+		if (bBuffed && !AttackSpeedPortLight)
+		{
+			AttackSpeedPortLight = NewObject<UPointLightComponent>(this, TEXT("AttackSpeedPortLight"));
+			AttackSpeedPortLight->SetIntensityUnits(ELightUnits::Candelas);
+			AttackSpeedPortLight->SetLightColor(AttackSpeedPortLightColor);
+			AttackSpeedPortLight->SetCastShadows(false);
+			AttackSpeedPortLight->SetIndirectLightingIntensity(0.f);
+			AttackSpeedPortLight->SetVolumetricScatteringIntensity(0.f);
+			// 세기 ÷ 노출 — 이펙트 머티리얼의 EyeAdaptationInverse 와 같다. 고정 세기는 노출이 높은 Stage1 에서 몇 배로 보여 몸을 태웠다
+			AttackSpeedPortLight->SetInverseExposureBlend(1.f);
+			AttackSpeedPortLight->RegisterComponent();
+		}
+		if (AttackSpeedPortLight)
+		{
+			if (AttackSpeedPortLight->GetAttachParent() != LightParent || AttackSpeedPortLight->GetAttachSocketName() != LightSocket)
+			{
+				AttackSpeedPortLight->AttachToComponent(LightParent, FAttachmentTransformRules::SnapToTargetNotIncludingScale, LightSocket);
+				AttackSpeedPortLight->SetRelativeLocation(bFirstPersonView ? AttackSpeedPortFirstPersonOffset : FVector::ZeroVector);
+			}
+			AttackSpeedPortLight->SetAttenuationRadius(bFirstPersonView ? AttackSpeedPortFirstPersonLightRadius : AttackSpeedPortLightRadius);
+			AttackSpeedPortLight->SetIntensity(bBuffed ? LightMax * DRAttackSpeedPortVFX::GeometricLerp(DRAttackSpeedPortVFX::LightMinFraction, 1.f, Step) : 0.f);
+			AttackSpeedPortLight->SetVisibility(bBuffed);
+		}
+	}
+	else if (AttackSpeedPortLight)
+	{
+		AttackSpeedPortLight->SetVisibility(false);
+	}
 }
 
 void ADRCharacter::RefreshTagDrivenVFX()
@@ -1372,6 +1439,9 @@ void ADRCharacter::RefreshTagDrivenVFX()
 	{
 		AttackSpeedBuffVFXComponent->Deactivate();   // 남은 입자는 자연스럽게 사라진다
 	}
+
+	// 재생 속도 · 발사구 조명 (사망 · 부활 · 새로 만든 몸 이펙트에도)
+	ApplyAttackSpeedBuffLevel();
 }
 
 // ========== 사망 애니메이션 (이벤트 기반) ==========

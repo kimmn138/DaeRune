@@ -74,20 +74,24 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "SeedCannon|LineOfSight")
     bool bEnableLineOfSightCheck = true;  // 기본적으로 비활성화
 
-    // 거리별 차등 효과 적용
-    void ApplyEffectToActor(AActor* Target, float Distance);
+    // 거리별 차등 효과 적용. 회복을 준 아군은 OutHealedTargets 에 넣는다(몸에 회복 이펙트를 띄울 대상)
+    void ApplyEffectToActor(AActor* Target, float Distance, const FVector& ImpactLocation, TArray<AActor*>& OutHealedTargets);
 
     // 아군 대상 힐 효과 적용
     void ApplyHealToAlly(AActor* AllyActor, float HealAmount);
 
     /**
-     * 폭발 VFX 를 모든 머신에서 재생한다.
+     * 폭발 VFX 와, 회복을 받은 아군 몸의 회복 이펙트(HealTargetEffect)를 모든 머신에서 재생한다.
+     * 피해를 입은 적의 이펙트(DamageTargetEffect)는 여기서 띄우지 않는다 — 적 공용 타격 큐가 등급 스파크 대신 띄운다.
      *
      * ★Plan5(씨앗칩)★ RadiusScale 은 "기본 범위 대비 몇 배인가"다 (칩이 없으면 1.0).
      * Resolved 는 서버에만 채워지므로 클라이언트가 범위 칩을 알 방법이 이 인자뿐이다.
      */
     UFUNCTION(NetMulticast, Reliable) // Unreliable이 아니라 Reliable로!
-    void MulticastExplodeAtLocation(const FVector& ImpactLocation, float RadiusScale);
+    void MulticastExplodeAtLocation(const FVector& ImpactLocation, float RadiusScale, const TArray<AActor*>& HealedTargets);
+
+    // 회복받은 아군 몸에 HealTargetEffect 를 붙인다 (각 머신)
+    void PlayHealTargetEffect(AActor* Target) const;
 
     UFUNCTION(NetMulticast, Unreliable)
     void MulticastPlayExplosionSound(const FVector& Location);
@@ -124,6 +128,20 @@ private:
     // 폭발 나이아가라 이펙트
     UPROPERTY(EditDefaultsOnly, Category = "SeedCannon|Effects")
     TObjectPtr<UNiagaraSystem> ExplosionEffect;
+
+    /**
+     * 피해를 입은 적의 맞은 자리 — 짧고 날카로운 가시 · 흙 파편 · 작은 주황 섬광.
+     * 적 공용 타격 큐(GC_Enemy_Damage)가 등급 스파크 대신 폭발 쪽 몸 표면에 띄운다(+X = 맞은 면 바깥). 비우면 등급 스파크
+     */
+    UPROPERTY(EditDefaultsOnly, Category = "SeedCannon|Effects")
+    TObjectPtr<UNiagaraSystem> DamageTargetEffect;
+
+    /**
+     * 회복을 받은 아군 몸 — 연두 빛이 몸으로 모이고 발밑에서 새싹 · 잎이 올라온다.
+     * 캡슐 가운데에 붙고, 몸 크기 · 발밑 높이는 User 파라미터로 받는다(DRSeedProjectile.cpp 위의 이름들)
+     */
+    UPROPERTY(EditDefaultsOnly, Category = "SeedCannon|Effects")
+    TObjectPtr<UNiagaraSystem> HealTargetEffect;
 
     /**
      * ★Plan5(씨앗칩)★ 범위 칩이 붙었을 때 폭발 VFX 도 같이 키울지.

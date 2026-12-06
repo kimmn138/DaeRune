@@ -41,7 +41,8 @@ struct FDRHitImpactFeedback
  *
  * 세기는 피해 어빌리티의 타격 등급(UDRDamageGameplayAbility::HitImpact)으로 정한다 — 등급별 값은 아래 네 칸.
  * 큐 파라미터는 서버(UDREnemyAttributeSet)가 MakeCueParameters 로 만든다:
- *   Location/Normal = 맞은 자리 근사(공격자 쪽 캡슐 면) · NormalizedMagnitude = 등급 · RawMagnitude = 최종 피해 · Instigator = 때린 폰
+ *   Location/Normal = 맞은 자리 근사(공격자 쪽 캡슐 면 — 폭발이면 폭발 쪽 면, 투사체면 실제로 닿은 점) · NormalizedMagnitude = 등급 · RawMagnitude = 최종 피해 · Instigator = 때린 폰
+ *   SourceObject = 이 피해 고유의 맞은 자리 이펙트(UNiagaraSystem, FDamageEffectParams::HitVFX) — 있으면 등급 스파크 대신 띄운다
  */
 UCLASS()
 class DAERUNE_API UDRGameplayCue_EnemyHit : public UDRGameplayCue_Sound
@@ -51,8 +52,13 @@ class DAERUNE_API UDRGameplayCue_EnemyHit : public UDRGameplayCue_Sound
 public:
 	UDRGameplayCue_EnemyHit();
 
-	/** 서버: 맞은 자리 · 등급 · 최종 피해 · 때린 사람을 큐 파라미터에 싣는다 */
-	static FGameplayCueParameters MakeCueParameters(const AActor* Target, AActor* Attacker, float Damage, EDRHitImpact Impact);
+	/**
+	 * 서버: 맞은 자리 · 등급 · 최종 피해 · 때린 사람을 큐 파라미터에 싣는다.
+	 * HitOrigin = 맞은 면을 고르는 기준점(폭발 위치, 없으면 공격자 눈) · HitVFX = 등급 스파크 대신 띄울 이펙트(없으면 nullptr)
+	 * HitLocation = 실제로 맞은 점(투사체가 닿은 캡슐 · 히트박스 면) — 있으면 기준점 대신 이 점에서 몸 축 쪽으로 메시 몸통을 찾는다
+	 */
+	static FGameplayCueParameters MakeCueParameters(const AActor* Target, AActor* Attacker, float Damage, EDRHitImpact Impact,
+		const FVector* HitOrigin = nullptr, UNiagaraSystem* HitVFX = nullptr, const FVector* HitLocation = nullptr);
 
 	virtual bool OnExecute_Implementation(AActor* MyTarget, const FGameplayCueParameters& Parameters) const override;
 

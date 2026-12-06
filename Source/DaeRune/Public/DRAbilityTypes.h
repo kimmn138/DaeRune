@@ -4,6 +4,7 @@
 #include "DRAbilityTypes.generated.h"
 
 class UGameplayEffect;
+class UNiagaraSystem;
 
 /**
  * 맞은 적에게 보여 줄 타격 연출 세기 — 히트스톱 · 화면 흔들림 · 히트 스파크 (등급별 값은 UDRGameplayCue_EnemyHit · GC_Enemy_Damage).
@@ -78,6 +79,27 @@ struct FDamageEffectParams
 	// 맞은 적 타격 연출 세기 — MakeDamageEffectParamsFromClassDefaults 가 어빌리티의 HitImpact 를 넣는다
 	UPROPERTY(BlueprintReadWrite)
 	EDRHitImpact HitImpact = EDRHitImpact::Normal;
+
+	/**
+	 * 맞은 자리 이펙트 — 비우면 타격 등급의 공용 히트 스파크(GC_Enemy_Damage). 넣으면 스파크 대신 이 시스템을 띄운다(+X = 맞은 면 바깥).
+	 * 번쩍임 · 히트스톱 · 흔들림 · 피격음은 등급대로 그대로 (씨앗 폭탄 = 가시 · 흙 파편 · 주황 섬광)
+	 */
+	UPROPERTY(BlueprintReadWrite)
+	TObjectPtr<UNiagaraSystem> HitVFX = nullptr;
+
+	// 맞은 면을 고르는 기준점 — 폭발처럼 공격자 몸이 아닌 곳에서 맞는 피해. bHasHitOrigin 이 false 면 공격자 눈 위치
+	UPROPERTY(BlueprintReadWrite)
+	FVector HitOrigin = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadWrite)
+	bool bHasHitOrigin = false;
+
+	// 실제로 맞은 점 — 투사체처럼 닿은 곳을 아는 피해(캡슐 · 히트박스 면). 있으면 위의 기준점 대신 이 점에서 메시 몸통을 찾는다 (자판기 동전)
+	UPROPERTY(BlueprintReadWrite)
+	FVector HitLocation = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadWrite)
+	bool bHasHitLocation = false;
 };
 
 // DaeRune 전용 확장된 GameplayEffectContext
@@ -107,6 +129,9 @@ public:
 	FVector GetKnockbackForce() const { return KnockbackForce; }
 	const FGameplayTagContainer& GetSourceAbilityTags() const { return SourceAbilityTags; }
 	EDRHitImpact GetHitImpact() const { return HitImpact; }
+	UNiagaraSystem* GetHitVFX() const { return HitVFX; }
+	const FVector* GetHitOrigin() const { return bHasHitOrigin ? &HitOrigin : nullptr; }
+	const FVector* GetHitLocation() const { return bHasHitLocation ? &HitLocation : nullptr; }
 
 	void SetIsSuccessfulDebuff(bool bInIsDebuff) { bIsSuccessfulDebuff = bInIsDebuff; }
 	void SetDebuffDamage(float InDamage) { DebuffDamage = InDamage; }
@@ -116,6 +141,9 @@ public:
 	void SetKnockbackForce(const FVector& InForce) { KnockbackForce = InForce; }
 	void SetSourceAbilityTags(const FGameplayTagContainer& InTags) { SourceAbilityTags = InTags; }
 	void SetHitImpact(EDRHitImpact InHitImpact) { HitImpact = InHitImpact; }
+	void SetHitVFX(UNiagaraSystem* InHitVFX) { HitVFX = InHitVFX; }
+	void SetHitOrigin(const FVector& InOrigin) { HitOrigin = InOrigin; bHasHitOrigin = true; }
+	void SetHitLocation(const FVector& InLocation) { HitLocation = InLocation; bHasHitLocation = true; }
 
 	// 언리얼 직렬화 시스템 연동
 	/** Returns the actual struct used for serialization, subclasses must override this! */
@@ -168,6 +196,23 @@ public:
 	// 맞은 적 타격 연출 세기 — ApplyDamageEffect 만 넣는다. 그 밖의 컨텍스트(지속 피해 등)는 None
 	UPROPERTY()
 	EDRHitImpact HitImpact = EDRHitImpact::None;
+
+	// 맞은 자리 이펙트 · 맞은 면 기준점 · 실제로 맞은 점 (FDamageEffectParams 참고).
+	// ★서버 전용 — NetSerialize 하지 않는다★: 서버의 UDREnemyAttributeSet 이 읽어 타격 큐 파라미터로 옮긴다
+	UPROPERTY()
+	TObjectPtr<UNiagaraSystem> HitVFX = nullptr;
+
+	UPROPERTY()
+	FVector HitOrigin = FVector::ZeroVector;
+
+	UPROPERTY()
+	bool bHasHitOrigin = false;
+
+	UPROPERTY()
+	FVector HitLocation = FVector::ZeroVector;
+
+	UPROPERTY()
+	bool bHasHitLocation = false;
 };
 
 // 네트워크 직렬화 및 복사 연산 지원을 위한 특성 정의

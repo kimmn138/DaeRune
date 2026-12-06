@@ -6,11 +6,23 @@
 #include "AbilitySystemComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "AbilitySystem/DRAbilitySystemLibrary.h"
+#include "Character/DREnemy.h"
 #include "DaeRune/DaeRune.h"
 #include "Components/AudioComponent.h"
 #include "Components/SphereComponent.h"
+#include "Engine/BlockingVolume.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Interaction/CombatInterface.h"
 #include "Kismet/GameplayStatics.h"
+
+namespace DRProjectileImpact
+{
+	// 스윕 접촉점이 없을 때(시작부터 겹침) 닿은 형상을 날아온 길로 거슬러 · 앞으로 찾는 거리
+	constexpr float TraceBack = 200.f;
+	constexpr float TraceAhead = 60.f;
+	// 이동 차단 볼륨 면 앞뒤로 이 안에 보이는 면이 있으면 그 면에서 터진다 (물대포 착탄과 같은 값)
+	constexpr float VisibleSurfaceTolerance = 40.f;
+}
 
 ADRProjectile::ADRProjectile()
 {
@@ -58,26 +70,113 @@ void ADRProjectile::OnHit()
 		UGameplayStatics::PlaySoundAtLocation(World, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
 		UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, ImpactEffect, GetActorLocation());
 	}
-	// 반복 사운드 정리
-	if (LoopingSoundComponent)
-	{
-		LoopingSoundComponent->Stop();
-		LoopingSoundComponent->DestroyComponent();
-	}
+	StopLoopingSound();
 	bHit = true;
 }
 
 void ADRProjectile::Destroyed()
 {
 	// 액터 파괴 시 사운드 리소스 정리
+	StopLoopingSound();
+	// 클라이언트에서 파괴될 때 이펙트 재생 (서버는 OnHit에서 처리됨).
+	// 맞은 면 착탄은 서버가 보낸 것만 띄운다 (MulticastSurfaceImpact · 적 타격 큐) — 수명이 다해 사라질 때는 아무것도 없다
+	if (!bHit && !HasAuthority() && !bImpactOnSurface) OnHit();
+	Super::Destroyed();
+}
+
+void ADRProjectile::StopLoopingSound()
+{
 	if (LoopingSoundComponent)
 	{
 		LoopingSoundComponent->Stop();
 		LoopingSoundComponent->DestroyComponent();
+		LoopingSoundComponent = nullptr;
 	}
-	// 클라이언트에서 파괴될 때 이펙트 재생 (서버는 OnHit에서 처리됨)
-	if (!bHit && !HasAuthority()) OnHit();
-	Super::Destroyed();
+}
+
+void ADRProjectile::HandleSurfaceImpact(AActor* HitActor, UPrimitiveComponent* HitComponent, const FHitResult* SweepHit)
+{
+	FVector Location;
+	FVector Normal;
+	FindImpactSurface(HitActor, HitComponent, SweepHit, Location, Normal);
+
+	// 살아 있는 적 — 이 피해의 적 타격 큐가 이펙트를 맞은 자리(각 머신의 메시 몸통)에 띄운다.
+	// 캡슐이 몸보다 큰 적도 몸에 붙고, 등급 히트 스파크 대신이라 두 이펙트가 겹치지 않는다
+	const bool bEnemyCue = ImpactEffect && IsValid(HitActor) && HitActor->IsA<ADREnemy>() && !ICombatInterface::Execute_IsDead(HitActor);
+	if (bEnemyCue)
+	{
+		DamageEffectParams.HitVFX = ImpactEffect;
+		DamageEffectParams.HitLocation = Location;
+		DamageEffectParams.bHasHitLocation = true;
+	}
+	MulticastSurfaceImpact(Location, Normal, !bEnemyCue);
+}
+
+void ADRProjectile::FindImpactSurface(const AActor* HitActor, UPrimitiveComponent* HitComponent, const FHitResult* SweepHit,
+	FVector& OutLocation, FVector& OutNormal) const
+{
+	const FVector Center = GetActorLocation();
+	FVector Direction = GetVelocity().GetSafeNormal();
+	if (Direction.IsNearlyZero())
+	{
+		Direction = GetActorForwardVector();
+	}
+	OutLocation = Center;
+	OutNormal = -Direction;
+
+	// ① 이동 스윕이 처음 닿은 점 — 이동이 끝난 자리(한 프레임에 30uu 넘게 파고든다)가 아니라 면 위
+	FHitResult Hit;
+	if (SweepHit && !SweepHit->bStartPenetrating && !SweepHit->ImpactNormal.IsNearlyZero())
+	{
+		OutLocation = SweepHit->ImpactPoint;
+		OutNormal = SweepHit->ImpactNormal;
+	}
+	// ② 스윕이 없으면(손이 벽 속에서 쏴 시작부터 겹침) 닿은 형상을 날아온 길로 거슬러 트레이스
+	else if (HitComponent && HitComponent->LineTraceComponent(Hit, Center - Direction * DRProjectileImpact::TraceBack,
+		Center + Direction * DRProjectileImpact::TraceAhead, FCollisionQueryParams(SCENE_QUERY_STAT(DRProjectileImpact), false)))
+	{
+		OutLocation = Hit.ImpactPoint;
+		OutNormal = Hit.ImpactNormal;
+	}
+
+	// ③ 맵 — 맵 메시는 충돌이 없고 이동 차단 볼륨이 감싼다. 볼륨 면 앞뒤 가까이에 보이는 면(Camera 채널 복잡 충돌)이 있으면
+	//    그 면에서 터진다 (이펙트가 허공에 뜨거나 벽 속에 묻히지 않게). 캐릭터는 적 타격 큐가 메시 몸통에 붙인다
+	UWorld* World = GetWorld();
+	if (!World || (HitActor && HitActor->Implements<UCombatInterface>())) return;
+
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(DRProjectileImpact), true, this);
+	Params.AddIgnoredActor(GetOwner());
+	const FVector Start = OutLocation + OutNormal * DRProjectileImpact::VisibleSurfaceTolerance;
+	const FVector End = OutLocation - OutNormal * DRProjectileImpact::VisibleSurfaceTolerance;
+	for (int32 Attempt = 0; Attempt < 4; ++Attempt)
+	{
+		if (!World->LineTraceSingleByChannel(Hit, Start, End, ECC_Camera, Params)) return;
+		AActor* Actor = Hit.GetActor();
+		if (!Hit.bStartPenetrating && !(Actor && (Actor->IsA<ABlockingVolume>() || Actor->Implements<UCombatInterface>())))
+		{
+			OutLocation = Hit.ImpactPoint;
+			OutNormal = Hit.ImpactNormal;
+			return;
+		}
+		if (!Actor) return;
+		Params.AddIgnoredActor(Actor);
+	}
+}
+
+void ADRProjectile::MulticastSurfaceImpact_Implementation(FVector_NetQuantize10 Location, FVector_NetQuantizeNormal Normal, bool bSpawnEffect)
+{
+	// 클라는 이 뒤 파괴될 때 다시 띄우지 않는다
+	bHit = true;
+	if (UWorld* World = GetWorld())
+	{
+		UGameplayStatics::PlaySoundAtLocation(World, ImpactSound, Location, FRotator::ZeroRotator);
+		if (bSpawnEffect && ImpactEffect)
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, ImpactEffect, Location, FVector(Normal).Rotation(),
+				FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+		}
+	}
+	StopLoopingSound();
 }
 
 void ADRProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -90,8 +189,18 @@ void ADRProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AA
 	if (SourceAvatarActor == OtherActor) return;
 	// 아군 무시
 	if (!UDRAbilitySystemLibrary::IsNotFriend(SourceAvatarActor, OtherActor)) return;
-	// 이펙트 재생
-	if (!bHit) OnHit();
+	// 이펙트 재생 — 맞은 면 착탄은 서버가 맞은 점을 정해 모두에게 보낸다 (피해를 넣기 전에: 적이면 이펙트를 피해의 타격 큐에 싣는다)
+	if (!bHit)
+	{
+		if (!bImpactOnSurface)
+		{
+			OnHit();
+		}
+		else if (HasAuthority())
+		{
+			HandleSurfaceImpact(OtherActor, OtherComp, bFromSweep ? &SweepResult : nullptr);
+		}
+	}
 
 	// 서버에서만 데미지 처리
 	if (HasAuthority())

@@ -16,6 +16,7 @@ class UNiagaraComponent;
 class UNiagaraSystem;
 class UStaticMesh;
 class UDRFacialExpressionComponent;
+class UDRWaterCannonVFXComponent;
 class UAnimMontage;
 struct FGameplayEffectContextHandle;
 
@@ -245,16 +246,15 @@ public:
 	UPROPERTY(Replicated)
 	float WaterPumpWeaponRange = 1000.f;
 
-	// Niagara 에셋 (블루프린트 기본값에서 설정 - WaterPump 어빌리티의 WaterCannonEffect와 동일 에셋 지정)
-	UPROPERTY(EditDefaultsOnly, Category = "Effects")
-	TObjectPtr<UNiagaraSystem> WaterPumpEffectAsset;
-
 	// 3P 빔 부착 소켓 이름 (WaterPump 어빌리티의 MuzzleSocketName과 동일하게 설정)
 	UPROPERTY(EditDefaultsOnly, Category = "Effects")
 	FName WaterPumpMuzzleSocket = FName("TestRightHand");
 
 	UFUNCTION()
 	void OnRep_WaterPumpActive();
+
+	/** 물대포 물줄기 · 착탄 이펙트 — 1P 는 물대포 어빌리티가, 3P 는 OnRep_WaterPumpActive 가 켜고 끈다 */
+	UDRWaterCannonVFXComponent* GetWaterCannonVFX() const { return WaterCannonVFX; }
 
 	// ========== 1인칭/3인칭 메쉬 시스템 ==========
 
@@ -357,6 +357,73 @@ protected:
 	/** 이펙트를 붙일 3인칭 메시 소켓. 비우면 메시 원점(발밑) */
 	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff")
 	FName AttackSpeedBuffVFXSocket = NAME_None;
+
+	/** 스택이 오를수록 버프 이펙트(몸 · 발사구 글로우)가 빨라진다 — 1스택 1배, 최대 스택에서 이 배속 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff", meta = (ClampMin = "1.0"))
+	float AttackSpeedBuffMaxPlayRate = 1.5f;
+
+	// ---- 발사구 조명 (자판기 — 비우면 없음): 스택이 쌓일수록 단계적으로 밝아지고 스택이 사라질 때까지 유지 ----
+	// 발사구 발광 띠(VendingMachine_YellowLight)는 원래부터 색이 포화라 세기를 올려도 화면이 안 바뀐다 — 글로우 + 점광원으로 보인다
+
+	/** 발사구 글로우 — 3인칭(다른 사람 화면)은 3인칭 메시 소켓에, 1인칭(본인 화면)은 1인칭 메시 소켓에 붙는다 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port")
+	TObjectPtr<UNiagaraSystem> AttackSpeedPortVFX;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port")
+	FName AttackSpeedPortSocket = NAME_None;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port")
+	FName AttackSpeedPortFirstPersonSocket = NAME_None;
+
+	/** 1인칭 글로우 · 점광원 위치 보정(소켓 기준, 메시 배율 전) — 1인칭 포구 가운데는 화면 위 밖이라 보이는 포신 링 아래 테두리로 옮긴다 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port")
+	FVector AttackSpeedPortFirstPersonOffset = FVector::ZeroVector;
+
+	/** 1인칭 글로우 크기 배율 (카메라 바로 앞이라 작게) */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port", meta = (ClampMin = "0.0"))
+	float AttackSpeedPortFirstPersonScale = 0.35f;
+
+	/**
+	 * 발사구 점광원의 최대 스택 밝기(0 = 점광원 없음) — 다른 사람 화면: 발사구 둘레 몸통 · 발밑을 비춘다.
+	 * 노출로 나눈 값(InverseExposureBlend 1)이라 방 밝기와 관계없이 화면에서 같은 세기 — 칸델라 그대로가 아니다.
+	 * 간접광(Lumen)은 0 — 켜 두면 반사광이 방 전체를 하얗게 띄웠다(끈 뒤에도 GI 누적으로 1~2초 남음)
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port", meta = (ClampMin = "0.0"))
+	float AttackSpeedPortLightMaxIntensity = 0.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port", meta = (ClampMin = "0.0"))
+	float AttackSpeedPortLightRadius = 100.f;
+
+	/** 본인 화면: 점광원을 1인칭 포신 링 아래에 붙여 링만 비춘다 (3인칭 발사구 위치에 두면 앞 바닥이 화면 가득 밝아졌다) */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port", meta = (ClampMin = "0.0"))
+	float AttackSpeedPortFirstPersonLightMaxIntensity = 0.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port", meta = (ClampMin = "0.0"))
+	float AttackSpeedPortFirstPersonLightRadius = 60.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Buff|Port")
+	FLinearColor AttackSpeedPortLightColor = FLinearColor(1.f, 0.72f, 0.3f);
+
+	/**
+	 * 공속 버프 스택(자기 + 공유)과 그 한도 — 서버가 버프가 있는 동안 0.1초마다 ASC 에서 읽어 복제한다.
+	 * 플레이어 ASC 는 Mixed 라 GE(스택)는 소유 클라에만 가고 다른 클라는 태그만 받는다 — 3인칭 단계 표시는 이 값으로
+	 */
+	UPROPERTY(ReplicatedUsing = OnRep_AttackSpeedBuffStacks)
+	uint8 AttackSpeedBuffStacks = 0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_AttackSpeedBuffStacks)
+	uint8 AttackSpeedBuffMaxStacks = 0;
+
+	UFUNCTION()
+	void OnRep_AttackSpeedBuffStacks();
+
+	// 서버: ASC 의 스택을 복제값에 옮긴다 (바뀌었으면 이 머신에도 바로 반영)
+	void UpdateAttackSpeedBuffStacks();
+
+	// 모든 머신: 복제된 스택으로 버프 이펙트 속도 · 발사구 글로우 · 점광원을 맞춘다
+	void ApplyAttackSpeedBuffLevel();
+
+	FTimerHandle AttackSpeedStackPollTimer;
 
 	void AttackSpeedBuffTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void RefreshTagDrivenVFX() override;
@@ -505,27 +572,26 @@ private:
 	// (클라 측 태그 토글은 OnRep_bIsCarryingPart 에서)
 	void SetCarryingState(bool bNewCarrying, ADRCleanserPart* Part = nullptr);
 
-	// ========== WaterPump 3P 빔 (내부) ==========
+	// ========== WaterPump 물줄기 · 착탄 이펙트 ==========
 
-	// 비소유 클라이언트에서 관리하는 3P Niagara 빔 컴포넌트
-	UPROPERTY()
-	TObjectPtr<UNiagaraComponent> WaterPumpThirdPersonBeam;
-
-	// 3P 빔 업데이트 타이머
-	FTimerHandle WaterPumpBeamUpdateTimer;
+	// 1P/3P 물줄기를 매 프레임 그린다 (에임 지연 곡선 · 착탄 위치) — UDRWaterCannonVFXComponent
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Effects", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UDRWaterCannonVFXComponent> WaterCannonVFX;
 
 	// 공속 버프 몸 이펙트 — 처음 켤 때 만들고 이후엔 켜고 끄기만 한다
 	UPROPERTY(Transient)
 	TObjectPtr<UNiagaraComponent> AttackSpeedBuffVFXComponent;
 
-	// 3P 빔 보간용 현재 표시 위치
-	FVector WaterPumpBeamDisplayEndPoint = FVector::ZeroVector;
+	// 발사구 조명 — 3인칭 글로우(OwnerNoSee) · 1인칭 글로우(OnlyOwnerSee, 로컬 폰만) · 점광원. 처음 켤 때 만든다
+	UPROPERTY(Transient)
+	TObjectPtr<UNiagaraComponent> AttackSpeedPortVFXComponent;
 
-	// 3P 빔 위치 업데이트 함수 (타이머 콜백)
-	void UpdateWaterPumpThirdPersonBeam();
+	UPROPERTY(Transient)
+	TObjectPtr<UNiagaraComponent> AttackSpeedPortVFXComponentFP;
 
-	// 3P 빔 컴포넌트 · 갱신 타이머 정리 (끄기 · 다시 켜기 · EndPlay 공용)
-	void StopWaterPumpThirdPersonBeam();
+	UPROPERTY(Transient)
+	TObjectPtr<class UPointLightComponent> AttackSpeedPortLight;
+
 
 	// GAS 초기화
 	virtual void InitAbilityActorInfo() override;

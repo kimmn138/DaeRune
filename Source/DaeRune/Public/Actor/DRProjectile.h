@@ -65,6 +65,14 @@ private:
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UNiagaraSystem> ImpactEffect;
 
+	/**
+	 * 착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.
+	 * 살아 있는 적에게 맞으면 그 피해의 적 타격 큐가 이 이펙트를 맞은 자리(각 머신의 메시 몸통)에 띄우고, 등급 히트 스파크는 뜨지 않는다.
+	 * 끄면 예전처럼 서버는 발사체 위치, 클라는 파괴될 때 자기 위치에 회전 없이 띄운다 (자판기 동전 BP_Coin 이 켠다)
+	 */
+	UPROPERTY(EditDefaultsOnly)
+	bool bImpactOnSurface = false;
+
 	// 충돌 시 재생할 사운드
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<USoundBase> ImpactSound;
@@ -76,4 +84,19 @@ private:
 	// 반복 사운드 컴포넌트
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> LoopingSoundComponent;
+
+	// 서버: 맞은 면 착탄 — 맞은 점 · 법선을 찾고, 살아 있는 적이면 이펙트를 피해의 적 타격 큐로 넘긴 뒤 모두에게 알린다
+	void HandleSurfaceImpact(AActor* HitActor, UPrimitiveComponent* HitComponent, const FHitResult* SweepHit);
+
+	// 맞은 점 · 바깥 법선 — 이동 스윕이 처음 닿은 점(없으면 닿은 형상을 날아온 길로 거슬러 트레이스).
+	// 맵이면 그 점 앞뒤의 보이는 면으로 옮긴다 (맵 메시는 충돌이 없고 이동 차단 볼륨이 감싼다)
+	void FindImpactSurface(const AActor* HitActor, UPrimitiveComponent* HitComponent, const FHitResult* SweepHit,
+		FVector& OutLocation, FVector& OutNormal) const;
+
+	// 모두: 맞은 면 착탄 소리 · 이펙트. bSpawnEffect = false 면 이펙트는 적 타격 큐가 띄운다
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastSurfaceImpact(FVector_NetQuantize10 Location, FVector_NetQuantizeNormal Normal, bool bSpawnEffect);
+
+	// 비행 중 반복 사운드 정리
+	void StopLoopingSound();
 };

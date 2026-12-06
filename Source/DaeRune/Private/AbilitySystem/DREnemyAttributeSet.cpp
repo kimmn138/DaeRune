@@ -75,7 +75,9 @@ void UDREnemyAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 		const EDRHitImpact Impact = DRContext ? DRContext->GetHitImpact() : EDRHitImpact::None;
 		Props.TargetASC->ExecuteGameplayCue(
 			FDRGameplayTags::Get().GameplayCue_Enemy_Damage,
-			UDRGameplayCue_EnemyHit::MakeCueParameters(Props.TargetAvatarActor, Props.SourceAvatarActor, LocalIncomingDamage, Impact));
+			UDRGameplayCue_EnemyHit::MakeCueParameters(Props.TargetAvatarActor, Props.SourceAvatarActor, LocalIncomingDamage, Impact,
+				DRContext ? DRContext->GetHitOrigin() : nullptr, DRContext ? DRContext->GetHitVFX() : nullptr,
+				DRContext ? DRContext->GetHitLocation() : nullptr));
 	}
 
 	// ★Plan5(발톱칩)★ 흡혈 — "적에게 준 피해만큼" 시전자 체력 회복.

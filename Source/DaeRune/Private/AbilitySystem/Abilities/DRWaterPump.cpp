@@ -14,18 +14,10 @@
 #include "Engine/OverlapResult.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
-#include "NiagaraFunctionLibrary.h"
-#include "NiagaraComponent.h"
+#include "Combat/DRWaterCannonVFXComponent.h"
 // Plan5(물대포칩) — 업그레이드 조회 / 칩 튜닝 상수
 #include "AbilitySystem/DRAbilitySystemLibrary.h"
 #include "Game/DRProgressionConfig.h"
-
-namespace
-{
-	// 빔 나이아가라 파라미터 (빔 갱신이 초당 30회라 FName 을 매번 만들지 않는다)
-	const FName WaterCannonScaleParam(TEXT("WaterCannonScale"));
-	const FName HitEffectPositionParam(TEXT("HitEffectPosition"));
-}
 
 FVector UDRWaterPump::CalculateWaterBeamEndPoint(const FVector& WeaponSocketLocation, bool& bHitObstacle, FHitResult& OutHitResult)
 {
@@ -336,7 +328,6 @@ void UDRWaterPump::StartWaterPumpLoop()
     DamageTickCounter = FMath::Max(0, DamageApplicationInterval - 1);
     CurrentTarget = nullptr;
     PreviousTarget = nullptr;
-    CachedBeamEndPoint = FVector::ZeroVector;
 
     // ══ SERVER: 게임 로직 (데미지 틱 + GameplayCue) ══
     if (OwnerCharacter->HasAuthority())
@@ -409,36 +400,10 @@ void UDRWaterPump::StartWaterPumpLoop()
         }
     }
 
-    // ══ CLIENT: 1P 빔 전용 ══
+    // ══ CLIENT: 1P 물줄기 ══
     if (OwnerCharacter->IsLocallyControlled())
     {
-        // VFX 생성 전에 초기 끝지점 계산 (유효한 HitEffectPosition으로 빔 생성)
-        if (ADRCharacter* DRChar = Cast<ADRCharacter>(OwnerCharacter))
-        {
-            if (DRChar->FirstPersonMesh)
-            {
-                const FVector WeaponSocketLocation =
-                    DRChar->FirstPersonMesh->GetSocketLocation(MuzzleSocketName);
-
-                bool bHitObstacle = false;
-                FHitResult HitResult;
-                CachedBeamEndPoint = CalculateWaterBeamEndPoint(
-                    WeaponSocketLocation, bHitObstacle, HitResult);
-            }
-        }
-
         StartBeamEffect();
-
-        // 즉시 한 번 업데이트하여 회전/위치 보정 (33ms 갭 제거)
-        UpdateBeamEndpoint();
-
-        World->GetTimerManager().SetTimer(
-            BeamUpdateTimer,
-            this,
-            &UDRWaterPump::UpdateBeamEndpoint,
-            0.033f,
-            true
-        );
     }
 }
 
@@ -489,12 +454,10 @@ void UDRWaterPump::StopWaterPumpLoop()
         }
     }
 
-    // ══ CLIENT 정리 (1P 빔 전용) ══
+    // ══ CLIENT 정리 (1P 물줄기) ══
     if (!OwnerCharacter || OwnerCharacter->IsLocallyControlled())
     {
-        World->GetTimerManager().ClearTimer(BeamUpdateTimer);
         StopBeamEffect();
-        CachedBeamEndPoint = FVector::ZeroVector;
     }
 }
 
@@ -595,111 +558,24 @@ void UDRWaterPump::PerformWaterPumpTick()
 
 void UDRWaterPump::StartBeamEffect()
 {
-if (!WaterCannonEffect)
-    {
-        return;
-    }
-
     ADRCharacter* Character = Cast<ADRCharacter>(GetAvatarActorFromActorInfo());
-    if (!Character)
+    UDRWaterCannonVFXComponent* VFX = Character ? Character->GetWaterCannonVFX() : nullptr;
+    if (!VFX || !Character->FirstPersonMesh)
     {
         return;
     }
 
-    USkeletalMeshComponent* FPMesh = Character->FirstPersonMesh;
-    if (!FPMesh)
-    {
-        return;
-    }
-
-    if (!FPMesh->DoesSocketExist(MuzzleSocketName))
-    {
-        return;
-    }
-
-    // 직전 스폰이 정리되지 않은 경우(빠른 토글로 Stop 누락) 누수 방지
-    if (FirstPersonBeam)
-    {
-        StopBeamEffect();
-    }
-
-    // 1P 빔만 생성 (IsLocallyControlled 분기에서 소유 클라이언트에서만 호출됨)
-    // 3P 빔은 DRCharacter::OnRep_WaterPumpActive()에서 관리
-    FirstPersonBeam = UNiagaraFunctionLibrary::SpawnSystemAttached(
-        WaterCannonEffect,
-        FPMesh,
-        MuzzleSocketName,
-        FVector::ZeroVector,
-        FRotator::ZeroRotator,
-        EAttachLocation::SnapToTarget,
-        false
-    );
-
-    if (FirstPersonBeam)
-    {
-        FirstPersonBeam->SetOnlyOwnerSee(true);
-        FirstPersonBeam->SetVectorParameter(HitEffectPositionParam, CachedBeamEndPoint);
-    }
+    // 1P 물줄기 — 조준(내 카메라) · 먼 끝 지연 곡선 · 착탄 위치는 컴포넌트가 매 프레임 계산한다
+    // 관통 칩도 컴포넌트가 장착 칩에서 직접 읽는다 (판정과 같은 규칙)
+    VFX->StartBeam(Character->FirstPersonMesh, MuzzleSocketName, /*bFirstPerson*/ true, WeaponRange);
 }
-
-void UDRWaterPump::UpdateBeamEndpoint()
-{
-    // 이 함수는 클라이언트에서만 호출됨 (IsLocallyControlled 타이머에 의해)
-    ADRCharacter* DRCharacter = Cast<ADRCharacter>(GetAvatarActorFromActorInfo());
-    if (!DRCharacter) return;
-
-    // 1P 메시 소켓에서 직접 위치를 가져옴 (3P 메시가 아닌 1P 메시 사용)
-    USkeletalMeshComponent* FPMesh = DRCharacter->FirstPersonMesh;
-    if (!FPMesh) return;
-
-    const FVector WeaponSocketLocation = FPMesh->GetSocketLocation(MuzzleSocketName);
-
-    // 로컬 카메라로 빔 끝점 계산 (1P 소켓 위치를 트레이스 시작점으로 사용)
-    bool bHitObstacle = false;
-    FHitResult HitResult;
-    CachedBeamEndPoint = CalculateWaterBeamEndPoint(WeaponSocketLocation, bHitObstacle, HitResult);
-
-    // 방향 벡터 및 길이 계산
-    FVector BeamVector = CachedBeamEndPoint - WeaponSocketLocation;
-    float BeamLength = BeamVector.Size();
-
-    FVector BeamDir = BeamVector;
-
-    if (!BeamDir.IsNearlyZero())
-    {
-        BeamDir.Normalize();
-    }
-    const FRotator BeamRotation = BeamDir.Rotation();
-
-    // 1P Niagara 컴포넌트만 업데이트 (3P는 DRCharacter::UpdateWaterPumpThirdPersonBeam에서 관리)
-
-    float NormalizedLength = BeamLength / WeaponRange;
-
-    // 물 맞는 효과 위치 0~1000 사이로 조절
-    float XValue = FMath::Clamp(NormalizedLength * 1000.0f, 0.0f, 1000.0f);
-
-    // 물대포 이펙트 길이 0~5 사이로 조절
-    float ZScale = FMath::Clamp(NormalizedLength * 5.0f, 0.0f, 5.0f);
-
-    if (FirstPersonBeam)
-    {
-        FirstPersonBeam->SetWorldLocation(WeaponSocketLocation);
-        FirstPersonBeam->SetWorldRotation(BeamRotation);
-        FirstPersonBeam->SetVectorParameter(WaterCannonScaleParam, FVector(0.2f, 0.2f, ZScale));
-        FirstPersonBeam->SetVectorParameter(HitEffectPositionParam, FVector(XValue, 0.0f, 0.0f));
-    }
-
-    OnBeamEndPointUpdated(CachedBeamEndPoint);
-}
-
 
 void UDRWaterPump::StopBeamEffect()
 {
-    if (FirstPersonBeam)
+    ADRCharacter* Character = Cast<ADRCharacter>(GetAvatarActorFromActorInfo());
+    if (UDRWaterCannonVFXComponent* VFX = Character ? Character->GetWaterCannonVFX() : nullptr)
     {
-        FirstPersonBeam->DeactivateImmediate();
-        FirstPersonBeam->DestroyComponent();
-        FirstPersonBeam = nullptr;
+        VFX->StopBeam();
     }
 }
 

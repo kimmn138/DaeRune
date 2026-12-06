@@ -20,6 +20,20 @@
 #include "DRGameplayTags.h"
 #include "Game/DRProgressionConfig.h"
 #include "DaeRune/DRLogChannels.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
+
+// 회복 이펙트(HealTargetEffect = NS_DRFX_SeedHitHeal)의 User 파라미터 — 시스템 에셋과 이름을 같이 바꾼다
+namespace DRSeedHealVFX
+{
+    const FName MoteRingRadius(TEXT("MoteRingRadius"));       // float — 연두 빛이 출발하는 원기둥 반지름(몸 둘레 + 여유)
+    const FName MoteHeight(TEXT("MoteHeight"));               // float — 그 원기둥 높이
+    const FName GlowSize(TEXT("GlowSize"));                   // Vector2 — 몸에 모인 빛의 크기(가로, 세로)
+    const FName FeetOffset(TEXT("FeetOffset"));               // Vector — 캡슐 가운데에서 발밑 바닥까지
+    const FName SproutRingRadius(TEXT("SproutRingRadius"));   // float — 새싹 · 잎이 올라오는 발밑 원 반지름
+    const FName SproutCount(TEXT("SproutCount"));             // int — 새싹 수 (공중이면 0)
+}
 
 ADRSeedProjectile::ADRSeedProjectile()
 {
@@ -164,15 +178,13 @@ void ADRSeedProjectile::ExplodeAtLocation(const FVector& ImpactLocation)
 
     MulticastPlayExplosionSound(ImpactLocation);
 
-    // 모든 클라이언트에게 폭발 위치 전달 (디버그 드로우용)
+    // 폭발 VFX 는 아래 판정이 끝난 뒤 회복받은 아군 목록과 함께 보낸다 (MulticastExplodeAtLocation).
     // ★Plan5(씨앗칩)★ 범위 칩이 붙으면 VFX 도 같이 커져야 한다.
     // Resolved 는 서버에만 있으므로 "기본 대비 몇 배인가"를 인자로 넘긴다.
     // 칩이 없으면 정확히 1.0 이라 기존과 동일하다.
     const float ExplosionRadiusScale = (OuterRadius > KINDA_SMALL_NUMBER)
         ? Resolved.OuterRadius / OuterRadius
         : 1.f;
-
-    MulticastExplodeAtLocation(ImpactLocation, ExplosionRadiusScale);
 
     // 범위 내 모든 액터 검색
     TArray<FOverlapResult> OverlapResults;
@@ -201,6 +213,7 @@ void ADRSeedProjectile::ExplodeAtLocation(const FVector& ImpactLocation)
 
     if (!bOverlapSuccess)
     {
+        MulticastExplodeAtLocation(ImpactLocation, ExplosionRadiusScale, TArray<AActor*>());
         Destroy();
         return;
     }
@@ -210,6 +223,7 @@ void ADRSeedProjectile::ExplodeAtLocation(const FVector& ImpactLocation)
     int32 BlockedCount = 0;
     int32 EnemyHitCount = 0;
     TSet<AActor*> ProcessedTargets;
+    TArray<AActor*> HealedTargets;
 
     for (const FOverlapResult& Result : OverlapResults)
     {
@@ -240,7 +254,7 @@ void ADRSeedProjectile::ExplodeAtLocation(const FVector& ImpactLocation)
 
         if (bCanApply)
         {
-            ApplyEffectToActor(Target, Distance);
+            ApplyEffectToActor(Target, Distance, ImpactLocation, HealedTargets);
             AffectedCount++;
 
             if (Cast<ADREnemy>(Target))
@@ -253,6 +267,10 @@ void ADRSeedProjectile::ExplodeAtLocation(const FVector& ImpactLocation)
             BlockedCount++;
         }
     }
+
+    // 모든 머신: 폭발 VFX + 회복받은 아군 몸의 회복 이펙트.
+    // 피해를 입은 적의 이펙트는 피해와 함께 적 타격 큐가 띄운다 (ApplyEffectToActor 의 HitVFX)
+    MulticastExplodeAtLocation(ImpactLocation, ExplosionRadiusScale, HealedTargets);
 
     // 튜토리얼 매니저에 적중 수 보고 (튜토리얼 맵에서만 동작, SeedCannon 어빌리티만 인정)
     // (튜토리얼 게임모드일 때만 찾는다 — 예전에는 모든 맵에서 폭발마다 전 액터를 순회했다)
@@ -309,7 +327,7 @@ bool ADRSeedProjectile::HasLineOfSight(const FVector& StartLocation, const FVect
     return !bHitResult;
 }
 
-void ADRSeedProjectile::ApplyEffectToActor(AActor* Target, float Distance)
+void ADRSeedProjectile::ApplyEffectToActor(AActor* Target, float Distance, const FVector& ImpactLocation, TArray<AActor*>& OutHealedTargets)
 {
     if (!Target) return;
 
@@ -343,6 +361,7 @@ void ADRSeedProjectile::ApplyEffectToActor(AActor* Target, float Distance)
         if (HealAmount > 0.f)
         {
             ApplyHealToAlly(Target, HealAmount);
+            OutHealedTargets.Add(Target);
 
             // ★Plan5(씨앗칩)★ 회복을 실제로 받은 아군에게만 가속을 건다.
             if (Resolved.bHasteAllies)
@@ -385,6 +404,11 @@ void ADRSeedProjectile::ApplyEffectToActor(AActor* Target, float Distance)
             KnockbackDirection.Z = 0.3f; // 살짝 위로
             LocalDamageParams.KnockbackForce = KnockbackDirection * LocalDamageParams.KnockbackForceMagnitude;
 
+            // 맞은 자리 이펙트 — 등급 스파크 대신 가시 · 흙 파편 · 주황 섬광을, 폭발 쪽 몸 표면에
+            LocalDamageParams.HitVFX = DamageTargetEffect;
+            LocalDamageParams.HitOrigin = ImpactLocation;
+            LocalDamageParams.bHasHitOrigin = true;
+
             UDRAbilitySystemLibrary::ApplyDamageEffect(LocalDamageParams);
 
             // ★Plan5(씨앗칩)★ 피해를 실제로 입은 적에게만 감속을 건다.
@@ -412,13 +436,68 @@ void ADRSeedProjectile::ApplyHealToAlly(AActor* AllyActor, float HealAmount)
         AllyActor, /*SourceASC=*/nullptr, HealEffectClass, HealAmount, /*SourceObject=*/this);
 }
 
+void ADRSeedProjectile::PlayHealTargetEffect(AActor* Target) const
+{
+    if (!HealTargetEffect || !IsValid(Target)) return;
+    if (GetNetMode() == NM_DedicatedServer) return;
+
+    USceneComponent* Root = Target->GetRootComponent();
+    if (!Root) return;
+
+    // 몸 크기 — 로봇마다 캡슐이 다르다 (정원사 1.5배 · 벨보이 2/3 · 청소기 납작)
+    float Radius = 40.f;
+    float HalfHeight = 90.f;
+    const ACharacter* Character = Cast<ACharacter>(Target);
+    if (Character && Character->GetCapsuleComponent())
+    {
+        Radius = Character->GetCapsuleComponent()->GetScaledCapsuleRadius();
+        HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    }
+
+    // 새싹은 발밑 바닥에서 — 공중(점프 · 넉백)이면 바닥이 없으니 새싹은 뺀다.
+    // 이동 판정 바닥(이동 차단 볼륨)과 보이는 바닥 메시는 높이가 조금 다를 수 있어 보이는 면(Camera 채널, 복합 충돌)에 붙인다
+    const FVector Center = Root->GetComponentLocation();
+    float FeetZ = Center.Z - HalfHeight;
+    bool bOnGround = !Character || !Character->GetCharacterMovement() || Character->GetCharacterMovement()->IsMovingOnGround();
+    if (bOnGround)
+    {
+        FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(DRSeedHealGround), true, Target);
+        FHitResult Hit;
+        if (GetWorld()->LineTraceSingleByChannel(Hit, FVector(Center.X, Center.Y, FeetZ + 30.f),
+            FVector(Center.X, Center.Y, FeetZ - 40.f), ECC_Camera, QueryParams))
+        {
+            FeetZ = Hit.ImpactPoint.Z;
+        }
+    }
+
+    UNiagaraComponent* HealComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
+        HealTargetEffect, Root, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
+        EAttachLocation::KeepRelativeOffset, /*bAutoDestroy=*/true, /*bAutoActivate=*/false, ENCPoolMethod::None, true);
+    if (!HealComp) return;
+
+    // 시스템의 User 파라미터 — 이름을 바꾸면 NS_DRFX_SeedHitHeal 도 같이
+    HealComp->SetVariableFloat(DRSeedHealVFX::MoteRingRadius, Radius + 70.f);
+    HealComp->SetVariableFloat(DRSeedHealVFX::MoteHeight, HalfHeight * 1.6f);
+    HealComp->SetVariableVec2(DRSeedHealVFX::GlowSize, FVector2D(Radius * 3.2f, HalfHeight * 2.4f));
+    HealComp->SetVariableVec3(DRSeedHealVFX::FeetOffset, FVector(0.f, 0.f, FeetZ - Center.Z));
+    HealComp->SetVariableFloat(DRSeedHealVFX::SproutRingRadius, Radius * 0.9f);
+    HealComp->SetVariableInt(DRSeedHealVFX::SproutCount, bOnGround ? 4 : 0);
+    HealComp->Activate(true);
+}
+
 void ADRSeedProjectile::MulticastPlayExplosionSound_Implementation(const FVector& Location)
 {
     UDRSoundDataAsset::PlayAtLocation(this, &UDRSoundDataAsset::SeedExplosionSound, Location);
 }
 
-void ADRSeedProjectile::MulticastExplodeAtLocation_Implementation(const FVector& ImpactLocation, float RadiusScale)
+void ADRSeedProjectile::MulticastExplodeAtLocation_Implementation(const FVector& ImpactLocation, float RadiusScale, const TArray<AActor*>& HealedTargets)
 {
+    // 회복받은 아군 — 이 머신에 없는(관련성 밖) 액터는 nullptr 로 온다
+    for (AActor* HealedTarget : HealedTargets)
+    {
+        PlayHealTargetEffect(HealedTarget);
+    }
+
     // ★Plan5(씨앗칩)★ 이 함수는 모든 머신에서 돌아간다.
     // Resolved 는 서버에서만 채워지므로 ★여기서 Resolved 를 사용하면 안 된다★
     // (아래 주석 처리된 디버그 드로우를 되살릴 때 특히 주의 — 범위 칩이 반영되지 않는다).

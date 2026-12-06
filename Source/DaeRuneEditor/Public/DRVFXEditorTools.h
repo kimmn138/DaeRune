@@ -6,7 +6,9 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "DRVFXEditorTools.generated.h"
 
+class UNiagaraComponent;
 class UNiagaraEmitter;
+class UNiagaraScript;
 class UNiagaraSystem;
 
 /**
@@ -108,4 +110,81 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
 	static int32 FinishShaderCompilation();
+
+	// ---- 모듈 단위 조립 도구(2026-12-04 물대포 재작업): 템플릿 이미터 복사 → 모듈 추가 → 입력을 값 · 파라미터 · 동적 입력으로 채움 ----
+	// Stage = "ParticleSpawn" · "ParticleUpdate" · "EmitterSpawn" · "EmitterUpdate" · "SystemSpawn" · "SystemUpdate" (System* 는 EmitterName 무시)
+	// NodeName = 스택의 모듈 이름(DescribeNiagaraSystemDetailed / ListNiagaraStack 에 나오는 이름, 예 "AddVelocity001").
+	//            동적 입력 노드도 같은 이름 규칙이라 SetNiagaraInputDynamic 이 돌려준 이름으로 그 입력을 다시 채울 수 있다.
+	// InputName = 스택에 보이는 입력 이름(예 "Velocity Speed"). 정적 스위치(예 "Velocity Mode")도 같은 함수로 값을 넣는다.
+	// 모든 함수는 끝에 다시 컴파일한다. 저장은 호출한 쪽이 한다.
+
+	/** 빈 시스템(시스템 스크립트만) 에셋을 만든다. 같은 이름이 있으면 null */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static UNiagaraSystem* CreateEmptyNiagaraSystem(const FString& PackagePath, const FString& AssetName);
+
+	/** Stage 스택에 모듈 스크립트를 넣는다 (TargetIndex = 스택 순서 위치, -1 = 끝). 새 모듈 이름을 돌려준다 (실패 시 빈 문자열) */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static FString AddNiagaraModule(UNiagaraSystem* System, const FString& EmitterName, const FString& Stage, UNiagaraScript* ModuleScript, int32 TargetIndex, const FString& SuggestedName);
+
+	/** Stage 스택의 모듈 이름을 실행 순서대로 "인덱스: 이름 (켜짐)" 으로 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static FString ListNiagaraStack(UNiagaraSystem* System, const FString& EmitterName, const FString& Stage);
+
+	/** 모듈 · 동적 입력 노드의 입력 목록 — 정적 스위치 값(열거형이면 선택지), 입력마다 타입과 지금 값(상수 · 연결 · 동적 입력 · DI) */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static FString DescribeNiagaraNodeInputs(UNiagaraSystem* System, const FString& EmitterName, const FString& NodeName);
+
+	/**
+	 * 입력에 상수를 넣는다 (기존 연결 · 동적 입력은 지운다). 정적 스위치면 스위치 값을 바꾼다.
+	 * ValueText 는 SetNiagaraModuleConstants 와 같은 꼴, 열거형은 숫자 또는 이름(표시 이름도 됨), bool 은 "1"/"0"/"true".
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool SetNiagaraInputValue(UNiagaraSystem* System, const FString& EmitterName, const FString& NodeName, const FString& InputName, const FString& ValueText);
+
+	/** 입력을 파라미터(예 "User.BeamEnd" · "Particles.Velocity" · "Engine.Owner.SystemXAxis")에 연결한다 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool LinkNiagaraInput(UNiagaraSystem* System, const FString& EmitterName, const FString& NodeName, const FString& InputName, const FString& ParameterName);
+
+	/** 입력에 동적 입력 스크립트(예 Random Range Float)를 건다. 새 동적 입력 노드 이름을 돌려준다 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static FString SetNiagaraInputDynamic(UNiagaraSystem* System, const FString& EmitterName, const FString& NodeName, const FString& InputName, UNiagaraScript* DynamicInputScript, const FString& SuggestedName);
+
+	/** 입력에 새 데이터 인터페이스(예 NiagaraDataInterfaceCurve)를 넣고 그 객체를 돌려준다 — 커브는 SetNiagaraCurveKeys 로 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static UObject* SetNiagaraInputDataInterface(UNiagaraSystem* System, const FString& EmitterName, const FString& NodeName, const FString& InputName, UClass* DataInterfaceClass);
+
+	/** 입력의 덮어쓰기(연결 · 동적 입력 · 핀 값)를 지워 모듈 기본값으로 되돌린다 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool ResetNiagaraInput(UNiagaraSystem* System, const FString& EmitterName, const FString& NodeName, const FString& InputName);
+
+	/**
+	 * User 파라미터를 더한다. Name 은 "BeamEnd" 또는 "User.BeamEnd", TypeName = Float · Int · Bool · Vector2 · Vector · Position · Vector4 · LinearColor · Quat.
+	 * 이미 있으면 기본값만 바꾼다.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool AddNiagaraUserParameter(UNiagaraSystem* System, const FString& Name, const FString& TypeName, const FString& DefaultValueText);
+
+	/** 이미터에 렌더러를 더하고 그 객체를 돌려준다 (속성은 Python import_property_text 로) */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static UObject* AddNiagaraRenderer(UNiagaraSystem* System, const FString& EmitterName, UClass* RendererClass);
+
+	/** 이미터의 RendererIndex 번째 렌더러를 지운다 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool RemoveNiagaraRenderer(UNiagaraSystem* System, const FString& EmitterName, int32 RendererIndex);
+
+	/** 이미터 하나의 Local Space */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool SetNiagaraEmitterLocalSpaceByName(UNiagaraSystem* System, const FString& EmitterName, bool bLocalSpace);
+
+	/** 이미터 이름을 바꾼다 (상수 이름 "Constants.<이미터>..." 도 따라 바뀐다) */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool RenameNiagaraEmitter(UNiagaraSystem* System, const FString& OldName, const FString& NewName);
+
+	/**
+	 * 살아 있는 CPU 이미터의 입자 속성 값을 입자마다 한 줄씩 (예 Attributes = ["Position", "Velocity", "Scale", "SpriteRotation"]).
+	 * 에디터 월드에 띄운 컴포넌트를 advance_simulation 으로 돌린 뒤 방향 · 속도 · 크기를 숫자로 확인할 때 (엔진의 *_DebugOnly 는 Python 에 없다).
+	 * 로컬 공간 이미터는 로컬 값이다. MaxParticles 개까지
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static FString DumpNiagaraParticles(UNiagaraComponent* Component, const FString& EmitterName, const TArray<FString>& Attributes, int32 MaxParticles = 16);
 };

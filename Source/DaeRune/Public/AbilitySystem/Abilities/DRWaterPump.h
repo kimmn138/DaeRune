@@ -6,8 +6,6 @@
 #include "AbilitySystem/Abilities/DRDamageGameplayAbility.h"
 #include "DRWaterPump.generated.h"
 
-class UNiagaraComponent;
-
 /**
  * ★Plan5(물대포칩)★ 이번 채널링에 적용되는 업그레이드 칩 스위치 한 벌.
  *
@@ -65,18 +63,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Water Pump")
     int32 GetDamageTickCount() const { return DamageTickCounter; }
 
-    UFUNCTION(BlueprintPure, Category = "Water Pump")
-    FVector GetBeamEndPoint() const { return CachedBeamEndPoint; }
-
     // 블루프린트 이벤트 (헤더에 추가)
     UFUNCTION(BlueprintImplementableEvent, Category = "Water Pump")
     void OnTargetChanged(AActor* OldTarget, AActor* NewTarget);
 
     UFUNCTION(BlueprintImplementableEvent, Category = "Water Pump")
     void OnDamageTickReached(AActor* Target);
-
-    UFUNCTION(BlueprintImplementableEvent, Category = "Water Pump")
-    void OnBeamEndPointUpdated(const FVector& EndPoint);
 
     /**
      * ★Plan5(물대포칩)★ 아군 1명에게 물을 지급한다. ★서버에서만 유효★
@@ -106,10 +98,6 @@ protected:
         bool bReplicateEndAbility,
         bool bWasCancelled) override;
 
-    // Niagara System Asset
-    UPROPERTY(EditDefaultsOnly, Category = "Effects")
-    TObjectPtr<UNiagaraSystem> WaterCannonEffect;
-
     // 채널링 중 자기 자신에게 적용되는 슬로우 GE (서버에서 적용/제거)
     UPROPERTY(EditDefaultsOnly, Category = "Effects")
     TSubclassOf<UGameplayEffect> SlowSelfEffectClass;
@@ -121,16 +109,8 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Effects")
     FName MuzzleSocketName = FName("TestRightHand");
 
-    // 1P Niagara Component (3P는 DRCharacter에서 리플리케이트 상태로 관리)
-    UPROPERTY()
-    TObjectPtr<UNiagaraComponent> FirstPersonBeam;
-
-    // 타이머
-    FTimerHandle BeamUpdateTimer;
-
-    // 함수들
+    // 1P 물줄기 켜기 · 끄기 — 그리기는 캐릭터의 UDRWaterCannonVFXComponent 가 매 프레임 (3P 는 DRCharacter::OnRep_WaterPumpActive)
     void StartBeamEffect();
-    void UpdateBeamEndpoint();
     void StopBeamEffect();
 
     // 무기 사정거리
@@ -189,10 +169,6 @@ protected:
 
     UPROPERTY(BlueprintReadOnly, Category = "Water Pump")
     TWeakObjectPtr<AActor> PreviousTarget;
-
-    // 캐시된 물대포 끝점 (블루프린트에서 이펙트 위치로 사용)
-    UPROPERTY(BlueprintReadOnly, Category = "Water Pump")
-    FVector CachedBeamEndPoint;
 
 private:
     FTimerHandle WaterPumpTimerHandle;

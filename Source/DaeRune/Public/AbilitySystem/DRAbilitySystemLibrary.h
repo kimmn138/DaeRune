@@ -114,6 +114,12 @@ public:
 	static float GetAttackSpeedMultiplier(const UAbilitySystemComponent* ASC);
 
 	/**
+	 * 공속 버프(자기 + 공유)의 현재 스택 합과 그 GE 들의 Stack Limit 합 — 이펙트 단계(발사구 조명 · 재생 속도)용.
+	 * 버프가 없으면 둘 다 0. GE 를 받는 서버 · 소유 클라에서만 맞는 값이다(다른 클라는 ADRCharacter 의 복제값을 본다)
+	 */
+	static void GetAttackSpeedBuffStacks(const UAbilitySystemComponent* ASC, int32& OutStacks, int32& OutMaxStacks);
+
+	/**
 	 * ★Plan5(공속칩)★ Origin 반경 안의 살아 있는 플레이어 캐릭터(ASC 보유). 적·클렌저 사이트 제외, 로그 없음.
 	 * 판정은 UDRSynergyAuraComponent::FindNearestTeammate 와 같다 ("Player" 태그 → ADRCharacter → 생존).
 	 * ★GetLiveObjectsWithinRadius 를 쓰지 않는 이유★: 적·사이트가 섞이고 호출마다 진단 로그가 찍힌다 (Plan5 T-65).

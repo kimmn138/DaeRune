@@ -343,6 +343,27 @@ float UDRAbilitySystemLibrary::GetAttackSpeedMultiplier(const UAbilitySystemComp
 	return 1.f + SelfStacks * SelfPerStack + SharedStacks * Tuning.SharedSpeedPerStack;
 }
 
+void UDRAbilitySystemLibrary::GetAttackSpeedBuffStacks(const UAbilitySystemComponent* ASC, int32& OutStacks, int32& OutMaxStacks)
+{
+	OutStacks = 0;
+	OutMaxStacks = 0;
+	if (!ASC) return;
+
+	const FDRGameplayTags& Tags = FDRGameplayTags::Get();
+	FGameplayTagContainer BuffTags;
+	BuffTags.AddTag(Tags.Buff_VendingMachine_AttackSpeed);
+	BuffTags.AddTag(Tags.Buff_AttackSpeed_Shared);
+	for (const FActiveGameplayEffectHandle& Handle : ASC->GetActiveEffects(FGameplayEffectQuery::MakeQuery_MatchAnyOwningTags(BuffTags)))
+	{
+		const int32 Stacks = ASC->GetCurrentStackCount(Handle);
+		if (Stacks <= 0) continue;
+		const FActiveGameplayEffect* Active = ASC->GetActiveGameplayEffect(Handle);
+		const UGameplayEffect* Def = Active ? Active->Spec.Def.Get() : nullptr;
+		OutStacks += Stacks;
+		OutMaxStacks += FMath::Max(Stacks, Def ? Def->GetStackLimitCount() : Stacks);   // 한도 없음(0)이면 지금 스택이 최대
+	}
+}
+
 void UDRAbilitySystemLibrary::GetAlivePlayersWithinRadius(const UObject* WorldContextObject, const FVector& Origin,
 	float Radius, TArray<AActor*>& OutPlayers)
 {
@@ -823,6 +844,15 @@ FGameplayEffectContextHandle UDRAbilitySystemLibrary::ApplyDamageEffect(const FD
 	{
 		DRContext->SetSourceAbilityTags(DamageEffectParams.SourceAbilityTags);
 		DRContext->SetHitImpact(DamageEffectParams.HitImpact);
+		DRContext->SetHitVFX(DamageEffectParams.HitVFX);
+		if (DamageEffectParams.bHasHitOrigin)
+		{
+			DRContext->SetHitOrigin(DamageEffectParams.HitOrigin);
+		}
+		if (DamageEffectParams.bHasHitLocation)
+		{
+			DRContext->SetHitLocation(DamageEffectParams.HitLocation);
+		}
 	}
 	const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContexthandle);
 	if (!SpecHandle.IsValid()) return EffectContexthandle;   // 피해 GE 클래스 미지정
