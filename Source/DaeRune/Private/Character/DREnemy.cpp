@@ -36,6 +36,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "NavigationSystem.h"
+#include "Engine/CollisionProfile.h"
 #include "DaeRune/DRLogChannels.h"
 
 ADREnemy::ADREnemy()
@@ -81,6 +82,7 @@ ADREnemy::ADREnemy()
 	PartMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("PartMesh");
 	PartMeshComponent->SetupAttachment(GetMesh(), "PartSocket");
 	PartMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PartMeshComponent->SetGenerateOverlapEvents(false);
 	PartMeshComponent->SetVisibility(false); // 기본적으로 숨김
 	PartMeshComponent->SetIsReplicated(true);
 
@@ -89,6 +91,9 @@ ADREnemy::ADREnemy()
 	// 월드 공간 위젯이라 매 프레임 렌더 타깃에 다시 그렸다 — 웨이브(적 17마리)에서 게임 · 렌더 · 작업 스레드를 합쳐 1ms 넘게 들었다.
 	// 초당 30 번이면 피격 뒤 잔상 바(WBP_ProgressBar 의 InterpGhostBar)도 자연스럽다
 	HealthBar->SetRedrawTime(1.f / 30.f);
+	// 체력바는 보이기만 한다. 위젯 기본 충돌(UI 프로필 · 겹침 이벤트)이면 카메라를 향해 돌 때마다 겹침 검사를 했다
+	HealthBar->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	HealthBar->SetGenerateOverlapEvents(false);
 
 	// 작게 · 멀리 보이는 적은 애니메이션 갱신 빈도를 낮춘다(URO). 가까운 적은 매 프레임 그대로
 	GetMesh()->bEnableUpdateRateOptimizations = true;
@@ -707,6 +712,23 @@ void ADREnemy::BeginPlay()
 	// 화면에 안 보이는 적은 몽타주(공격 · 피격 — 노티파이 포함)만 돌리고 애니메이션 그래프 갱신은 건너뛴다.
 	// BP 들이 AlwaysTickPose 로 저장돼 있어 생성자 기본값으로는 바뀌지 않으므로 여기서 덮는다
 	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickMontagesWhenNotRendered;
+	// URO 가 평가를 건너뛴 프레임에는 물리 바디 · 바운드도 옮기지 않는다 (평가한 프레임에만 따라간다)
+	GetMesh()->bSkipKinematicUpdateWhenInterpolating = true;
+	GetMesh()->bSkipBoundsUpdateWhenInterpolating = true;
+
+	// 움직이는 적마다 붙은 컴포넌트의 쓸데없는 비용을 덜어 낸다 (웨이브 적 90마리 트레이스, 2026-12-08).
+	// 생성자 기본값을 BP 가 덮었을 수 있어 여기서 다시 맞춘다.
+	// - 체력바: 충돌 없음. 카메라를 향해 돌 때마다 겹침 검사(UI 프로필)를 했다
+	// - 메시가 없는 무기 컴포넌트(개 등): 틱할 일이 없다
+	if (HealthBar)
+	{
+		HealthBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		HealthBar->SetGenerateOverlapEvents(false);
+	}
+	if (Weapon && !Weapon->GetSkeletalMeshAsset())
+	{
+		Weapon->SetComponentTickEnabled(false);
+	}
 
 	// 커스텀 히트박스 자동 수집 및 콜리전 설정
 	SetupHitboxComponents();

@@ -460,11 +460,24 @@ Cues follow the existing convention (`SC_SFX` class, volume 0.75, 3D = `SA_Short
 ### Stage Lighting and Graphics Quality
 Stage1 and Stage2 have no light actors (Lobby, Tutorial and the main menu only a few point lights): emissive materials light the maps. Since 2026-12-07 two paths do it, picked by graphics quality.
 - **Low · Medium · High: baked fallback lighting** (user goal: a GTX 1050 Ti 4GB runs up to High comfortably). `Config/DefaultScalability.ini` sets `r.Lumen.DiffuseIndirect.Allow=0` + `r.DistanceFieldAO=0` at GI quality 0-2 and `r.Lumen.Reflections.Allow=0` at reflection quality 2. Light comes from a **volumetric lightmap baked from the emissive materials** (Lightmass, 4 bounces, 50 uu detail cells). `DefaultEngine.ini` has `r.AllowStaticLighting=True` (and `r.SupportLowQualityLightmaps=False`) for this.
-- **Epic · Cinematic: Lumen** (engine values; Epic is the default quality). No code toggles anything: while Lumen GI renders, the engine sets `PrecomputedIndirectLightingColorScale` to 0 (`SceneRendering.cpp`), so the baked light disappears by itself. Lumen screenshots before / after enabling static lighting matched (mean difference ≈ Lumen noise).
+- **Epic · Cinematic: Lumen** (engine values, except that Cinematic's Lumen GI / translucency reflection values are capped at Epic's — see below; Epic is the default quality). No code toggles anything: while Lumen GI renders, the engine sets `PrecomputedIndirectLightingColorScale` to 0 (`SceneRendering.cpp`), so the baked light disappears by itself. Lumen screenshots before / after enabling static lighting matched (mean difference ≈ Lumen noise).
 - **Map setup** (all done by `UDRBakedLightingEditorTools::PrepareWorldForBakedFallback`): every Static static mesh component is `LightmapType = ForceVolumetric` — the map meshes are Nanite with only UV 0, so there are no lightmap UVs and no surface lightmaps. Meshes with an emissive material (glTF `EmissiveFactor` × `EmissiveStrength` > 0.01, unlit, or a connected Emissive pin) get `LightmassSettings.bUseEmissiveForStaticLighting`. Static / stationary lights become Movable: under Lumen the engine zeroes precomputed lighting, which would also remove a static light's direct light. With static lighting off they already behaved as movable, so nothing changed for them. World settings get the Lightmass values above. Baked: Stage1, Stage2, LobbyMap, TutorialMap, MainMenu with `SL_LobbyPreview` / `SL_TutorialPreview` (each has a `<map>_BuiltData` asset, 10–25 s per production bake on CPU Lightmass). Not baked: test maps (StartupMap, VFXTest, MetricsMap, NewWorld) and the empty TransitionMap.
 - ★**After editing a map, re-bake it**: open it and run `DRBakeFallbackLighting` in the editor console (`preview` for a quick check, default production), then save the map and its `_BuiltData`. Otherwise Low–High show the old lighting (Epic is unaffected). Movable / BP actors (doors, cleanser site, train, enemies) are not baked: they receive the baked light but don't emit or block it — the cleanser site's orange pillar tints the floor pink under Lumen but not in the baked tiers.★
 - **Look**: Stage2, lobby, tutorial and main menu look nearly the same as Lumen. Stage1 is a bit brighter / less blue in places, and the start room is a little darker at High than at Epic. A 100 uu cell preview bake showed blotches; 50 uu production is smooth. Comparison shots: `Saved/Screenshots/quality_tiers_baked.png`, `lumen_cmp_*.png`.
-- **Cost** (RTX 4060 Laptop, ~1080p, Stage1 PIE, GPU time): Low 4.2–4.9 ms · Medium 4.9–5.6 · **High 5.2–5.4 (was 8.6–9.8 with Lumen)** · Epic 9.5–9.8 · Cinematic 27.5–29.4 (Lumen alone 22–23 ms; the Cinematic GI tier uses engine values — consider capping it at Epic). Estimated GTX 1050 Ti High ≈ 15–20 ms.
+- **Cost** (RTX 4060 Laptop, ~1080p, Stage1 PIE, GPU time): Low 4.2–4.9 ms · Medium 4.9–5.6 · **High 5.2–5.4 (was 8.6–9.8 with Lumen)** · Epic 9.5–9.8 · Cinematic 27.5–29.4 before the cap below (Lumen alone 22–23 ms). Estimated GTX 1050 Ti High ≈ 15–20 ms.
+- **Cinematic Lumen = Epic** (2026-12-08, `DefaultScalability.ini` `[GlobalIlluminationQuality@Cine]` / `[ReflectionQuality@Cine]`):
+  - **Why**: the engine's Cinematic values trace about 16× as much — 4× the screen probes (`DownsampleFactor` 16 → 8) × 4× the rays per probe (`TracingOctahedronResolution` 8 → 16).
+  - **Packaged Stage1 start room**:
+
+    | Cinematic setting | fps | GPU | Lumen |
+    |---|---|---|---|
+    | engine values | 36 | 26.9 ms | 22.0 ms |
+    | Epic Lumen values (now) | 111 | 8.5 ms (= Epic) | — |
+    | `DownsampleFactor` 16 only | 75 | — | 8.0 ms |
+
+  - **Look**: the four screenshots (Epic, Cinematic, both variants) could not be told apart; the mean pixel difference was at Lumen noise level.
+  - **Other groups**: the rest of Cinematic (SSR 4, shadow 4096, textures, effects) is kept. It cost nothing measurable here (VRAM +600 MB).
+  - **Checked**: `-game -nullrhi` printed the Cinematic cvars as Epic's (`LastSetBy: Scalability`); High still has Lumen off.
 - **Packaged build** (Development, 2026-12-07, Stage1 start room standing still, 1920x1080 windowed, last 20 s of a CSV capture):
 
   | Quality | fps | GPU | VRAM |
@@ -498,7 +511,22 @@ Stage1 and Stage2 have no light actors (Lobby, Tutorial and the main menu only a
     - `ADREnemy::BeginPlay` sets `VisibilityBasedAnimTickOption = OnlyTickMontagesWhenNotRendered`. It is set at runtime because the enemy BPs saved `AlwaysTickPose`. Off-screen enemies run only montages (attacks, hit reacts and their notifies). 60 off-screen dogs: game thread 15.0 → 14.1 ms in PIE.
     - Per-enemy CPU (PIE, fast CPU) ≈ 0.11 ms on the game thread: movement ~35 %, animation ~35 %, bone / physics body / overlap updates ~15 %.
       - The two changes above barely moved this in a chase test where enemies keep moving (80 dogs +8.9 → +8.2 ms, within noise).
-      - Bigger cuts need structural changes. Options: NavWalking movement (risks knockback / wall stun), distance-based tick throttling, the Animation Budget Allocator.
+      - Bigger cuts need structural changes. Options: NavWalking movement (risks knockback / wall stun), the Animation Budget Allocator.
+    - **Distance-based tick throttling was checked and dropped** (2026-12-08). In an Insights trace, 90 freshly spawned dogs standing still for ~9 s cost almost nothing (10.5 ms frame vs 9.7 with none). The cost comes only from dogs that chase and attack, and in waves those are near some player.
+    - **Per-moving-enemy waste removed** (2026-12-08, from the same trace: 90 moving dogs made ~1000 component transform updates and ~260 overlap queries per frame):
+      - `HealthBar` (`DRBillboardWidgetComponent`) had the widget default collision (`UI` profile, overlap events). Each time it turned toward the camera it ran an overlap query. Now it has no collision (constructor + `BeginPlay`).
+      - `Weapon` without a mesh (dogs) no longer ticks; `PartMesh` (no collision) no longer generates overlap events.
+      - `bSkipKinematicUpdateWhenInterpolating` / `bSkipBoundsUpdateWhenInterpolating` on the mesh: on frames URO skips, physics bodies and bounds stay. The mesh physics bodies still follow every evaluated frame — they block Visibility for player aim and the hit cue's `SnapToMesh` uses them, so kinematic updates are not turned off.
+      - **Result** (1-player PIE, 90 dogs chasing / attacking at the site, `BP_Dog_Phase3`):
+
+        | | Game thread | CMC | Anim | TickActors |
+        |---|---|---|---|---|
+        | Before | 23.6 ms | 3.18 | 2.70 | 4.33 |
+        | After (2 runs) | 20.1 / 19.9 ms | 2.7 | 1.75 | 3.6 |
+
+        That is about −26 % of the dogs' share (editor base ≈ 9.7 ms).
+      - **Checked**: the health bar still shows and updates on damage (150 → 90), and faces the camera.
+      - **Not checked**: a packaged build, clients, other enemy BPs.
   - **Lobby / tutorial point light shadows off** (2026-12-07): `LobbyMap` `PointLight` / `PointLight2` (1 cd) and the nine `TutorialMap` lights (50 cd) have `CastShadows` off.
     - With / without shadows looked identical, and the GPU dropped 1.26 ms (4060 Laptop) on both maps: lobby 5.84 → 4.58, tutorial 6.43 → 5.17 ms.
     - `MainMenu` keeps its shadows: the soft shadow at the desk's lower left disappears without them.
@@ -521,6 +549,21 @@ Stage1 and Stage2 have no light actors (Lobby, Tutorial and the main menu only a
   - **How to profile**: run the packaged binary with `-trace=cpu,frame,bookmark -statnamedevents -tracefile=X.utrace`, then export with `UnrealInsights.exe -OpenTraceFile=X -AutoQuit -NoUI -ExecOnAnalysisCompleteCmd="@=cmds.txt"` (`TimingInsights.ExportTimerStatistics <path> -threads=GameThread|RenderThread*|RHIThread|*Worker* -startTime= -endTime=`).
     - ★Write the paths with forward slashes: backslashes are eaten as escapes and the files land nowhere.★
     - ★PowerShell 5.1 reads a BOM-less UTF-8 `.ps1` as the ANSI code page, and a Korean comment line can swallow the next line.★
+- **Multiplayer host load** (2026-12-08, 4-player PIE: listen server in the editor + 3 client processes via `UDRWardrobeEditorTools::StartPlayMultiProcess`, Stage1 start room, players `State.Invulnerable`, `BP_Dog_Phase3` spawned around them and attacking):
+
+  | Dogs | Host game thread, 4 players | Host game thread, solo | ServerReplicateActors | Host upload, 3 clients |
+  |---|---|---|---|---|
+  | 0 | 11.2 ms | 9.7 ms | 0.26 ms | 3.6 KB/s |
+  | 30 | 16.2 ms | 14.8 ms | 0.36 ms | 45 KB/s |
+  | 60 | 21.4 ms | 19.7 ms | 1.05 ms | 75 KB/s |
+  | 90 | 26.0 ms | 25.1 ms | 1.79 ms | 87 KB/s |
+
+  - **Reading**: the editor adds ~5 ms of UI. Each step's new dogs were measured 5.5–11.5 s after spawning, and fresh dogs stay idle for ~9 s, so the per-dog numbers lean low. Moving dogs cost ≈ 0.15–0.19 ms each in the editor. Each dog costs the host ≈ 0.165 ms in both cases: CharacterMovement 0.04, actor tick 0.045, animation, BT. Networking adds only ~0.02 ms per dog (3 clients). No saturated connections; upload ≈ 29 KB/s per client at 90 dogs.
+  - **Conclusion**: the host's limit is the enemy count (server AI / movement), not replication or bandwidth.
+  - **4-player waves**: 8 dogs per player per wave (12 at wave levels 4–5, `DT_WaveLevelData`), i.e. 32–48 per wave in batches of 4 every 1.5–2.5 s. About 30–60 alive at once; the cap is 100 (game over).
+  - **Estimate**: on this CPU 50 dogs ≈ 14 ms host game thread in a packaged build. A weak 4-core host (≈ 2× slower per core) would be ≈ 25–30 ms there, i.e. 35–40 fps.
+  - **Not measured**: client processes (they ran at 30 fps / Low on purpose), real waves with mixed enemies, Stage2.
+  - ★The `-game` client processes also answer Python remote execution — pick the node where `unreal.EditorLevelLibrary` exists, or commands land in a client.★
 - Before 2026-12-07 Low/Medium kept Lumen on with the High values plus Epic's screen probe gather (`DownsampleFactor 16`, `StochasticInterpolation 0` — the High 1/32 stochastic probes made the emissive-only GI sparkle while moving). Lumen is now off there, so those overrides were removed.
 
 **Map material gloss (2026-11-26)**: the map materials are glTF Interchange instances of `MI_Default_Opaque_DS` (`RoughnessFactor` / `MetallicFactor`). The near-mirror ones (Stage1 blue pipes `Material_012` roughness 0.08, floor, Stage2 floors / metal / walls 0.12-0.3 with metallic up to 0.63) showed realistic Lumen reflections of the emissive strips, which clashed with the toy style. They are now matte plastic: roughness 0.6, metallic 0 (Stage2 `stage2_gold_M` keeps metallic 0.35, roughness 0.5). New map materials should follow the same rule. Reimporting the source glTF resets these values. Lobby and Tutorial materials were left as they were.
