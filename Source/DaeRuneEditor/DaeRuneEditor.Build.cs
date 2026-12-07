@@ -16,7 +16,7 @@ public class DaeRuneEditor : ModuleRules
 		{
 			"DaeRune",
 			"Slate", "SlateCore", "UMG", "UMGEditor", "InputCore",
-			"UnrealEd", "BlueprintGraph", "Kismet", "AssetRegistry",
+			"UnrealEd", "LevelEditor", "BlueprintGraph", "Kismet", "AssetRegistry",
 			"Niagara", "NiagaraEditor",
 			"GameplayTags", "GameplayAbilities",
 			"AIModule", "AIGraph", "BehaviorTreeEditor"
