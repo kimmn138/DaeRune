@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "GameFramework/Actor.h"
 #include "DRVFXEditorTools.generated.h"
 
 class UNiagaraComponent;
@@ -187,4 +188,15 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
 	static FString DumpNiagaraParticles(UNiagaraComponent* Component, const FString& EmitterName, const TArray<FString>& Attributes, int32 MaxParticles = 16);
+
+	/**
+	 * PIE 월드(WorldContextObject 의 월드)에 액터를 소환한다 — 충돌이 있어도 그 자리에(AlwaysSpawn). 폰이면 기본 컨트롤러도 붙인다.
+	 * Python 에는 PIE 월드에 액터를 만드는 함수가 없다 (EditorLevelLibrary 는 에디터 월드, Summon 은 몸 앞 72uu 라 큰 보스는 충돌로 실패)
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static AActor* SpawnActorInWorld(UObject* WorldContextObject, TSubclassOf<AActor> ActorClass, FVector Location, FRotator Rotation);
+
+	/** 두더지 검기(ADRS2MoleSlashWave)를 GA 처럼 지연 소환 + InitWave(속도 · 사거리 → 수명)로 띄운다 — 피해 없음 (시험용) */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static AActor* SpawnMoleSlashWaveForTest(UObject* WorldContextObject, TSubclassOf<AActor> WaveClass, FVector Location, FRotator Rotation, float Speed, float MaxRange);
 };

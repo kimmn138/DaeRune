@@ -11,6 +11,10 @@
 #include "DaeRune/DaeRune.h"
 #include "Engine/World.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "GameFramework/WorldSettings.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 
 ADRS2MoleSlashWave::ADRS2MoleSlashWave()
 {
@@ -51,6 +55,58 @@ void ADRS2MoleSlashWave::BeginPlay()
 	}
 
 	LastTickLocation = GetActorLocation();
+
+	StartFlightEffect();
+}
+
+void ADRS2MoleSlashWave::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	StopFlightEffect();
+	Super::EndPlay(EndPlayReason);
+}
+
+void ADRS2MoleSlashWave::Destroyed()
+{
+	StopFlightEffect();
+
+	// 벽에 막히지 않고 사라짐 = 사거리 끝. 클라는 벽 착탄 멀티캐스트(MulticastSurfaceImpact)를 받으면 bHit 가 서 있다
+	UWorld* World = GetWorld();
+	if (!bHit && ExpireEffect && World && !World->bIsTearingDown && GetNetMode() != NM_DedicatedServer)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, ExpireEffect, GetActorLocation(), GetActorRotation(),
+			FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+	}
+	Super::Destroyed();
+}
+
+void ADRS2MoleSlashWave::StartFlightEffect()
+{
+	UWorld* World = GetWorld();
+	if (!FlightEffect || !World || FlightEffectComponent || World->GetNetMode() == NM_DedicatedServer) return;
+
+	// 투사체가 아니라 월드 설정 액터가 가진다 — 투사체가 파괴돼도 떼어 낸 뒤 남은 입자를 끝까지 그린다 (bAutoDestroy).
+	// 투사체 루트에 붙어 스폰 회전(Yaw + 대각 Roll ±45)을 그대로 따른다 — 칼날 = 로컬 Y
+	UNiagaraComponent* Effect = NewObject<UNiagaraComponent>(World->GetWorldSettings());
+	Effect->SetAsset(FlightEffect);
+	Effect->SetAutoDestroy(true);
+	Effect->bAutoActivate = false;
+	Effect->bAllowAnyoneToDestroyMe = true;
+	Effect->SetVisibleInRayTracing(false);
+	Effect->RegisterComponentWithWorld(World);
+	Effect->AttachToComponent(GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	Effect->Activate(true);
+	FlightEffectComponent = Effect;
+}
+
+void ADRS2MoleSlashWave::StopFlightEffect()
+{
+	UNiagaraComponent* Effect = FlightEffectComponent;
+	FlightEffectComponent = nullptr;
+	if (IsValid(Effect))
+	{
+		Effect->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		Effect->Deactivate();
+	}
 }
 
 void ADRS2MoleSlashWave::InitWave(float InSpeed, float InMaxRange)
@@ -99,7 +155,10 @@ void ADRS2MoleSlashWave::Tick(float DeltaSeconds)
 	if (UDRAbilitySystemLibrary::LineTraceWorldGeometry(GetWorld(), Hit, LastTickLocation, Now, Params))
 	{
 		SetActorLocation(Hit.ImpactPoint);
-		OnHit();            // 임팩트 연출 + bHit = true
+		// 착탄 연출 — BP 가 bImpactOnSurface 면 서버가 막은 면 앞뒤의 보이는 벽면을 찾아 모두에게 보낸다(+X = 면 법선),
+		// 아니면 예전처럼 이 자리에서 OnHit
+		PlayImpact(Hit.GetActor(), Hit.GetComponent(), &Hit);
+		bHit = true;
 		Destroy();
 		return;
 	}
@@ -110,24 +169,32 @@ void ADRS2MoleSlashWave::Tick(float DeltaSeconds)
 void ADRS2MoleSlashWave::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (DamageEffectParams.SourceAbilitySystemComponent == nullptr) return;
+	if (!IsValid(OtherActor)) return;
 
-	AActor* SourceAvatarActor = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor();
-	if (!IsValid(SourceAvatarActor) || !IsValid(OtherActor)) return;
-	if (SourceAvatarActor == OtherActor) return;
-	if (!UDRAbilitySystemLibrary::IsNotFriend(SourceAvatarActor, OtherActor)) return;
-
-	// ★플레이어만 때린다. 벽·소품이 여기 들어와도 걸러진다 (지형 정지는 Tick 담당).
+	// ★플레이어만 때린다. 벽·소품 · 보스 자신이 여기 들어와도 걸러진다 (지형 정지는 Tick 담당).
 	//   "Player" 액터 태그가 아니라 타입으로 판별한다 — 태그는 BP 설정에만 있어 레벨 실수에 취약하다.
+	//   (검기는 보스만 쏘므로 플레이어는 늘 적이다 — 피해 파라미터는 서버에만 있어 클라 연출은 이 판별만으로 한다)
 	if (Cast<ADRCharacter>(OtherActor) == nullptr) return;
 
 	// 동일 대상 재타격 금지 (관통 중 오버랩 재진입 방지)
 	if (HitActors.Contains(OtherActor)) return;
 	HitActors.Add(OtherActor);
 
+	// 벤 자리 — 몸 가운데에 검기와 같은 회전(대각 칼자국)으로. 머신마다 자기 오버랩으로 띄운다
+	// (예전에는 이 앞에서 피해 파라미터가 없는 클라가 돌아가 클라 화면에는 관통 연출 훅이 한 번도 불리지 않았다)
+	if (PierceEffect && GetNetMode() != NM_DedicatedServer)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, PierceEffect, OtherActor->GetActorLocation(), GetActorRotation(),
+			FVector::OneVector, true, true, ENCPoolMethod::AutoRelease);
+	}
 	OnPierceVisual(OtherActor->GetActorLocation());
 
 	if (!HasAuthority()) return;
+	if (DamageEffectParams.SourceAbilitySystemComponent == nullptr) return;
+
+	AActor* SourceAvatarActor = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor();
+	if (!IsValid(SourceAvatarActor) || SourceAvatarActor == OtherActor) return;
+	if (!UDRAbilitySystemLibrary::IsNotFriend(SourceAvatarActor, OtherActor)) return;
 
 	// 피해 · 넉백은 투사체 공용 경로 (칼날 기울기 Roll 은 FRotator::Vector 가 쓰지 않아 넉백 방향에 섞이지 않는다)
 	ApplyImpactDamage(OtherActor);

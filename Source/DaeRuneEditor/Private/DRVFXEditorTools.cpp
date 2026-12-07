@@ -1,6 +1,9 @@
 // Copyright DaeRune
 
 #include "DRVFXEditorTools.h"
+#include "Actor/Stage2/DRS2MoleSlashWave.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 
 #include "NiagaraComponent.h"
 #include "NiagaraDataSet.h"
@@ -1598,4 +1601,36 @@ FString UDRVFXEditorTools::DumpNiagaraParticles(UNiagaraComponent* Component, co
 #else
 	return FString();
 #endif
+}
+
+AActor* UDRVFXEditorTools::SpawnActorInWorld(UObject* WorldContextObject, TSubclassOf<AActor> ActorClass, FVector Location, FRotator Rotation)
+{
+	UWorld* World = WorldContextObject ? WorldContextObject->GetWorld() : nullptr;
+	if (!World || !ActorClass) return nullptr;
+
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Actor = World->SpawnActor<AActor>(ActorClass, Location, Rotation, Params);
+	if (APawn* Pawn = Cast<APawn>(Actor))
+	{
+		if (!Pawn->GetController())
+		{
+			Pawn->SpawnDefaultController();
+		}
+	}
+	return Actor;
+}
+
+AActor* UDRVFXEditorTools::SpawnMoleSlashWaveForTest(UObject* WorldContextObject, TSubclassOf<AActor> WaveClass, FVector Location, FRotator Rotation, float Speed, float MaxRange)
+{
+	UWorld* World = WorldContextObject ? WorldContextObject->GetWorld() : nullptr;
+	if (!World || !WaveClass || !WaveClass->IsChildOf(ADRS2MoleSlashWave::StaticClass())) return nullptr;
+
+	const FTransform SpawnTransform(Rotation.Quaternion(), Location);
+	ADRS2MoleSlashWave* Wave = World->SpawnActorDeferred<ADRS2MoleSlashWave>(WaveClass.Get(), SpawnTransform, nullptr, nullptr,
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!Wave) return nullptr;
+	Wave->InitWave(Speed, MaxRange);
+	Wave->FinishSpawning(SpawnTransform);
+	return Wave;
 }

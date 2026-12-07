@@ -19,6 +19,12 @@ void UDREliteRoar::StartRoarAura()
 
 	bAuraCleanedUp = false;
 
+	// 오라 범위 표시 (모든 머신 — ADREnemy 가 반경을 복제해 발밑에 그린다). CleanupAura 가 끈다
+	if (ADREnemy* Enemy = Cast<ADREnemy>(AvatarActor))
+	{
+		Enemy->SetRoarAuraRadius(RoarRadius);
+	}
+
 	// Immediately run first tick (apply buffs to enemies already in range)
 	TickRoarAura();
 
@@ -156,6 +162,11 @@ void UDREliteRoar::CleanupAura()
 		{
 			World->GetTimerManager().ClearTimer(AuraTickTimerHandle);
 			World->GetTimerManager().ClearTimer(AuraDurationTimerHandle);
+		}
+
+		if (ADREnemy* Enemy = Cast<ADREnemy>(AvatarActor); Enemy && Enemy->HasAuthority())
+		{
+			Enemy->SetRoarAuraRadius(0.f);
 		}
 	}
 

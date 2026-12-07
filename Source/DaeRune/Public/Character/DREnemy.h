@@ -16,6 +16,7 @@ class ADRAIController;
 class UShapeComponent;
 class UNiagaraSystem;
 class UNiagaraComponent;
+class UDecalComponent;
 class USoundBase;
 class UMaterialInterface;
 
@@ -175,6 +176,13 @@ public:
 	bool IsBoss() const { return bIsBoss; }
 
 	/**
+	 * 서버: 포효 오라(UDREliteRoar) 범위 표시를 켠다(Radius > 0, 오라 반경) / 끈다(0). 모든 머신이 발밑에 그린다 (RoarAuraRadius 복제).
+	 * 오라가 시작할 때와 끝날 때(지속 시간 · 사망 · 취소) 어빌리티가 부른다
+	 */
+	UFUNCTION(BlueprintCallable, Category = "VFX|Roar")
+	void SetRoarAuraRadius(float Radius);
+
+	/**
 	 * 공격 · 스킬 어빌리티가 도는 중인가 (그 어빌리티의 ActivationOwnedTags = Abilities.Attack / Skill1 / Skill2).
 	 * 이 동안은 전투 대상을 따라 돌지 않는다 — 공격 방향은 시작할 때 정해지고, 옆으로 피하면 빗나간다.
 	 */
@@ -224,6 +232,47 @@ protected:
 
 	void TauntedTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void RefreshTagDrivenVFX() override;
+
+	// ========== 엘리트 포효 (오라 범위 · 버프 받은 적 표시) ==========
+
+	/**
+	 * 포효 오라가 켜져 있는 동안 발밑에 그리는 범위 — M_DRFX_SoftDecal 인스턴스(MI_DRFX_SoftDecal_RoarAura).
+	 * 고리가 오라 반경에 오게 크기를 맞추고, 켤 때 RoarAuraExpandTime 동안 가운데에서 퍼져 나간다. 포효하는 적(BP_ElteBear)에 지정
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Roar")
+	TObjectPtr<UMaterialInterface> RoarAuraDecalMaterial;
+
+	/** 오라 경계에서 피어오르는 불티 (NS_DRFX_RoarAura, User AuraRadius) — 발밑에 붙는다 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Roar")
+	TObjectPtr<UNiagaraSystem> RoarAuraVFX;
+
+	/** 범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Roar", meta = (ClampMin = "10.0"))
+	float RoarAuraDecalDepth = 140.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Roar", meta = (ClampMin = "0.0"))
+	float RoarAuraExpandTime = 0.6f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Roar", meta = (ClampMin = "0.0"))
+	float RoarAuraFadeOutTime = 0.6f;
+
+	/**
+	 * 다른 적의 포효 버프(Buff.Elite.Roar)를 받은 동안 몸에 붙는 표시 (NS_DRFX_RoarBuffed — 발밑 파동 · 위로 오르는 셰브론 · 불티).
+	 * 태그는 Minimal 복제로 모든 클라에 온다. 몸 크기는 캡슐로 User BodyRadius · BodyHeight 에 넣는다. 모든 적이 받을 수 있어 기본값 = 생성자
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "VFX|Roar")
+	TObjectPtr<UNiagaraSystem> RoarBuffedVFX;
+
+	void RoarBuffTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
+
+	UPROPERTY(ReplicatedUsing = OnRep_RoarAuraRadius)
+	float RoarAuraRadius = 0.f;
+
+	UFUNCTION()
+	void OnRep_RoarAuraRadius();
+
+	/** 이 머신에서 오라 범위 표시를 RoarAuraRadius · bDead 에 맞춘다 */
+	void UpdateRoarAuraVFX();
 
 	// ========== 타격감 (공용 피격 큐 UDRGameplayCue_EnemyHit) ==========
 
@@ -414,6 +463,17 @@ private:
 	// 도발 표시 이펙트 — 처음 걸릴 때 만들고 이후엔 켜고 끄기만 한다
 	UPROPERTY(Transient)
 	TObjectPtr<UNiagaraComponent> TauntedVFXComponent;
+
+	// 포효 버프 표시 — 도발 표시와 같이 처음 걸릴 때 만들고 켜고 끄기만 한다
+	UPROPERTY(Transient)
+	TObjectPtr<UNiagaraComponent> RoarBuffedVFXComponent;
+
+	// 포효 오라 범위 — 데칼은 끌 때 스스로 옅어지며 사라지게(SetFadeOut) 놓아 주고, 다시 켜면 새로 만든다
+	UPROPERTY(Transient)
+	TObjectPtr<UDecalComponent> RoarAuraDecal;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UNiagaraComponent> RoarAuraVFXComponent;
 
 protected:
 	// 외곽선 레벨 (초기 복제만 — 스폰 시 고정)

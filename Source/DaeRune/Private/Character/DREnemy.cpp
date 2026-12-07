@@ -29,6 +29,8 @@
 #include "NiagaraSystem.h"
 #include "Misc/DataValidation.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/DecalComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Combat/DRHitFeedbackSubsystem.h"
 #include "Camera/PlayerCameraManager.h"
@@ -104,6 +106,10 @@ ADREnemy::ADREnemy()
 	CorpsePoofVFX = CorpsePoof.Object;
 	WaterRewardOrbVFX = WaterOrb.Object;
 	WaterRewardPopVFX = WaterPop.Object;
+
+	// 포효 버프 표시 — 어느 적이든 받을 수 있다(아르마딜로 · 잠자리 BP 는 BP_EnemyBase 를 거치지 않는다)
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> RoarBuffed(TEXT("/Game/Blueprints/VFX/DRFX/Systems/NS_DRFX_RoarBuffed.NS_DRFX_RoarBuffed"));
+	RoarBuffedVFX = RoarBuffed.Object;
 }
 
 FVector ADREnemy::GetBodyCenter() const
@@ -121,6 +127,9 @@ void ADREnemy::MulticastHandleDeath_Implementation(const FVector& DeathImpulse)
 	const FVector AirVelocity = bFallAfterDeath ? MoveComp->Velocity : FVector::ZeroVector;
 
 	Super::MulticastHandleDeath_Implementation(DeathImpulse);
+
+	// 포효 오라 범위는 어빌리티가 끝나며 서버가 끄지만, 죽는 화면에서는 바로 지운다
+	UpdateRoarAuraVFX();
 
 	if (bFallAfterDeath)
 	{
@@ -298,6 +307,7 @@ void ADREnemy::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 	DOREPLIFETIME(ADREnemy, bIsAggroed);
 	DOREPLIFETIME(ADREnemy, bCarriesPart);
 	DOREPLIFETIME_CONDITION(ADREnemy, WaveOutlineLevel, COND_InitialOnly);
+	DOREPLIFETIME(ADREnemy, RoarAuraRadius);
 }
 
 void ADREnemy::SetCarriesPart(bool bNewCarriesPart)
@@ -796,6 +806,8 @@ void ADREnemy::InitAbilityActorInfo()
 	AbilitySystemComponent->RegisterGameplayTagEvent(FDRGameplayTags::Get().Debuff_Stun, EGameplayTagEventType::NewOrRemoved).AddUObject(this, &ADREnemy::StunTagChanged);
 	// 도발 표시 — 태그가 Minimal 복제로 클라에도 오므로 모든 머신에서 바인딩한다
 	AbilitySystemComponent->RegisterGameplayTagEvent(FDRGameplayTags::Get().Debuff_Taunted, EGameplayTagEventType::NewOrRemoved).AddUObject(this, &ADREnemy::TauntedTagChanged);
+	// 포효 버프 표시 — 도발과 같다 (태그 Minimal 복제)
+	AbilitySystemComponent->RegisterGameplayTagEvent(FDRGameplayTags::Get().Buff_Elite_Roar, EGameplayTagEventType::NewOrRemoved).AddUObject(this, &ADREnemy::RoarBuffTagChanged);
 
 	// 서버에서만 기본 어트리뷰트 초기화
 	if (HasAuthority())
@@ -847,6 +859,123 @@ void ADREnemy::RefreshTagDrivenVFX()
 	else if (TauntedVFXComponent && TauntedVFXComponent->IsActive())
 	{
 		TauntedVFXComponent->Deactivate();
+	}
+
+	// 포효 버프 표시 — 캡슐 바닥(발밑)에 붙인다. 적마다 몸 크기가 달라 캡슐 크기를 User 값으로 넘긴다
+	const bool bRoarBuffed = !bDead && AbilitySystemComponent &&
+		AbilitySystemComponent->HasMatchingGameplayTag(FDRGameplayTags::Get().Buff_Elite_Roar);
+	UCapsuleComponent* Capsule = GetCapsuleComponent();
+	if (bRoarBuffed && Capsule)
+	{
+		if (!RoarBuffedVFXComponent && RoarBuffedVFX)
+		{
+			RoarBuffedVFXComponent = UNiagaraFunctionLibrary::SpawnSystemAttached(
+				RoarBuffedVFX, Capsule, NAME_None,
+				FVector(0.f, 0.f, -Capsule->GetUnscaledCapsuleHalfHeight()), FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset,
+				/*bAutoDestroy*/ false, /*bAutoActivate*/ false);
+			if (RoarBuffedVFXComponent)
+			{
+				// 크기는 User 값으로 정한다 — 액터 스케일이 입자 위치에만 들어가 크기와 어긋나지 않게 컴포넌트 스케일은 1
+				RoarBuffedVFXComponent->SetUsingAbsoluteScale(true);
+				RoarBuffedVFXComponent->SetWorldScale3D(FVector::OneVector);
+				RoarBuffedVFXComponent->SetVariableFloat(TEXT("BodyRadius"), Capsule->GetScaledCapsuleRadius());
+				RoarBuffedVFXComponent->SetVariableFloat(TEXT("BodyHeight"), Capsule->GetScaledCapsuleHalfHeight() * 2.f);
+			}
+		}
+		if (RoarBuffedVFXComponent && !RoarBuffedVFXComponent->IsActive())
+		{
+			RoarBuffedVFXComponent->Activate(true);
+		}
+	}
+	else if (RoarBuffedVFXComponent && RoarBuffedVFXComponent->IsActive())
+	{
+		RoarBuffedVFXComponent->Deactivate();
+	}
+}
+
+void ADREnemy::RoarBuffTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
+{
+	RefreshTagDrivenVFX();
+}
+
+void ADREnemy::SetRoarAuraRadius(float Radius)
+{
+	if (!HasAuthority()) return;
+
+	RoarAuraRadius = FMath::Max(Radius, 0.f);
+	OnRep_RoarAuraRadius();		// 리슨 서버 화면
+	ForceNetUpdate();
+}
+
+void ADREnemy::OnRep_RoarAuraRadius()
+{
+	UpdateRoarAuraVFX();
+}
+
+void ADREnemy::UpdateRoarAuraVFX()
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+
+	UCapsuleComponent* Capsule = GetCapsuleComponent();
+	const bool bOn = RoarAuraRadius > 0.f && !bDead && Capsule;
+	if (bOn)
+	{
+		const FVector Feet(0.f, 0.f, -Capsule->GetUnscaledCapsuleHalfHeight());
+
+		// 범위 데칼 — 가운데에서 고리까지 퍼진 뒤(ExpandMode) 머문다. 고리 = UV 반경 RingUV → 데칼 반 크기 = 반경 / RingUV
+		if (!RoarAuraDecal && RoarAuraDecalMaterial)
+		{
+			constexpr float RingUV = 0.97f;
+			const float HalfSize = RoarAuraRadius / RingUV;
+			RoarAuraDecal = UGameplayStatics::SpawnDecalAttached(RoarAuraDecalMaterial,
+				FVector(RoarAuraDecalDepth, HalfSize, HalfSize), Capsule, NAME_None,
+				Feet, FRotator(-90.f, 0.f, 0.f), EAttachLocation::KeepRelativeOffset);
+			if (RoarAuraDecal)
+			{
+				// 크기는 반경으로만 — 액터 스케일이 데칼에 곱해지지 않게
+				RoarAuraDecal->SetUsingAbsoluteScale(true);
+				RoarAuraDecal->SetWorldScale3D(FVector::OneVector);
+				if (UMaterialInstanceDynamic* MID = RoarAuraDecal->CreateDynamicMaterialInstance())
+				{
+					MID->SetScalarParameterValue(TEXT("RingRadius"), RingUV);
+					MID->SetScalarParameterValue(TEXT("WarnStartTime"), GetWorld()->GetTimeSeconds());
+					MID->SetScalarParameterValue(TEXT("WarnDuration"), FMath::Max(RoarAuraExpandTime, 0.01f));
+				}
+			}
+		}
+
+		// 경계 불티
+		if (!RoarAuraVFXComponent && RoarAuraVFX)
+		{
+			RoarAuraVFXComponent = UNiagaraFunctionLibrary::SpawnSystemAttached(RoarAuraVFX, Capsule, NAME_None,
+				Feet, FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, /*bAutoDestroy*/ false, /*bAutoActivate*/ false);
+			if (RoarAuraVFXComponent)
+			{
+				RoarAuraVFXComponent->SetUsingAbsoluteScale(true);
+				RoarAuraVFXComponent->SetWorldScale3D(FVector::OneVector);
+			}
+		}
+		if (RoarAuraVFXComponent)
+		{
+			RoarAuraVFXComponent->SetVariableFloat(TEXT("AuraRadius"), RoarAuraRadius);
+			if (!RoarAuraVFXComponent->IsActive())
+			{
+				RoarAuraVFXComponent->Activate(true);
+			}
+		}
+	}
+	else
+	{
+		// 데칼은 스스로 옅어지며 지워지게 놓아 준다(소유 액터는 그대로 — DestroyOwnerAfterFade false). 다시 켜면 새로 만든다
+		if (RoarAuraDecal)
+		{
+			RoarAuraDecal->SetFadeOut(0.f, FMath::Max(RoarAuraFadeOutTime, 0.01f), false);
+			RoarAuraDecal = nullptr;
+		}
+		if (RoarAuraVFXComponent && RoarAuraVFXComponent->IsActive())
+		{
+			RoarAuraVFXComponent->Deactivate();
+		}
 	}
 }
 

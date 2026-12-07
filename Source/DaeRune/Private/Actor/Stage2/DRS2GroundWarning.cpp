@@ -3,6 +3,7 @@
 #include "Actor/Stage2/DRS2GroundWarning.h"
 
 #include "Components/DecalComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraComponent.h"
 #include "Net/UnrealNetwork.h"
 
@@ -94,9 +95,32 @@ void ADRS2GroundWarning::ApplyWarningVisual()
 	// BeginPlay 전에는 BP 연출을 시작하지 않는다 (타임라인/사운드가 동작하지 않는 시점)
 	if (!bBegunPlay) return;
 
-	if (WarningFX && WarningFX->GetAsset() && !WarningFX->IsActive())
+	// 데칼 채움 — 머신마다 자기 시각으로 센다 (머티리얼 Time = 월드 시간). 서버가 Duration 뒤 파괴하므로 끝도 맞는다
+	if (WarningDecal && DecalMaterial)
 	{
-		WarningFX->Activate(true);
+		if (!WarningDecalMID)
+		{
+			WarningDecalMID = WarningDecal->CreateDynamicMaterialInstance();
+			if (WarningDecalMID)
+			{
+				WarningDecalMID->SetScalarParameterValue(TEXT("WarnStartTime"), GetWorld()->GetTimeSeconds());
+			}
+		}
+		if (WarningDecalMID)
+		{
+			WarningDecalMID->SetScalarParameterValue(TEXT("WarnDuration"), Duration);
+		}
+	}
+
+	if (WarningFX && WarningFX->GetAsset())
+	{
+		// NS_DRFX_MoleWarning User 파라미터 — 켜기 전에 넣는다 (Saved/DRFX/scripts/build_mole_ground_vfx.txt 와 함께 바꾼다)
+		WarningFX->SetVariableFloat(TEXT("WarnRadius"), Radius);
+		WarningFX->SetVariableFloat(TEXT("WarnDuration"), Duration);
+		if (!WarningFX->IsActive())
+		{
+			WarningFX->Activate(true);
+		}
 	}
 
 	if (!bVisualStarted)

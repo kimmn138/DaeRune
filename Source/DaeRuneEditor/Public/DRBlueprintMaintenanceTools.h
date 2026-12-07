@@ -55,4 +55,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
 	static FString AddVariableSetNode(UBlueprint* Blueprint, FName VariableName,
 		const FString& ExecFromNode, FName ExecFromPin, const FString& ValueFromNode, FName ValueFromPin);
+
+	/**
+	 * FromNode 의 출력 핀(FromPin)을 ToNode 의 입력 핀(ToPin)에 잇는다 (스키마 검사 — 타입이 안 맞으면 false).
+	 * 입력 핀에 이미 무언가 이어져 있으면 그 연결은 끊긴다. 두 노드는 같은 그래프여야 한다 (컴파일 · 저장은 따로)
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool LinkPins(UBlueprint* Blueprint, const FString& FromNode, FName FromPin, const FString& ToNode, FName ToPin);
 };

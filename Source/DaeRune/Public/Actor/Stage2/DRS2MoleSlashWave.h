@@ -7,6 +7,8 @@
 #include "DRS2MoleSlashWave.generated.h"
 
 class UCapsuleComponent;
+class UNiagaraComponent;
+class UNiagaraSystem;
 
 /**
  * 두더지 보스 기본공격 투사체 — 45도 대각 검기 (Plan7 §17)
@@ -24,6 +26,10 @@ class UCapsuleComponent;
  *  ② 판정 형태 — 루트 Sphere 를 끄고 기울어진 캡슐 하나로 단일화한다.
  *     (스피어를 켜 두면 대각선의 사각이 중앙 구로 메워지고, 지면과 상시 오버랩되어 즉시 소멸한다)
  *  ③ 지형 정지 — 오버랩이 아니라 **프레임 간 수평 선분 트레이스**로 벽을 판정한다 (Tick 주석 참고).
+ *
+ * ★연출 (2026-12-06 원신 풍)★ — 칼날은 투사체가 사는 동안 계속 보인다 (FlightEffect, 월드 소유 · 투사체에 붙음).
+ *  예전 Slash_NS 는 입자 수명이 끝나며 흐려져, 멀리 날아갈 때 그림은 사라졌는데 판정만 남아 맞았다.
+ *  벽에 막히면 맞은 면 착탄(BP bImpactOnSurface + ImpactEffect), 플레이어를 베면 PierceEffect, 사거리 끝은 칼날만 사라진다.
  */
 UCLASS()
 class DAERUNE_API ADRS2MoleSlashWave : public ADRProjectile
@@ -34,6 +40,8 @@ public:
 	ADRS2MoleSlashWave();
 
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void Destroyed() override;
 
 	/**
 	 * 서버 전용. SpawnActorDeferred 직후 FinishSpawning 전에 GA 가 호출한다.
@@ -86,6 +94,25 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "SlashWave")
 	void OnPierceVisual(const FVector& HitLocation);
 
+	/**
+	 * 비행 이펙트 (NS_DRFX_MoleSlashWave, +X = 진행 · 칼날 = 로컬 Y). 투사체가 아니라 월드 설정 액터가 가지고 투사체 루트에 붙는다 —
+	 * 투사체가 파괴되면 떼어 내고 끈다: 칼날은 바로 지워지고(이미터 Inactive Response = Kill) 잔상 · 바람결 · 흙은 남아 옅어진다.
+	 * ★칼날 입자는 시간으로 옅어지지 않는다 — 보이는 동안 = 판정이 있는 동안★
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "SlashWave|VFX")
+	TObjectPtr<UNiagaraSystem> FlightEffect;
+
+	/** 플레이어를 베고 지나간 순간 그 몸 자리에 (NS_DRFX_MoleSlashHit, 검기와 같은 회전 — 대각 칼자국). 머신마다 자기 오버랩으로 띄운다 */
+	UPROPERTY(EditDefaultsOnly, Category = "SlashWave|VFX")
+	TObjectPtr<UNiagaraSystem> PierceEffect;
+
+	/**
+	 * 사거리 끝(수명)에 다다라 사라지는 자리에 (NS_DRFX_MoleSlashFade, 검기와 같은 회전). 칼날이 한순간에 꺼지지 않고 짧게 흩어진다 —
+	 * 판정은 이미 없다 (보이는 시간이 판정보다 조금 긴 쪽은 안전하다). 벽에 막히면 대신 ImpactEffect.
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "SlashWave|VFX")
+	TObjectPtr<UNiagaraSystem> ExpireEffect;
+
 private:
 	/** ★동일 대상 재타격 금지. 오버랩에서 빠졌다가 다시 들어와도 두 번 맞지 않는다. */
 	TSet<TWeakObjectPtr<AActor>> HitActors;
@@ -101,4 +128,11 @@ private:
 
 	/** 직전 프레임 위치. 지형 판정용 선분 트레이스의 시작점이다. */
 	FVector LastTickLocation = FVector::ZeroVector;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UNiagaraComponent> FlightEffectComponent;
+
+	void StartFlightEffect();
+	// 떼어 내고 끈다 — 남은 잔상은 그 자리에서 옅어진다
+	void StopFlightEffect();
 };

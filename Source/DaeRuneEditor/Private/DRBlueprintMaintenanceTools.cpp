@@ -223,3 +223,44 @@ FString UDRBlueprintMaintenanceTools::AddVariableSetNode(UBlueprint* Blueprint, 
 	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
 	return SetNode->GetName();
 }
+
+bool UDRBlueprintMaintenanceTools::LinkPins(UBlueprint* Blueprint, const FString& FromNode, FName FromPin, const FString& ToNode, FName ToPin)
+{
+	if (!Blueprint) return false;
+
+	for (UEdGraph* Graph : GetGraphs(Blueprint))
+	{
+		if (!Graph) continue;
+
+		UEdGraphNode* From = nullptr;
+		UEdGraphNode* To = nullptr;
+		for (UEdGraphNode* Node : Graph->Nodes)
+		{
+			if (!Node) continue;
+			if (Node->GetName() == FromNode) From = Node;
+			if (Node->GetName() == ToNode) To = Node;
+		}
+		if (!From || !To) continue;
+
+		UEdGraphPin* Out = From->FindPin(FromPin, EGPD_Output);
+		UEdGraphPin* In = To->FindPin(ToPin, EGPD_Input);
+		const UEdGraphSchema* Schema = Graph->GetSchema();
+		if (!Out || !In || !Schema)
+		{
+			UE_LOG(LogDR, Warning, TEXT("[BPMaintenance] %s: 핀이 없다 — %s.%s → %s.%s"), *Blueprint->GetName(), *FromNode, *FromPin.ToString(), *ToNode, *ToPin.ToString());
+			return false;
+		}
+
+		From->Modify();
+		To->Modify();
+		const bool bLinked = Schema->TryCreateConnection(Out, In);
+		UE_LOG(LogDR, Display, TEXT("[BPMaintenance] %s: %s.%s → %s.%s %s"), *Blueprint->GetName(), *FromNode, *FromPin.ToString(), *ToNode, *ToPin.ToString(),
+			bLinked ? TEXT("연결") : TEXT("실패"));
+		if (bLinked)
+		{
+			FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+		}
+		return bLinked;
+	}
+	return false;
+}

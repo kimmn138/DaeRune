@@ -10,6 +10,7 @@ class UDecalComponent;
 class UNiagaraComponent;
 class UNiagaraSystem;
 class UMaterialInterface;
+class UMaterialInstanceDynamic;
 
 /**
  * 원형 지면 경고 (Plan7 §4.4)
@@ -90,4 +91,8 @@ private:
 
 	// BeginPlay 이전에는 BP 연출을 시작하지 않는다 (SpawnActorDeferred 경로 대응)
 	bool bBegunPlay = false;
+
+	// 데칼 머티리얼 인스턴스 — 경고 시작 시각(WarnStartTime)과 길이(WarnDuration)를 넣어 채움이 가장자리에 닿는 순간 = 솟구침
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> WarningDecalMID;
 };
