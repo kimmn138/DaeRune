@@ -2,6 +2,7 @@
 
 
 #include "UI/Widget/DRUpgradeChipWidget.h"
+#include "Framework/Application/SlateApplication.h"
 #include "UI/Widget/DRUpgradeScreenWidget.h"
 #include "UI/Widget/DRWidgetTreeUtils.h"
 
@@ -32,6 +33,27 @@ void UDRUpgradeChipWidget::NativeOnMouseLeave(const FPointerEvent& InMouseEvent)
 	{
 		Screen->HideChipTooltip(this);
 	}
+}
+
+void UDRUpgradeChipWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+
+	// 장착하면 bCanEquipNow 가 꺼진다 — 마우스를 올려 둔 채라도 줄어든다
+	const bool bDragging = FSlateApplication::IsInitialized() && FSlateApplication::Get().IsDragDropping();
+	const float TargetAlpha = (IsHovered() && ViewModel.bCanEquipNow && !bDragging) ? 1.f : 0.f;
+	if (HoverScaleAlpha == TargetAlpha)
+	{
+		return;
+	}
+
+	HoverScaleAlpha = HoverScaleDuration > KINDA_SMALL_NUMBER
+		? FMath::FInterpConstantTo(HoverScaleAlpha, TargetAlpha, InDeltaTime, 1.f / HoverScaleDuration)
+		: TargetAlpha;
+
+	// 가운데 기준으로 (RenderTransformPivot 기본값 0.5, 0.5)
+	const float Scale = FMath::Lerp(1.f, HoverScale, FMath::InterpEaseOut(0.f, 1.f, HoverScaleAlpha, 2.f));
+	SetRenderScale(FVector2D(Scale));
 }
 
 void UDRUpgradeChipWidget::ShowTooltip()

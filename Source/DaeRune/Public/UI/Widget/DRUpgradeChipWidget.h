@@ -46,7 +46,22 @@ protected:
 	// 마우스를 올린 동안 칩 설명창을 띄운다 (화면이 마우스를 따라 놓는다)
 	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
+	/**
+	 * 마우스를 올리면 카드가 살짝 커진다 — 지금 장착할 수 있는 칩(bCanEquipNow, 카드가 어둡지 않은 칩)만.
+	 * 미해금 · 장착됨 · 빈 칸 부족 · 같은 스킬 칩 장착 중이면 그대로다. 드래그 중에는 원래 크기.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade|Hover", meta = (ClampMin = "1.0", ClampMax = "1.5"))
+	float HoverScale = 1.06f;
+
+	// 원래 크기 ↔ HoverScale 에 걸리는 시간 (초)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Upgrade|Hover", meta = (ClampMin = "0.0"))
+	float HoverScaleDuration = 0.08f;
 
 private:
 	void ShowTooltip();
+
+	// 0 = 원래 크기, 1 = HoverScale
+	float HoverScaleAlpha = 0.f;
 };
