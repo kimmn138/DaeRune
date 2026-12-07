@@ -413,8 +413,10 @@ void UDRSettingsManager::BuildDefinitions()
 		AddOption(Def, FName(TEXT("High")), LOCTEXT("Settings_Quality_High", "높음"), 2);
 		AddOption(Def, FName(TEXT("Epic")), LOCTEXT("Settings_Quality_Epic", "에픽"), 3);
 		AddOption(Def, FName(TEXT("Cinematic")), LOCTEXT("Settings_Quality_Cinematic", "최상"), 4);
-		// 값과 인덱스가 같다 (0~4)
-		Def.DefaultValue = MakeIndexedIntValue(DRSettingsDefaults::ScalabilityLevel, DRSettingsDefaults::ScalabilityLevel);
+		// 값과 인덱스가 같다 (0~4). 기본값 = 첫 실행 자동 품질이 이 PC 에 고른 값 (아직 없으면 에픽)
+		const UDRGameUserSettings* AutoSettings = UDRGameUserSettings::GetDRGameUserSettings();
+		const int32 DefaultLevel = AutoSettings ? AutoSettings->GetDefaultScalabilityLevel() : DRSettingsDefaults::ScalabilityLevel;
+		Def.DefaultValue = MakeIndexedIntValue(DefaultLevel, DefaultLevel);
 	}
 
 	AddPercentSlider(DRSettingIds::Gamma, EDRSettingsTab::Graphics, 4,
@@ -483,9 +485,9 @@ void UDRSettingsManager::LoadFromGameUserSettings()
 		CurrentValues.Add(DRSettingIds::FPSLimit,
 			MakeIndexedIntValue(FPSInt, FindOptionIndexByInt(FindDefinition(DRSettingIds::FPSLimit), FPSInt)));
 
-		// 섞인 품질(-1)은 에픽으로 본다. 값과 인덱스가 같다 (0~4)
+		// 섞인 품질(-1)은 이 PC 의 기본 품질로 본다. 값과 인덱스가 같다 (0~4)
 		int32 ScalabilityLevel = Settings->GetOverallScalabilityLevel();
-		if (ScalabilityLevel < 0) ScalabilityLevel = DRSettingsDefaults::ScalabilityLevel;
+		if (ScalabilityLevel < 0) ScalabilityLevel = Settings->GetDefaultScalabilityLevel();
 		ScalabilityLevel = FMath::Clamp(ScalabilityLevel, 0, 4);
 		CurrentValues.Add(DRSettingIds::Scalability, MakeIndexedIntValue(ScalabilityLevel, ScalabilityLevel));
 

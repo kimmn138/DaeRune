@@ -351,6 +351,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat", meta = (ClampMin = "0.0"))
 	float MaxTurnRate = 720.f;
 
+	// 한 프레임 회전이 이보다 작으면 SetActorRotation 을 건너뛴다(도) — 이미 목표를 보고 있는 적이 매 프레임 컴포넌트를 다시 옮기지 않게
+	static constexpr float MinRotationStepDegrees = 0.01f;
+
 	// AI 비헤이비어 트리
 	UPROPERTY(EditAnywhere, Category = "AI")
 	TObjectPtr<UBehaviorTree> BehaviorTree;

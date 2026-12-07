@@ -86,6 +86,12 @@ ADREnemy::ADREnemy()
 
 	HealthBar = CreateDefaultSubobject<UDRBillboardWidgetComponent>("HealthBar");
 	HealthBar->SetupAttachment(GetRootComponent());
+	// 월드 공간 위젯이라 매 프레임 렌더 타깃에 다시 그렸다 — 웨이브(적 17마리)에서 게임 · 렌더 · 작업 스레드를 합쳐 1ms 넘게 들었다.
+	// 초당 30 번이면 피격 뒤 잔상 바(WBP_ProgressBar 의 InterpGhostBar)도 자연스럽다
+	HealthBar->SetRedrawTime(1.f / 30.f);
+
+	// 작게 · 멀리 보이는 적은 애니메이션 갱신 빈도를 낮춘다(URO). 가까운 적은 매 프레임 그대로
+	GetMesh()->bEnableUpdateRateOptimizations = true;
 
 	BaseWalkSpeed = 250.f;
 
@@ -281,7 +287,12 @@ void ADREnemy::Tick(float DeltaTime)
 			const float MaxStep = MaxTurnRate * DeltaTime;
 			Step = FMath::Clamp(Step, -MaxStep, MaxStep);
 		}
-		SetActorRotation(FRotator(0.f, FRotator::NormalizeAxis(CurrentYaw + Step), 0.f));
+		// 이미 목표를 보고 있으면 돌리지 않는다 — SetActorRotation 은 캡슐 · 메시 물리 바디 · 히트박스 · 체력바를 모두 옮기고
+		// 겹침 검사를 다시 해서, 웨이브의 적 수십 마리가 매 프레임 0 도씩 돌던 것이 게임 스레드에 쌓였다
+		if (FMath::Abs(Step) > MinRotationStepDegrees)
+		{
+			SetActorRotation(FRotator(0.f, FRotator::NormalizeAxis(CurrentYaw + Step), 0.f));
+		}
 	}
 }
 
@@ -692,6 +703,10 @@ void ADREnemy::BeginPlay()
 	{
 		SetActorTickEnabled(false);
 	}
+
+	// 화면에 안 보이는 적은 몽타주(공격 · 피격 — 노티파이 포함)만 돌리고 애니메이션 그래프 갱신은 건너뛴다.
+	// BP 들이 AlwaysTickPose 로 저장돼 있어 생성자 기본값으로는 바뀌지 않으므로 여기서 덮는다
+	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickMontagesWhenNotRendered;
 
 	// 커스텀 히트박스 자동 수집 및 콜리전 설정
 	SetupHitboxComponents();

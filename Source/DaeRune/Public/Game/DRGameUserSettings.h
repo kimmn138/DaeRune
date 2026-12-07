@@ -45,6 +45,24 @@ namespace DRSettingsDefaults
 }
 
 /**
+ * 첫 실행 자동 품질 (2026-12-07) — 엔진 합성 벤치마크(SynthBenchmark) 점수로 낮음 ~ 에픽 중 하나를 고른다.
+ * 엔진 기본 규칙은 GPU 115 이상이면 에픽이라 GTX 1060 도 Lumen 으로 시작한다 → 이 게임의 단계별 GPU 비용으로 다시 잡았다.
+ * 기준: RTX 4060 Laptop = GPU 356 · CPU 243 (E코어 4개 흉내 173), 패키지 1080p GPU 높음 3.3ms · 에픽 8.5ms.
+ * 추정 점수: GTX 1050 Ti ≈ 75 · 1060 ≈ 150 · 1080 ≈ 290 · RTX 3060 ≈ 350. 목표: GTX 1050 Ti 가 높음.
+ * 기준을 바꾸면 Version 을 올린다 — 다음 실행 때 한 번 다시 고른다(사용자가 고른 품질은 그대로 둔다)
+ */
+namespace DRAutoQuality
+{
+	inline constexpr int32 Version = 1;
+	inline constexpr float EpicMinGPUIndex = 250.f;     // 에픽 GPU ≈ 8.5ms × 356 / 점수 ≤ 12ms
+	inline constexpr float HighMinGPUIndex = 60.f;      // GTX 1050 Ti(≈75)까지 높음
+	inline constexpr float MediumMinGPUIndex = 35.f;
+	inline constexpr float EpicMinCPUIndex = 150.f;     // 아주 오래된 CPU 는 에픽(Lumen)을 고르지 않는다
+	inline constexpr int64 MinVideoMemoryMBForHigh = 3000;  // 높음 VRAM ≈ 2.2GB — 2GB 카드는 보통까지
+	inline constexpr float ReferencePixels = 1920.f * 1080.f;  // 해상도가 이보다 크면 점수를 그만큼 깎는다
+}
+
+/**
  * DaeRune 커스텀 설정 저장 클래스
  */
 UCLASS()
@@ -61,6 +79,15 @@ public:
 
 	// 기본값으로 초기화
 	virtual void SetToDefaults() override;
+
+	/**
+	 * 첫 실행(또는 DRAutoQuality::Version 이 오른 뒤 첫 실행) 때 한 번 하드웨어 벤치마크로 품질을 고른다.
+	 * 품질이 아직 기본값(에픽)일 때만 바꾼다 — 사용자가 고른 품질은 그대로. 바꿨으면 true. 게임 인스턴스 Init 에서 부른다
+	 */
+	bool ApplyAutoQualityOnce();
+
+	/** 이 PC 에 맞는 품질(0~3) — 자동 선택 전이면 DRSettingsDefaults::ScalabilityLevel. 설정 화면의 기본값 · 초기화가 쓴다 */
+	int32 GetDefaultScalabilityLevel() const;
 
 public:
 	UPROPERTY(Config, BlueprintReadWrite, Category = "Settings|Audio")
@@ -81,4 +108,12 @@ public:
 	/** Preferred UI culture code: "ko" (Korean) or "en" (English). Saved to GameUserSettings.ini. */
 	UPROPERTY(Config, BlueprintReadWrite, Category = "Settings|Localization")
 	FString PreferredCulture = TEXT("ko");
+
+	/** 자동 품질을 고른 기준 버전 (0 = 아직 안 고름) */
+	UPROPERTY(Config)
+	int32 AutoQualityVersion = 0;
+
+	/** 벤치마크로 고른 품질 (0~3, -1 = 아직 없음) */
+	UPROPERTY(Config)
+	int32 RecommendedScalabilityLevel = -1;
 };

@@ -17,10 +17,59 @@
 #include "GameFramework/PlayerState.h"
 #include "Internationalization/Internationalization.h"
 #include "DaeRune/DRLogChannels.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformMisc.h"
+
+namespace
+{
+	// 물리 코어가 이만큼 이하인 CPU(GTX 10 시절의 4코어 i5 등)에서만 렌더 스레드 부담을 줄인다
+	constexpr int32 LowCoreCpuMaxPhysicalCores = 4;
+
+	void ApplyLowCoreCpuSettings()
+	{
+		if (GIsEditor)
+		{
+			return;
+		}
+
+		const int32 PhysicalCores = FPlatformMisc::NumberOfCores();
+		if (PhysicalCores > LowCoreCpuMaxPhysicalCores)
+		{
+			return;
+		}
+
+		// 4코어에서는 게임 · 렌더 · RHI · 작업 스레드가 코어를 놓고 다퉈, 렌더 스레드가 RHI 스레드의 가려짐 쿼리 펜스(1.4ms)와
+		// 병렬 명령 변환 작업을 기다렸다. 패키지 높음, E코어 4개 + -corelimit=4: 89 → 137fps, 가장 느린 1% 25 → 10ms (2026-12-07).
+		// 코어가 많은 PC 에서는 이득이 없어 켜지 않는다. 맵 메시는 Nanite 라 가려진 물체는 GPU 컬링이 대부분 걸러 낸다
+		static const TCHAR* const Settings[][2] = {
+			{ TEXT("r.AllowOcclusionQueries"), TEXT("0") },
+			{ TEXT("r.RHICmd.ParallelTranslate.Enable"), TEXT("0") },
+		};
+		for (const auto& Setting : Settings)
+		{
+			if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Setting[0]))
+			{
+				CVar->Set(Setting[1], ECVF_SetByCode);
+			}
+		}
+		UE_LOG(LogDR, Display, TEXT("[CPU] 물리 코어 %d 개 — 저사양 CPU 설정 적용 (가려짐 쿼리 · 병렬 명령 변환 끔)"), PhysicalCores);
+	}
+}
 
 void UDRGameInstance::Init()
 {
 	Super::Init();
+
+	ApplyLowCoreCpuSettings();
+
+	// 첫 실행(기준이 바뀐 뒤 첫 실행 포함)이면 PC 성능을 재서 그래픽 품질을 고른다 — 기본값 에픽 그대로면 GTX 10 은 Lumen 으로 시작했다
+	if (!GIsEditor)
+	{
+		if (UDRGameUserSettings* UserSettings = UDRGameUserSettings::GetDRGameUserSettings())
+		{
+			UserSettings->ApplyAutoQualityOnce();
+		}
+	}
 
 	// Apply saved UI culture before any widget is constructed.
 	// PreferredCulture holds a supported culture code (e.g. "ko", "en") persisted in GameUserSettings.ini.
