@@ -759,6 +759,35 @@ bool UDRWardrobeEditorTools::StartPlayInNewWindow(int32 Width, int32 Height, int
 #endif
 }
 
+bool UDRWardrobeEditorTools::StartPlayMultiProcess(int32 Width, int32 Height, int32 NumPlayers, const FString& ClientLaunchParameters)
+{
+#if WITH_EDITOR
+	if (!GEditor || GEditor->IsPlaySessionInProgress() || Width <= 0 || Height <= 0 || NumPlayers < 2) return false;
+
+	ULevelEditorPlaySettings* PlaySettings = DuplicateObject<ULevelEditorPlaySettings>(GetDefault<ULevelEditorPlaySettings>(), GetTransientPackage());
+	PlaySettings->NewWindowWidth = Width;
+	PlaySettings->NewWindowHeight = Height;
+	PlaySettings->CenterNewWindow = true;
+	PlaySettings->SetPlayNumberOfClients(NumPlayers);
+	PlaySettings->SetPlayNetMode(EPlayNetMode::PIE_ListenServer);
+	// 첫 인스턴스(리슨 서버)만 에디터 프로세스에서 돌고, 나머지는 새 프로세스로 뜬다 (PlayLevelNewProcess.cpp)
+	PlaySettings->SetRunUnderOneProcess(false);
+	PlaySettings->AdditionalLaunchParameters = ClientLaunchParameters;
+	PlaySettings->DisableStandaloneSound = true;
+
+	FRequestPlaySessionParams Params;
+	Params.WorldType = EPlaySessionWorldType::PlayInEditor;
+	Params.SessionDestination = EPlaySessionDestinationType::InProcess;
+	Params.EditorPlaySettings = PlaySettings;
+	GEditor->RequestPlaySession(Params);
+
+	UE_LOG(LogDR, Display, TEXT("[WardrobeEditor] PIE 리슨 서버 %dx%d + 클라이언트 프로세스 %d개 요청 (%s)"), Width, Height, NumPlayers - 1, *ClientLaunchParameters);
+	return true;
+#else
+	return false;
+#endif
+}
+
 bool UDRWardrobeEditorTools::SetMeshSocket(USkeletalMesh* Mesh, FName SocketName, FName BoneName,
 	FVector Location, FRotator Rotation, FVector Scale)
 {

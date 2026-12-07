@@ -71,6 +71,15 @@ public:
 	static bool StartPlayInNewWindow(int32 Width = 1920, int32 Height = 1080, int32 NumPlayers = 1);
 
 	/**
+	 * 리슨 서버(호스트)는 에디터 안 새 창으로, 나머지 클라이언트는 ★따로 프로세스★(UnrealEditor -game)로 띄운다.
+	 * 호스트 부하(서버 일 + 복제)를 클라이언트 부하와 섞지 않고 재려고 둔다 — Python 은 호스트 월드만 본다.
+	 * ClientLaunchParameters 는 클라이언트 명령줄 끝에 붙는다 (예: -ExecCmds="scalability 0, t.MaxFPS 30").
+	 * StartPlayInNewWindow 처럼 에디터 Play 설정 복사본만 고친다.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "DaeRune|Editor")
+	static bool StartPlayMultiProcess(int32 Width, int32 Height, int32 NumPlayers, const FString& ClientLaunchParameters);
+
+	/**
 	 * 다음 엔진 틱에 Target 의 함수를 "이름 인자 …" 형식으로 부른다 (콘솔 명령과 같은 형식, Exec 아니어도 된다).
 	 * 예) call_on_next_tick(client_pc, 'RequestChangeClass 1') / call_on_next_tick(client_pc, 'CloseWardrobeScreen')
 	 * ★왜 필요한가★ — Python 의 UFunction 호출은 전부 FEditorScriptExecutionGuard 안에서 돌아서, 그 안에서 나가는
