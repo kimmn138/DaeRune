@@ -57,11 +57,25 @@
 정원로봇,BP_GardenRobot,FacialExpressionComponent.BlinkChance,0.3,,0 ~ 1,Blink 발생 확률 (0~1),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,FacialExpressionComponent.BlinkDuration,0.5,,,Blink 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,FacialExpressionComponent.HeatDuration,1,,,Heat(피격) 표정 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,AttackSpeedBuffMaxPlayRate,1.5,,1 ~,"스택이 오를수록 버프 이펙트(몸 · 발사구 글로우)가 빨라진다 — 1스택 1배, 최대 스택에서 이 배속",,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,AttackSpeedPortFirstPersonScale,0.35,,0 ~,1인칭 글로우 크기 배율 (카메라 바로 앞이라 작게),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,AttackSpeedPortLightMaxIntensity,0,,0 ~,발사구 점광원의 최대 스택 밝기(0 = 점광원 없음) — 다른 사람 화면: 발사구 둘레 몸통 · 발밑을 비춘다.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,AttackSpeedPortLightRadius,100,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,AttackSpeedPortFirstPersonLightMaxIntensity,0,,0 ~,본인 화면: 점광원을 1인칭 포신 링 아래에 붙여 링만 비춘다 (3인칭 발사구 위치에 두면 앞 바닥이 화면 가득 밝아졌다),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,AttackSpeedPortFirstPersonLightRadius,60,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,HealSoundBigHealFraction,0.1,,0 ~ 1,이만큼(최대 체력 비율) 이상 한 번에 차면 늘 낸다 (0.1 = 10%),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,HealSoundQuietTime,2,,0 ~,그보다 작은 회복은 직전 회복에서 이 시간(초)이 지났을 때만 낸다 — 1초마다 차는 자연 회복은 시작할 때 한 번만 난다,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,HealSoundMinInterval,0.3,,0 ~,회복음끼리 최소 간격(초) — 같은 순간 여러 힐이 겹쳐도 한 번,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,bPreserveVitalRatioOnUpgradeApply,true,,,업그레이드 적용 전후로 체력/물의 현재값 비율을 유지할지.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,PartDropCooldown,2,,0 ~ 5,부품 떨어트리기 쿨다운 시간,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,WaterCannonVFX.FullWidthLength,600,,1 ~,끝 지름이 Width.Y 에 이르는 물줄기 길이(uu) — 가까운 벽에 쏠 때 끝이 과하게 굵어지지 않게,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,WaterCannonVFX.FirstPersonSprayNearCut,70,,0 ~,1P 에서 총구로부터 이 거리 안에는 물방울 · 분무를 내지 않는다 (카메라 바로 앞이라 크게 보인다),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,WaterCannonVFX.RemoteAimInterpSpeed,14,,0 ~,3P 조준점 보간 속도 — 서버 갱신(20Hz)을 매 프레임으로,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,WaterCannonVFX.EndBreakupBlendTime,0.12,,0 ~,착탄 ↔ 허공 전환 때 물줄기 끝 부서짐이 바뀌는 시간(초),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,Level,1,,,레벨,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,BaseWalkSpeed,250,,,,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,StunnedMoveSpeed,0,,,스턴 상태에서의 이동 속도 (기본값: 0 = 움직일 수 없음),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,CharacterMovement.bInstantAirTurnWhileJumping,true,,,점프 중 방향키를 바꾸면 공중에서도 바로 그 방향으로 간다 (속력은 유지). 끄면 엔진 기본 관성(AirControl 로만 천천히 꺾임).,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,CharacterMovement.GravityScale,1,,,Custom gravity scale. Gravity is multiplied by this amount for the character.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,CharacterMovement.MaxStepHeight,45,,0 ~,Maximum height character can step up,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,CharacterMovement.JumpZVelocity,420,,0 ~,Initial velocity (instantaneous vertical acceleration) when jumping.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
@@ -69,7 +83,9 @@
 정원로봇,BP_GardenRobot,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_GardenRobot,CharacterMovement.AirControl,0.35,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
+정원로봇,BP_GardenRobot,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/PlayerCharacter/GardenRobot/BP_GardenRobot.BP_GardenRobot_C
 정원로봇,BP_SeedProjectile,bEnableLineOfSightCheck,true,,,시선 차단 검사 활성화 여부,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
 정원로봇,BP_SeedProjectile,InnerRadius,150,,,내부 범위 반경 (최대 효과),,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
 정원로봇,BP_SeedProjectile,OuterRadius,420,,,외부 범위 반경 (감소된 효과),,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
@@ -85,6 +101,7 @@
 정원로봇,BP_SeedProjectile,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
 정원로봇,BP_SeedProjectile,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
 정원로봇,BP_SeedProjectile,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
+정원로봇,BP_SeedProjectile,bImpactOnSurface,false,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/BP_SeedProjectile.BP_SeedProjectile_C
 정원로봇,GE_SeedBomb_Haste,StackLimitCount,1,,,최대 중첩 수,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/GE_SeedBomb_Haste.GE_SeedBomb_Haste_C
 정원로봇,GE_SeedBomb_Slow,StackLimitCount,1,,,최대 중첩 수,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill3/GE_SeedBomb_Slow.GE_SeedBomb_Slow_C
 정원로봇,GE_WaterPump_Ramp,StackLimitCount,10,,,최대 중첩 수,,/Game/Blueprints/AbilitySystem/Player/GardenRobot/Abilities/Skill2/GE_WaterPump_Ramp.GE_WaterPump_Ramp_C
@@ -139,6 +156,7 @@
 로봇 청소기,GA_VacuumJetJump,OuterRadius,400,,,외부 반경 (감소 데미지),,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,GA_VacuumJetJump,OuterDamage,5,,,,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,GA_VacuumJetJump,MaxAirJumps,1,,0 ~,Plan5(물점프칩) 공중 사용 가능 횟수 기본값 (칩③ SkillAirUseCount Flat +1 → 2). 착지하면 다시 채워진다,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
+로봇 청소기,GA_VacuumJetJump,EffectGroundCheckDistance,50,,0 ~,연출 — 떨어지는 중이어도 발밑 이 거리(uu) 안에 보이는 바닥이 있으면 바닥 연출(지면 먼지)로 본다 (점프 직후 · 턱에서 막 떨어질 때),,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,GA_VacuumJetJump,Damage.Value,0,,,,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,GA_VacuumJetJump,DebuffChance,0,,,,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,GA_VacuumJetJump,DebuffDamage,0,,,,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
@@ -151,7 +169,11 @@
 로봇 청소기,GA_VacuumJetJump,CooldownDuration,0,,,쿨다운 기본값. 0보다 크면 쿨다운 GE 의 Duration 을 SetByCaller(Data.Cooldown) 로 주입한다.,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,GA_VacuumJetJump,MinCooldownDuration,0.05,,0.01 ~,업그레이드로 줄어든 쿨다운의 하한,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GA_VacuumJetJump.GA_VacuumJetJump_C
 로봇 청소기,BP_DRVacuumCleaner,ViewPitchLimit,30,,,상하 시야각 제한 (±도) — 다른 클래스(±89)와 달리 청소기만 좁게 제한.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,bKeepFirstPersonMeshLevelWhenLookingDown,true,,,1인칭: 아래를 볼 때 청소기 모델을 카메라와 같이 숙이지 않고 정면을 볼 때 자세로 둔다 (2026-11-26).,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,DashVFXBlendTime,0.3,,0.01 ~,이펙트 세기가 목표(충전 시작 · 칸 오름 · 돌진 끝)를 따라가는 시간 (초) — 짧으면 칸마다 툭 튄다,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,DashScreenImpactDuration,0.3,,0.05 ~,1인칭 충돌 화면 효과 길이 (초) — 부딪힌 순간 화면 가운데에서 좌우로 바람결이 터져 나간다.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,DashImpactMinSpeed,350,,,돌진 충돌 오판 방지 최소 속도 — 벽/지형(수직면)에만 적용. Pawn(적/타 플레이어) 충돌은,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,DashPassThroughRehitInterval,1,,0 ~,지속 돌진 적 관통: 같은 적에게 다시 피해를 주기까지의 시간(초). 한 번 맞은 적은 이 시간이 지난 뒤,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,WalkSoundMinSpeed,50,,0 ~,이보다 느리면 걷기 소리를 끈다 (수평 속도),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,DeathMontagePlayRate,1,,0.1 ~,사망 몽타주 재생 속도,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,NumContainers,4,,,컨테이너 시스템 설정,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
@@ -162,11 +184,25 @@
 로봇 청소기,BP_DRVacuumCleaner,FacialExpressionComponent.BlinkChance,0.3,,0 ~ 1,Blink 발생 확률 (0~1),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,FacialExpressionComponent.BlinkDuration,0.5,,,Blink 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,FacialExpressionComponent.HeatDuration,1,,,Heat(피격) 표정 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,AttackSpeedBuffMaxPlayRate,1.5,,1 ~,"스택이 오를수록 버프 이펙트(몸 · 발사구 글로우)가 빨라진다 — 1스택 1배, 최대 스택에서 이 배속",,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,AttackSpeedPortFirstPersonScale,0.35,,0 ~,1인칭 글로우 크기 배율 (카메라 바로 앞이라 작게),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,AttackSpeedPortLightMaxIntensity,0,,0 ~,발사구 점광원의 최대 스택 밝기(0 = 점광원 없음) — 다른 사람 화면: 발사구 둘레 몸통 · 발밑을 비춘다.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,AttackSpeedPortLightRadius,100,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,AttackSpeedPortFirstPersonLightMaxIntensity,0,,0 ~,본인 화면: 점광원을 1인칭 포신 링 아래에 붙여 링만 비춘다 (3인칭 발사구 위치에 두면 앞 바닥이 화면 가득 밝아졌다),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,AttackSpeedPortFirstPersonLightRadius,60,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,HealSoundBigHealFraction,0.1,,0 ~ 1,이만큼(최대 체력 비율) 이상 한 번에 차면 늘 낸다 (0.1 = 10%),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,HealSoundQuietTime,2,,0 ~,그보다 작은 회복은 직전 회복에서 이 시간(초)이 지났을 때만 낸다 — 1초마다 차는 자연 회복은 시작할 때 한 번만 난다,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,HealSoundMinInterval,0.3,,0 ~,회복음끼리 최소 간격(초) — 같은 순간 여러 힐이 겹쳐도 한 번,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,bPreserveVitalRatioOnUpgradeApply,true,,,업그레이드 적용 전후로 체력/물의 현재값 비율을 유지할지.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,PartDropCooldown,2,,0 ~ 5,부품 떨어트리기 쿨다운 시간,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,WaterCannonVFX.FullWidthLength,600,,1 ~,끝 지름이 Width.Y 에 이르는 물줄기 길이(uu) — 가까운 벽에 쏠 때 끝이 과하게 굵어지지 않게,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,WaterCannonVFX.FirstPersonSprayNearCut,70,,0 ~,1P 에서 총구로부터 이 거리 안에는 물방울 · 분무를 내지 않는다 (카메라 바로 앞이라 크게 보인다),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,WaterCannonVFX.RemoteAimInterpSpeed,14,,0 ~,3P 조준점 보간 속도 — 서버 갱신(20Hz)을 매 프레임으로,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,WaterCannonVFX.EndBreakupBlendTime,0.12,,0 ~,착탄 ↔ 허공 전환 때 물줄기 끝 부서짐이 바뀌는 시간(초),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,Level,1,,,레벨,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,BaseWalkSpeed,250,,,,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,StunnedMoveSpeed,0,,,스턴 상태에서의 이동 속도 (기본값: 0 = 움직일 수 없음),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.bInstantAirTurnWhileJumping,true,,,점프 중 방향키를 바꾸면 공중에서도 바로 그 방향으로 간다 (속력은 유지). 끄면 엔진 기본 관성(AirControl 로만 천천히 꺾임).,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.GravityScale,1,,,Custom gravity scale. Gravity is multiplied by this amount for the character.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.MaxStepHeight,45,,0 ~,Maximum height character can step up,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.JumpZVelocity,420,,0 ~,Initial velocity (instantaneous vertical acceleration) when jumping.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
@@ -174,16 +210,23 @@
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.AirControl,0.35,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
+로봇 청소기,BP_DRVacuumCleaner,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/PlayerCharacter/VacuumCleaner/BP_DRVacuumCleaner.BP_DRVacuumCleaner_C
 로봇 청소기,BP_VacuumAirProjectile,ActiveDuration,2,,,유효 비행 시간 (이후 페이드 시작),,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,BP_VacuumAirProjectile,FadeDuration,0.5,,,페이드 연출 시간 (종료 시 Destroy),,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,FlightEffectCatchUpTime,0.06,,0 ~,비행 이펙트가 이 머신 화면의 발사구(쏜 청소기의 헤드 슬롯)에서 투사체로 따라붙는 시간.,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,FloorNormalMinZ,0.7,,0 ~ 1,"이 값 이상으로 위를 향한 면(법선 Z)은 바닥 — 미끄러진다. 그보다 가파르면 벽 · 천장 — 사라진다 (0.7 ≈ 45°, 캐릭터가 걷는 경사와 같다)",,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,SkimTrailInterval,0.06,,0.02 ~,,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,SkimTrailMaxGap,12,,0 ~,구 아래 끝과 바닥 사이가 이만큼 이하일 때만 먼지를 남긴다 (공중으로 떠나면 멈춘다),,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.InitialSpeed,550,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.MaxSpeed,550,,,Limit on speed of projectile (0 means no limit).,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.ProjectileGravityScale,0,,,Custom gravity scale for this projectile. Set to 0 for no gravity.,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
-로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.Bounciness,0.6,,0 ~,Percentage of velocity maintained after the bounce in the direction of the normal of impact (coefficient of restitution).,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
-로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.Bounciness,0,,0 ~,Percentage of velocity maintained after the bounce in the direction of the normal of impact (coefficient of restitution).,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.Friction,0,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,BP_VacuumAirProjectile,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,BP_VacuumAirProjectile,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
+로봇 청소기,BP_VacuumAirProjectile,bImpactOnSurface,true,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/BP_VacuumAirProjectile.BP_VacuumAirProjectile_C
 로봇 청소기,GE_AirShot_Drag,StackLimitCount,3,,,최대 중첩 수,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill1/GE_AirShot_Drag.GE_AirShot_Drag_C
 로봇 청소기,GE_Cooldown_VacuumJetJump,DurationMagnitude.ScalableFloatMagnitude.Value,0.3,,,지속 시간(초),,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Abilities/Skill3/GE_Cooldown_VacuumJetJump.GE_Cooldown_VacuumJetJump_C
 로봇 청소기,GE_DRPrimaryAttributes_RobotVacuum,Modifiers[0].ModifierMagnitude.ScalableFloatMagnitude.Value,100,,,[MaxHealth Override] — 수치,,/Game/Blueprints/AbilitySystem/Player/VacuumCleaner/Effects/GE_DRPrimaryAttributes_RobotVacuum.GE_DRPrimaryAttributes_RobotVacuum_C
@@ -224,6 +267,7 @@
 자판기,BP_BronzeCapsule,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_BronzeCapsule.BP_BronzeCapsule_C
 자판기,BP_BronzeCapsule,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_BronzeCapsule.BP_BronzeCapsule_C
 자판기,BP_BronzeCapsule,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_BronzeCapsule.BP_BronzeCapsule_C
+자판기,BP_BronzeCapsule,bImpactOnSurface,true,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_BronzeCapsule.BP_BronzeCapsule_C
 자판기,BP_Coin,ProjectileMovement.InitialSpeed,2000,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
 자판기,BP_Coin,ProjectileMovement.MaxSpeed,2000,,,Limit on speed of projectile (0 means no limit).,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
 자판기,BP_Coin,ProjectileMovement.ProjectileGravityScale,1,,,Custom gravity scale for this projectile. Set to 0 for no gravity.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
@@ -231,6 +275,7 @@
 자판기,BP_Coin,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
 자판기,BP_Coin,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
 자판기,BP_Coin,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
+자판기,BP_Coin,bImpactOnSurface,true,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_Coin.BP_Coin_C
 자판기,BP_GoldCapsule,ProjectileMovement.InitialSpeed,2000,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
 자판기,BP_GoldCapsule,ProjectileMovement.MaxSpeed,2000,,,Limit on speed of projectile (0 means no limit).,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
 자판기,BP_GoldCapsule,ProjectileMovement.ProjectileGravityScale,1,,,Custom gravity scale for this projectile. Set to 0 for no gravity.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
@@ -238,6 +283,7 @@
 자판기,BP_GoldCapsule,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
 자판기,BP_GoldCapsule,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
 자판기,BP_GoldCapsule,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
+자판기,BP_GoldCapsule,bImpactOnSurface,true,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_GoldCapsule.BP_GoldCapsule_C
 자판기,BP_SilverCapsule,ProjectileMovement.InitialSpeed,2000,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
 자판기,BP_SilverCapsule,ProjectileMovement.MaxSpeed,2000,,,Limit on speed of projectile (0 means no limit).,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
 자판기,BP_SilverCapsule,ProjectileMovement.ProjectileGravityScale,1,,,Custom gravity scale for this projectile. Set to 0 for no gravity.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
@@ -245,6 +291,7 @@
 자판기,BP_SilverCapsule,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
 자판기,BP_SilverCapsule,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
 자판기,BP_SilverCapsule,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
+자판기,BP_SilverCapsule,bImpactOnSurface,true,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill1/BP_SilverCapsule.BP_SilverCapsule_C
 자판기,BP_VendingMachine,DeathMontagePlayRate,1,,0.1 ~,사망 몽타주 재생 속도,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,NumContainers,4,,,컨테이너 시스템 설정,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,ContainerHealth,100,,,,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
@@ -254,11 +301,25 @@
 자판기,BP_VendingMachine,FacialExpressionComponent.BlinkChance,0.3,,0 ~ 1,Blink 발생 확률 (0~1),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,FacialExpressionComponent.BlinkDuration,0.5,,,Blink 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,FacialExpressionComponent.HeatDuration,1,,,Heat(피격) 표정 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,AttackSpeedBuffMaxPlayRate,1.5,,1 ~,"스택이 오를수록 버프 이펙트(몸 · 발사구 글로우)가 빨라진다 — 1스택 1배, 최대 스택에서 이 배속",,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,AttackSpeedPortFirstPersonScale,0.35,,0 ~,1인칭 글로우 크기 배율 (카메라 바로 앞이라 작게),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,AttackSpeedPortLightMaxIntensity,2.5,,0 ~,발사구 점광원의 최대 스택 밝기(0 = 점광원 없음) — 다른 사람 화면: 발사구 둘레 몸통 · 발밑을 비춘다.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,AttackSpeedPortLightRadius,100,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,AttackSpeedPortFirstPersonLightMaxIntensity,8,,0 ~,본인 화면: 점광원을 1인칭 포신 링 아래에 붙여 링만 비춘다 (3인칭 발사구 위치에 두면 앞 바닥이 화면 가득 밝아졌다),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,AttackSpeedPortFirstPersonLightRadius,60,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,HealSoundBigHealFraction,0.1,,0 ~ 1,이만큼(최대 체력 비율) 이상 한 번에 차면 늘 낸다 (0.1 = 10%),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,HealSoundQuietTime,2,,0 ~,그보다 작은 회복은 직전 회복에서 이 시간(초)이 지났을 때만 낸다 — 1초마다 차는 자연 회복은 시작할 때 한 번만 난다,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,HealSoundMinInterval,0.3,,0 ~,회복음끼리 최소 간격(초) — 같은 순간 여러 힐이 겹쳐도 한 번,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,bPreserveVitalRatioOnUpgradeApply,true,,,업그레이드 적용 전후로 체력/물의 현재값 비율을 유지할지.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,PartDropCooldown,2,,0 ~ 5,부품 떨어트리기 쿨다운 시간,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,WaterCannonVFX.FullWidthLength,600,,1 ~,끝 지름이 Width.Y 에 이르는 물줄기 길이(uu) — 가까운 벽에 쏠 때 끝이 과하게 굵어지지 않게,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,WaterCannonVFX.FirstPersonSprayNearCut,70,,0 ~,1P 에서 총구로부터 이 거리 안에는 물방울 · 분무를 내지 않는다 (카메라 바로 앞이라 크게 보인다),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,WaterCannonVFX.RemoteAimInterpSpeed,14,,0 ~,3P 조준점 보간 속도 — 서버 갱신(20Hz)을 매 프레임으로,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,WaterCannonVFX.EndBreakupBlendTime,0.12,,0 ~,착탄 ↔ 허공 전환 때 물줄기 끝 부서짐이 바뀌는 시간(초),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,Level,1,,,레벨,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,BaseWalkSpeed,250,,,,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,StunnedMoveSpeed,0,,,스턴 상태에서의 이동 속도 (기본값: 0 = 움직일 수 없음),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,CharacterMovement.bInstantAirTurnWhileJumping,true,,,점프 중 방향키를 바꾸면 공중에서도 바로 그 방향으로 간다 (속력은 유지). 끄면 엔진 기본 관성(AirControl 로만 천천히 꺾임).,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,CharacterMovement.GravityScale,1,,,Custom gravity scale. Gravity is multiplied by this amount for the character.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,CharacterMovement.MaxStepHeight,45,,0 ~,Maximum height character can step up,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,CharacterMovement.JumpZVelocity,420,,0 ~,Initial velocity (instantaneous vertical acceleration) when jumping.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
@@ -266,7 +327,9 @@
 자판기,BP_VendingMachine,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,BP_VendingMachine,CharacterMovement.AirControl,0.35,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
+자판기,BP_VendingMachine,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/PlayerCharacter/VendingMachine/BP_VendingMachine.BP_VendingMachine_C
 자판기,GE_AttackSpeedBuff,DurationMagnitude.ScalableFloatMagnitude.Value,20,,,지속 시간(초),,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill2/GE_AttackSpeedBuff.GE_AttackSpeedBuff_C
 자판기,GE_AttackSpeedBuff,StackLimitCount,10,,,최대 중첩 수,,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill2/GE_AttackSpeedBuff.GE_AttackSpeedBuff_C
 자판기,GE_AttackSpeedBuff_Decay,DurationMagnitude.ScalableFloatMagnitude.Value,20,,,지속 시간(초),,/Game/Blueprints/AbilitySystem/Player/VendingMachine/Abilities/Skill2/GE_AttackSpeedBuff_Decay.GE_AttackSpeedBuff_Decay_C
@@ -327,11 +390,25 @@
 벨보이,BP_BellBoy,FacialExpressionComponent.BlinkChance,0.3,,0 ~ 1,Blink 발생 확률 (0~1),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,FacialExpressionComponent.BlinkDuration,0.5,,,Blink 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,FacialExpressionComponent.HeatDuration,1,,,Heat(피격) 표정 유지 시간 (초),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,AttackSpeedBuffMaxPlayRate,1.5,,1 ~,"스택이 오를수록 버프 이펙트(몸 · 발사구 글로우)가 빨라진다 — 1스택 1배, 최대 스택에서 이 배속",,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,AttackSpeedPortFirstPersonScale,0.35,,0 ~,1인칭 글로우 크기 배율 (카메라 바로 앞이라 작게),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,AttackSpeedPortLightMaxIntensity,0,,0 ~,발사구 점광원의 최대 스택 밝기(0 = 점광원 없음) — 다른 사람 화면: 발사구 둘레 몸통 · 발밑을 비춘다.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,AttackSpeedPortLightRadius,100,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,AttackSpeedPortFirstPersonLightMaxIntensity,0,,0 ~,본인 화면: 점광원을 1인칭 포신 링 아래에 붙여 링만 비춘다 (3인칭 발사구 위치에 두면 앞 바닥이 화면 가득 밝아졌다),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,AttackSpeedPortFirstPersonLightRadius,60,,0 ~,,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,HealSoundBigHealFraction,0.1,,0 ~ 1,이만큼(최대 체력 비율) 이상 한 번에 차면 늘 낸다 (0.1 = 10%),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,HealSoundQuietTime,2,,0 ~,그보다 작은 회복은 직전 회복에서 이 시간(초)이 지났을 때만 낸다 — 1초마다 차는 자연 회복은 시작할 때 한 번만 난다,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,HealSoundMinInterval,0.3,,0 ~,회복음끼리 최소 간격(초) — 같은 순간 여러 힐이 겹쳐도 한 번,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,bPreserveVitalRatioOnUpgradeApply,true,,,업그레이드 적용 전후로 체력/물의 현재값 비율을 유지할지.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,PartDropCooldown,2,,0 ~ 5,부품 떨어트리기 쿨다운 시간,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,WaterCannonVFX.FullWidthLength,600,,1 ~,끝 지름이 Width.Y 에 이르는 물줄기 길이(uu) — 가까운 벽에 쏠 때 끝이 과하게 굵어지지 않게,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,WaterCannonVFX.FirstPersonSprayNearCut,70,,0 ~,1P 에서 총구로부터 이 거리 안에는 물방울 · 분무를 내지 않는다 (카메라 바로 앞이라 크게 보인다),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,WaterCannonVFX.RemoteAimInterpSpeed,14,,0 ~,3P 조준점 보간 속도 — 서버 갱신(20Hz)을 매 프레임으로,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,WaterCannonVFX.EndBreakupBlendTime,0.12,,0 ~,착탄 ↔ 허공 전환 때 물줄기 끝 부서짐이 바뀌는 시간(초),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,Level,1,,,레벨,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,BaseWalkSpeed,250,,,,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,StunnedMoveSpeed,0,,,스턴 상태에서의 이동 속도 (기본값: 0 = 움직일 수 없음),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,CharacterMovement.bInstantAirTurnWhileJumping,true,,,점프 중 방향키를 바꾸면 공중에서도 바로 그 방향으로 간다 (속력은 유지). 끄면 엔진 기본 관성(AirControl 로만 천천히 꺾임).,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,CharacterMovement.GravityScale,1,,,Custom gravity scale. Gravity is multiplied by this amount for the character.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,CharacterMovement.MaxStepHeight,45,,0 ~,Maximum height character can step up,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,CharacterMovement.JumpZVelocity,420,,0 ~,Initial velocity (instantaneous vertical acceleration) when jumping.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
@@ -339,11 +416,23 @@
 벨보이,BP_BellBoy,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
 벨보이,BP_BellBoy,CharacterMovement.AirControl,0.35,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoy,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/PlayerCharacter/BellBoy/BP_BellBoy.BP_BellBoy_C
+벨보이,BP_BellBoyHatPickup,HoverHeight,40,,0 ~,바닥(픽업 위치)에서 모자 메시를 띄우는 높이,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
+벨보이,BP_BellBoyHatPickup,BobAmplitude,6,,0 ~,위아래 흔들림 폭 · 한 번 오르내리는 시간(초),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
+벨보이,BP_BellBoyHatPickup,BobPeriod,2,,0.1 ~,,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
+벨보이,BP_BellBoyHatPickup,SpinSpeed,90,,,도는 속도 (도/초),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
+벨보이,BP_BellBoyHatPickup,RiseTime,0.35,,0 ~,생긴 직후 바닥에서 떠오르는 시간(초) — 던진 모자가 멈춘 자리에서 툭 튀어 오르지 않게,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
 벨보이,BP_BellBoyHatPickup,LifeTime,10,,0.1 ~,바닥에 남아 있는 시간(초),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
 벨보이,BP_BellBoyHatPickup,RecheckInterval,0.25,,0.05 ~,,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
 벨보이,BP_BellBoyHatPickup,ThrowerCharges,2,,1 ~,던진 벨보이 본인이 주웠을 때 막는 횟수 (Plan5(모자칩) ②면 모든 플레이어),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatPickup.BP_BellBoyHatPickup_C
 벨보이,BP_BellBoyHatProjectile,PickupGroundOffset,5,,,픽업을 바닥에서 얼마나 띄울지(uu),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
+벨보이,BP_BellBoyHatProjectile,Bounciness,0.35,,0 ~ 1,표면에 닿았을 때 남는 속도 비율 (벽에서 튕겨 나오는 정도),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
+벨보이,BP_BellBoyHatProjectile,SlideFriction,0.45,,0 ~,바닥을 미끄러질 때의 마찰 (클수록 빨리 선다),,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
+벨보이,BP_BellBoyHatProjectile,StopSpeed,70,,1 ~,이 속도 아래로 튀면 멈춘 것으로 친다 → 그 자리에 바닥 모자,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
+벨보이,BP_BellBoyHatProjectile,GravityScaleAfterBounce,1.2,,0 ~,처음 표면에 닿은 뒤의 중력 배율 — 날아갈 땐 0.35 로 떠 가지만 튕긴 뒤엔 제대로 떨어진다,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
+벨보이,BP_BellBoyHatProjectile,MaxSettleTime,2,,0.1 ~,처음 닿은 뒤 이 시간(초) 안에 멈추지 않으면 그 자리에 바닥 모자로 놓는다,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
 벨보이,BP_BellBoyHatProjectile,ProjectileMovement.InitialSpeed,1400,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
 벨보이,BP_BellBoyHatProjectile,ProjectileMovement.MaxSpeed,1400,,,Limit on speed of projectile (0 means no limit).,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
 벨보이,BP_BellBoyHatProjectile,ProjectileMovement.ProjectileGravityScale,0.35,,,Custom gravity scale for this projectile. Set to 0 for no gravity.,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
@@ -351,12 +440,24 @@
 벨보이,BP_BellBoyHatProjectile,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
 벨보이,BP_BellBoyHatProjectile,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
 벨보이,BP_BellBoyHatProjectile,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
+벨보이,BP_BellBoyHatProjectile,bImpactOnSurface,false,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Player/BellBoy/Abilities/Skill3/BP_BellBoyHatProjectile.BP_BellBoyHatProjectile_C
 플레이어 공통,GA_ListenForEvent,Event Magnitude,0,,,,,/Game/Blueprints/AbilitySystem/Player/Abilities/Passive_Startup/GA_ListenForEvent.GA_ListenForEvent_C
 플레이어 공통,BP_DRPlayerController,MaxInteractDistance,800,,,부품 획득 요청의 서버 측 최대 허용 거리,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,LobbyIntroDuration,2.33,,0.5 ~ 10,"연출 길이 (초). 서버의 FreeRoam 전환도 이 길이만큼 기다린다 (2026-11-26 3.5 → 2.33, 1.5배 빠르게)",,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,LobbyIntroOverheadClearance,50,,0 ~,어깨 위로 넘어갈 때 캡슐 꼭대기보다 더 올라가는 높이 (cm) — 모자 등 머리 위 장식을 스치지 않게 넉넉히,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,LobbyIntroFrontDistance,110,,0 ~,다가가며 지나는 얼굴 앞 지점 — 캡슐 앞면에서 이만큼 떨어진 곳 (cm),,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,LobbyIntroArmsRaiseTime,0.35,,0 ~,"도착 후 1인칭 팔이 아래에서 올라오는 시간 (초, 0 = 바로 제자리)",,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,LobbyIntroArmsRaiseDepth,40,,0 ~,"1인칭 팔이 올라오기 시작하는 깊이 (cm, 카메라 기준 아래쪽)",,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,StageIntroDuration,3,,0.5 ~ 10,다가오는 시간 (초),,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,StageIntroHoldTime,0.6,,0 ~ 5,모두 로딩을 마친 뒤 출발 시점에 머무는 최소 시간 (초) — 로딩 화면 퇴장 애니(WBP_StageLoading 0.5초)보다 길게.,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,StageIntroStartDistance,1000,,200 ~,출발 거리 — 캐릭터 가슴에서 바라보는 방향으로 (cm). 벽 · 문 등 보이는 면에 막히면 그 앞에서 출발한다,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,StageIntroStartHeight,120,,,출발 높이 — 캐릭터 가슴보다 이만큼 위 (cm). 내려다보며 다가온다,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,StageIntroMaxRenderWaitTime,10,,0 ~,화면 준비(패키지 빌드에서 메시 PSO 컴파일)를 기다리는 최대 시간 (초) — 넘으면 덜 됐어도 로딩 완료로 알린다,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
 플레이어 공통,BP_DRPlayerController,ViewPitchMax,60,,0 ~ 89.9,"위로 바라볼 수 있는 최대 각도 (양수, 기본값 89도)",,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
 플레이어 공통,BP_DRPlayerController,ViewPitchMin,60,,0 ~ 89.9,"아래로 바라볼 수 있는 최대 각도 (양수로 입력, 내부적으로 음수 변환됨, 기본값 89도)",,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
 플레이어 공통,BP_DRPlayerController,InteractionComponent.LineTraceDistance,250,,,시점 광선 길이,,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
 플레이어 공통,BP_DRPlayerController,InteractionComponent.LineTraceUpdateInterval,0.1,,,감지 갱신 간격 (초),,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
+플레이어 공통,BP_DRPlayerController,InteractionComponent.PromptZOrder,5,,,"안내 위젯의 뷰포트 Z 순서 — HUD 오버레이(0) 위, 결과창(100) 아래",,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
 플레이어 공통,BP_DRPlayerController,MaxConcurrentDamageTexts,30,,,데미지 텍스트 동시 표시 상한 (AoE 다중 타격 시 컴포넌트 생성 스파이크 방지),,/Game/Blueprints/Player/BP_DRPlayerController.BP_DRPlayerController_C
 플레이어 공통,BP_DRPlayerState,AttributeSet.CarryingPartDamageModifier,1.5,,,부품을 들고 있을 때 받는 데미지 배율 (1.5배). 피격 시 부품을 떨어뜨린다.,,/Game/Blueprints/Player/BP_DRPlayerState.BP_DRPlayerState_C
 플레이어 공통,BP_DRPlayerState,CombatExitDelay,5,,,전투 종료 대기 시간,,/Game/Blueprints/Player/BP_DRPlayerState.BP_DRPlayerState_C
@@ -375,6 +476,8 @@
 플레이어 공통,GE_HealthRegen,Modifiers[0].ModifierMagnitude.CustomMagnitude.Coefficient.Value,1,,,[IncomingHealing Add (Base)] — 수치 — 계산 결과에 곱하는 계수,,/Game/Blueprints/AbilitySystem/Player/Effects/GE_HealthRegen.GE_HealthRegen_C
 플레이어 공통,GE_VitalAttributes,Modifiers[0].ModifierMagnitude.AttributeBasedMagnitude.Coefficient.Value,1,,,[Health Override] — 수치 — 어트리뷰트에 곱하는 계수,,/Game/Blueprints/AbilitySystem/Player/Effects/GE_VitalAttributes.GE_VitalAttributes_C
 플레이어 공통,GE_VitalAttributes,Modifiers[1].ModifierMagnitude.AttributeBasedMagnitude.Coefficient.Value,1,,,[Water Override] — 수치 — 어트리뷰트에 곱하는 계수,,/Game/Blueprints/AbilitySystem/Player/Effects/GE_VitalAttributes.GE_VitalAttributes_C
+플레이어 공통,DA_PlayerCharacterClassInfo,CarryingCrosshairHeight,50,,1 ~,부품 운반 중 조준선(공격 불가 · 설치 가능) 표시 높이 — 가로는 그림 비율대로. 모든 플레이어 캐릭터 공통.,,/Game/Blueprints/AbilitySystem/Data/DA_PlayerCharacterClassInfo.DA_PlayerCharacterClassInfo
+플레이어 공통,DA_TutorialPlayerCharacterClassInfo,CarryingCrosshairHeight,50,,1 ~,부품 운반 중 조준선(공격 불가 · 설치 가능) 표시 높이 — 가로는 그림 비율대로. 모든 플레이어 캐릭터 공통.,,/Game/Blueprints/AbilitySystem/Data/DA_TutorialPlayerCharacterClassInfo.DA_TutorialPlayerCharacterClassInfo
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.MaxHealth].bCommonChip,true,,,[Backup Cell] — Plan3(공용칩) true 면 OwnerClass 를 무시하고 모든 로봇의 목록에 나타난다.,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.MaxHealth].RequiredSlotCount,1,,1 ~,[Backup Cell] — 이 칩이 점유하는 슬롯 수,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.MaxHealth].RequiredSlotTier,1,,1 ~,[Backup Cell] — 통합 슬롯을 이 개수 이상 해금해야 사용 가능 (슬롯 해금 단계 = 유일한 칩 해금 조건),,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
@@ -396,7 +499,7 @@
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.RegenDelay].bCommonChip,true,,,[Repair Kit] — Plan3(공용칩) true 면 OwnerClass 를 무시하고 모든 로봇의 목록에 나타난다.,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.RegenDelay].RequiredSlotCount,1,,1 ~,[Repair Kit] — 이 칩이 점유하는 슬롯 수,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.RegenDelay].RequiredSlotTier,1,,1 ~,[Repair Kit] — 통합 슬롯을 이 개수 이상 해금해야 사용 가능 (슬롯 해금 단계 = 유일한 칩 해금 조건),,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
-업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.RegenDelay].Modifiers[0].Value,0.5,,,"[Repair Kit] 회복 시작 시간 · 합연산(절대값) — Flat = 절대값, Percent = 비율(0.1 → +10%). 음수면 감소.",,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
+업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.RegenDelay].Modifiers[0].Value,-0.5,,,"[Repair Kit] 회복 시작 시간 · 합연산(절대값) — Flat = 절대값, Percent = 비율(0.1 → +10%). 음수면 감소.",,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Stat.RegenDelay].Modifiers[0].bIsDrawback,false,,,[Repair Kit] 회복 시작 시간 · 합연산(절대값) — 단점 효과인가 (UI 에서 빨간색/경고 표기).,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Asc.Berserk].bCommonChip,true,,,[Reckless Surge] — Plan3(공용칩) true 면 OwnerClass 를 무시하고 모든 로봇의 목록에 나타난다.,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
 업그레이드 칩,DA_ChipCatalog,Chips[CM.Asc.Berserk].RequiredSlotCount,1,,1 ~,[Reckless Surge] — 이 칩이 점유하는 슬롯 수,,/Game/Blueprints/Progression/DA_ChipCatalog.DA_ChipCatalog
@@ -660,11 +763,21 @@
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.BowTie].ThirdPerson.bUseLeaderPose,false,,,[Bow Tie] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.BowTie].FirstPerson.bUseLeaderPose,false,,,[Bow Tie] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.BowTie].SortOrder,20,,,[Bow Tie] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Body.BowTie].bCommonSkin,false,,,[Bow Tie] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Body.BowTie].bRequireAll,true,,,[Bow Tie] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Body.BowTie].ThirdPerson.bUseLeaderPose,false,,,[Bow Tie] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Body.BowTie].FirstPerson.bUseLeaderPose,false,,,[Bow Tie] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Body.BowTie].SortOrder,20,,,[Bow Tie] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.DevilHorns].bCommonSkin,true,,,[Devil Horns] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.DevilHorns].bRequireAll,true,,,[Devil Horns] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.DevilHorns].ThirdPerson.bUseLeaderPose,false,,,[Devil Horns] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.DevilHorns].FirstPerson.bUseLeaderPose,false,,,[Devil Horns] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.DevilHorns].SortOrder,30,,,[Devil Horns] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Gardener.Head.DevilHorns].bCommonSkin,false,,,[Devil Horns] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Gardener.Head.DevilHorns].bRequireAll,true,,,[Devil Horns] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Gardener.Head.DevilHorns].ThirdPerson.bUseLeaderPose,false,,,[Devil Horns] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Gardener.Head.DevilHorns].FirstPerson.bUseLeaderPose,false,,,[Devil Horns] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Gardener.Head.DevilHorns].SortOrder,30,,,[Devil Horns] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.DevilTail].bCommonSkin,true,,,[Devil Tail] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.DevilTail].bRequireAll,true,,,[Devil Tail] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.DevilTail].ThirdPerson.bUseLeaderPose,false,,,[Devil Tail] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
@@ -675,11 +788,46 @@
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Halo].ThirdPerson.bUseLeaderPose,false,,,[Halo] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Halo].FirstPerson.bUseLeaderPose,false,,,[Halo] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Halo].SortOrder,40,,,[Halo] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Head.Halo].bCommonSkin,false,,,[Halo] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Head.Halo].bRequireAll,true,,,[Halo] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Head.Halo].ThirdPerson.bUseLeaderPose,false,,,[Halo] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Head.Halo].FirstPerson.bUseLeaderPose,false,,,[Halo] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.VendingMachine.Head.Halo].SortOrder,40,,,[Halo] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.AngelWings].bCommonSkin,true,,,[Angel Wings] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.AngelWings].bRequireAll,true,,,[Angel Wings] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.AngelWings].ThirdPerson.bUseLeaderPose,false,,,[Angel Wings] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.AngelWings].FirstPerson.bUseLeaderPose,false,,,[Angel Wings] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Body.AngelWings].SortOrder,40,,,[Angel Wings] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.ChefHat].bCommonSkin,true,,,[Chef Hat] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.ChefHat].bRequireAll,true,,,[Chef Hat] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.ChefHat].ThirdPerson.bUseLeaderPose,false,,,[Chef Hat] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.ChefHat].FirstPerson.bUseLeaderPose,false,,,[Chef Hat] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.ChefHat].SortOrder,50,,,[Chef Hat] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.ChefKnife].bCommonSkin,true,,,[Chef's Knife] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.ChefKnife].bRequireAll,true,,,[Chef's Knife] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.ChefKnife].ThirdPerson.bUseLeaderPose,false,,,[Chef's Knife] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.ChefKnife].FirstPerson.bUseLeaderPose,false,,,[Chef's Knife] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Tail.ChefKnife].SortOrder,50,,,[Chef's Knife] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Crown].bCommonSkin,true,,,[Crown] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Crown].bRequireAll,true,,,[Crown] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Crown].ThirdPerson.bUseLeaderPose,false,,,[Crown] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Crown].FirstPerson.bUseLeaderPose,false,,,[Crown] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Head.Crown].SortOrder,60,,,[Crown] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.BellBoy.Head.Crown].bCommonSkin,false,,,[Crown] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.BellBoy.Head.Crown].bRequireAll,true,,,[Crown] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.BellBoy.Head.Crown].ThirdPerson.bUseLeaderPose,false,,,[Crown] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.BellBoy.Head.Crown].FirstPerson.bUseLeaderPose,false,,,[Crown] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.BellBoy.Head.Crown].SortOrder,60,,,[Crown] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.Glasses].bCommonSkin,true,,,[Glasses] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.Glasses].bRequireAll,true,,,[Glasses] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.Glasses].ThirdPerson.bUseLeaderPose,false,,,[Glasses] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.Glasses].FirstPerson.bUseLeaderPose,false,,,[Glasses] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.Glasses].SortOrder,70,,,[Glasses] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.AlienGlasses].bCommonSkin,true,,,[Alien Glasses] — 공용 옷 — true 면 OwnerClass 를 무시하고 ExcludedClasses 를 뺀 모든 로봇이 입을 수 있다 (Plan(옷장) D-31).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.AlienGlasses].bRequireAll,true,,,[Alien Glasses] — true = 전부 달성해야 해금(AND) / false = 하나만 달성해도 해금(OR),,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.AlienGlasses].ThirdPerson.bUseLeaderPose,false,,,[Alien Glasses] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.AlienGlasses].FirstPerson.bUseLeaderPose,false,,,[Alien Glasses] — 부모 메시의 포즈를 그대로 따라갈지 (SetLeaderPoseComponent).,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
+업그레이드 설정,DA_CosmeticCatalog,Skins[Skin.Shared.Face.AlienGlasses].SortOrder,80,,,[Alien Glasses] — 목록 정렬 순서 (작을수록 앞). 같으면 SkinId 순.,,/Game/Blueprints/Progression/DA_CosmeticCatalog.DA_CosmeticCatalog
 업그레이드 설정,DA_ProgressionConfig,MaxSlots,6,,0 ~,슬롯 (카테고리 구분 없는 통합 6칸),,/Game/Blueprints/Progression/DA_ProgressionConfig.DA_ProgressionConfig
 업그레이드 설정,DA_ProgressionConfig,SlotCosts[0],0,,,슬롯 해금 비용 (index = 해금할 슬롯 번호-1). 비면 DefaultSlotCost * 번호.,,/Game/Blueprints/Progression/DA_ProgressionConfig.DA_ProgressionConfig
 업그레이드 설정,DA_ProgressionConfig,SlotCosts[1],0,,,슬롯 해금 비용 (index = 해금할 슬롯 번호-1). 비면 DefaultSlotCost * 번호.,,/Game/Blueprints/Progression/DA_ProgressionConfig.DA_ProgressionConfig
@@ -901,8 +1049,8 @@
 적,GA_Mole_BurrowStrike,bWarningFollowsTarget,false,,,"경고가 타깃을 따라다닐지. false = 지정 순간 위치에 고정 (사용자 확정, 회피 가능).",,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
 적,GA_Mole_BurrowStrike,WarningFollowInterval,0.05,,0.016 ~,추종 모드일 때 경고 위치 갱신 주기,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
 적,GA_Mole_BurrowStrike,BurrowCooldown.Value,1,,,"쿨다운(초). 커브 레벨 = 구간 + 1 (1차→1, 2차→2, 3차→3). (커브 CT_Damage / Cooldown.Mole.BurrowStrike 에 곱하는 배율)",,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
-적,GA_Mole_BurrowStrike,LaunchZ,700,,,띄우기 상향 성분,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
-적,GA_Mole_BurrowStrike,LaunchRadial,300,,,띄우기 방사 성분 (중심에서 바깥으로),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
+적,GA_Mole_BurrowStrike,LaunchZ,900,,,띄우기 상향 성분,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
+적,GA_Mole_BurrowStrike,LaunchRadial,450,,,띄우기 방사 성분 (중심에서 바깥으로),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
 적,GA_Mole_BurrowStrike,bHitOtherEnemies,true,,,융기가 다른 적에게도 적중하는지 (사용자 확정: true),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
 적,GA_Mole_BurrowStrike,VerticalTolerance,400,,0 ~,클로 어빌리티와 같은 이유의 수직 여유 (반매몰 보정),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
 적,GA_Mole_BurrowStrike,Damage.Value,1,,,(커브 CT_Damage / Abilities.Mole.BurrowStrike 에 곱하는 배율),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/GA_Mole_BurrowStrike.GA_Mole_BurrowStrike_C
@@ -951,7 +1099,14 @@
 적,BP_Dog,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
@@ -969,7 +1124,9 @@
 적,BP_Dog,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
+적,BP_Dog,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog.BP_Dog_C
 적,BP_Dog_Phase3,HitReactingMoveSpeed,200,,,히트 리액션 중 이동 속도,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,LifeSpan,2,,,사망 후 생존 시간,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,bIsTutorialDummy,false,,,"튜토리얼 샌드백 모드 (움직이지 않음, 공격 안 함, 무적)",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
@@ -978,7 +1135,14 @@
 적,BP_Dog_Phase3,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
@@ -996,7 +1160,9 @@
 적,BP_Dog_Phase3,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_Phase3,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
+적,BP_Dog_Phase3,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_Phase3.BP_Dog_Phase3_C
 적,BP_Dog_WithPart,HitReactingMoveSpeed,200,,,히트 리액션 중 이동 속도,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,LifeSpan,2,,,사망 후 생존 시간,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,bIsTutorialDummy,false,,,"튜토리얼 샌드백 모드 (움직이지 않음, 공격 안 함, 무적)",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
@@ -1005,7 +1171,14 @@
 적,BP_Dog_WithPart,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
@@ -1023,7 +1196,9 @@
 적,BP_Dog_WithPart,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_Dog_WithPart,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
+적,BP_Dog_WithPart,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/Dog/BP_Dog_WithPart.BP_Dog_WithPart_C
 적,BP_DRArmadillo,BallFormCapsuleRadius,65,,,Ball form capsule radius,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,BallFormCapsuleHalfHeight,65,,,Ball form capsule half height,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,RollInitialSpeed,100,,,Initial charge speed,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
@@ -1042,7 +1217,14 @@
 적,BP_DRArmadillo,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
@@ -1060,7 +1242,9 @@
 적,BP_DRArmadillo,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
+적,BP_DRArmadillo,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo.BP_DRArmadillo_C
 적,BP_DRArmadillo_Phase1,BallFormCapsuleRadius,65,,,Ball form capsule radius,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,BallFormCapsuleHalfHeight,65,,,Ball form capsule half height,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,RollInitialSpeed,200,,,Initial charge speed,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
@@ -1079,7 +1263,14 @@
 적,BP_DRArmadillo_Phase1,EnrageHealthThreshold,0,,,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,EnrageAttackSpeedMultiplier,1,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
@@ -1097,7 +1288,9 @@
 적,BP_DRArmadillo_Phase1,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRArmadillo_Phase1,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
+적,BP_DRArmadillo_Phase1,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/Armadillo/BP_DRArmadillo_Phase1.BP_DRArmadillo_Phase1_C
 적,BP_DRDragonFly,FixedAltitude,560,,,비행 고정 높이 (World Z). -1이면 BeginPlay 시점의 Z를 사용,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,FlyingSpeed,400,,,비행 이동 속도,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,FlyingDeceleration,800,,,비행 감속,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
@@ -1112,7 +1305,14 @@
 적,BP_DRDragonFly,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
@@ -1130,7 +1330,9 @@
 적,BP_DRDragonFly,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
+적,BP_DRDragonFly,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly.BP_DRDragonFly_C
 적,BP_DRDragonFly_Part,FixedAltitude,560,,,비행 고정 높이 (World Z). -1이면 BeginPlay 시점의 Z를 사용,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,FlyingSpeed,400,,,비행 이동 속도,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,FlyingDeceleration,800,,,비행 감속,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
@@ -1145,7 +1347,14 @@
 적,BP_DRDragonFly_Part,EnrageHealthThreshold,0,,,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,EnrageAttackSpeedMultiplier,1,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
@@ -1163,11 +1372,13 @@
 적,BP_DRDragonFly_Part,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRDragonFly_Part,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
+적,BP_DRDragonFly_Part,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/DragonFly/BP_DRDragonFly_Part.BP_DRDragonFly_Part_C
 적,BP_DRElectricField,DefaultRadius,150,,,,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Effects/BP_DRElectricField.BP_DRElectricField_C
 적,BP_DRElectricField,ActivationDelay,0,,0 ~,생성 후 활성화까지의 지연. 두더지 융기 자체가 이미 텔레그래프라 기본 0(즉시)이다.,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Effects/BP_DRElectricField.BP_DRElectricField_C
 적,BP_DRElectricField,DecalProjectionDepth,300,,,,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Effects/BP_DRElectricField.BP_DRElectricField_C
-적,BP_DRGroundWarning,DecalProjectionDepth,300,,,데칼이 지면 아래로 투영되는 깊이 (PoisonGas 는 300 을 쓴다),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Effects/BP_DRGroundWarning.BP_DRGroundWarning_C
+적,BP_DRGroundWarning,DecalProjectionDepth,100,,,데칼이 지면 아래로 투영되는 깊이 (PoisonGas 는 300 을 쓴다),,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Effects/BP_DRGroundWarning.BP_DRGroundWarning_C
 적,BP_DRTutorialDummy,HitReactingMoveSpeed,200,,,히트 리액션 중 이동 속도,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,LifeSpan,2,,,사망 후 생존 시간,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,bIsTutorialDummy,true,,,"튜토리얼 샌드백 모드 (움직이지 않음, 공격 안 함, 무적)",,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
@@ -1176,7 +1387,14 @@
 적,BP_DRTutorialDummy,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,WaterReductionPerAttack,-10,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
@@ -1194,10 +1412,16 @@
 적,BP_DRTutorialDummy,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_DRTutorialDummy,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
+적,BP_DRTutorialDummy,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/TutorialDummy/BP_DRTutorialDummy.BP_DRTutorialDummy_C
 적,BP_EliteMole,BuriedRatio,0.5,,0 ~ 1,"0 = 완전 노출, 0.5 = 절반 매몰(사양), 1 = 완전 매몰",,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,GroundTraceDistance,1000,,100 ~,,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,EruptRadiusScale,1,,0.1 ~,융기 AoE 반경 배율. 1.0 = 캡슐 반지름 그대로 (사용자 확정값).,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,BurrowRumbleInnerRadius,1500,,0 ~,솟아오를 자리에서 이 거리(수평) 안이면 최대 세기,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,BurrowRumbleOuterRadius,6000,,0 ~,이 거리 밖이면 흔들지 않는다. 그 사이는 BurrowRumbleOuterScale 까지 줄어든다,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,BurrowRumbleScale,1,,0 ~,,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,BurrowRumbleOuterScale,0.35,,0 ~ 1,바깥 반지름에서의 세기 비율 (먼 사람도 조금은 느낀다),,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,bClearDebuffsOnBurrow,true,,,잠수 시 자신에게 걸린 디버프를 제거할지. 화상 DoT 가 무적을 뚫는 것을 막는다.,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,ElectricFieldSegmentIndex,2,,,전기장을 생성하는 구간 인덱스. 3차 = 2 (사용자 확정).,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,HitReactingMoveSpeed,200,,,히트 리액션 중 이동 속도,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
@@ -1208,7 +1432,14 @@
 적,BP_EliteMole,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,RotationInterpSpeed,4,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,WaterReductionPerAttack,-10,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,bIsBoss,true,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
@@ -1226,7 +1457,9 @@
 적,BP_EliteMole,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_EliteMole,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
+적,BP_EliteMole,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/EliteMole/BP_EliteMole.BP_EliteMole_C
 적,BP_ElteBear,HitReactingMoveSpeed,200,,,히트 리액션 중 이동 속도,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,LifeSpan,2,,,사망 후 생존 시간,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,bIsTutorialDummy,false,,,"튜토리얼 샌드백 모드 (움직이지 않음, 공격 안 함, 무적)",,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
@@ -1235,7 +1468,14 @@
 적,BP_ElteBear,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,WaterReductionPerAttack,0,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,bIsBoss,true,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
@@ -1253,7 +1493,9 @@
 적,BP_ElteBear,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_ElteBear,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
+적,BP_ElteBear,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/Enemy/EliteBear/BP_ElteBear.BP_ElteBear_C
 적,BP_EnemyBase,HitReactingMoveSpeed,200,,,히트 리액션 중 이동 속도,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,LifeSpan,2,,,사망 후 생존 시간,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,bIsTutorialDummy,false,,,"튜토리얼 샌드백 모드 (움직이지 않음, 공격 안 함, 무적)",,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
@@ -1262,7 +1504,14 @@
 적,BP_EnemyBase,EnrageHealthThreshold,0.2,,,,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,EnrageAttackSpeedMultiplier,0.5,,0.1 ~ 1,광폭화 시 공격 속도 배율 (기본값: 0.5 = 2배 빠름),,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,TauntedVFXHeightOffset,40,,,"캡슐 꼭대기(또는 소켓)에서 위로 띄우는 높이(uu, 캡슐 기준이면 액터 스케일을 따른다)",,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,RoarAuraDecalDepth,140,,10 ~,"범위 데칼 투영 깊이(위아래, uu) — 크면 주변 소품 옆면에 세로 줄로 번진다",,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,RoarAuraExpandTime,0.6,,0 ~,,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,RoarAuraFadeOutTime,0.6,,0 ~,,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,HitFlashMaxDrawDistance,6000,,0 ~,이 거리(uu)보다 멀면 오버레이를 그리지 않는다 — 적마다 메시를 한 번 더 그리는 비용을 먼 적에서 아낀다,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,CorpsePoofDuration,0.25,,0 ~ 1,,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,WaterRewardOrbCount,4,,1 ~ 12,받는 사람 하나당 물방울 수 (보스는 두 배),,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,RotationInterpSpeed,10,,0.1 ~,액터 회전이 ControlRotation 을 따라잡는 보간 속도 (Tick 의 RInterpTo).,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,MaxTurnRate,720,,0 ~,"회전 속도 상한(도/초, 0 = 상한 없음). RInterpTo 는 남은 각도에 비례해 돌아 180° 를 돌 때 첫 프레임이",,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,WaterReductionPerAttack,-10,,~ 0,공격당 물 보상 감소량 (음수값 — 밸런스 설정이 덮어쓴다). ClampMin 0 이면 에디터에서 만지는 순간 0 으로 잘렸다,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,WaterExplosionRadius,500,,100 ~,물 폭발 반경 (일반 적),,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,bIsBoss,false,,,보스 여부 (전체 맵 플레이어에게 물 지급),,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
@@ -1280,7 +1529,9 @@
 적,BP_EnemyBase,CharacterMovement.MaxFlySpeed,600,,0 ~,The maximum flying speed.,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,CharacterMovement.MaxAcceleration,2048,,0 ~,Max Acceleration (rate of change of velocity),,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,CharacterMovement.BrakingDecelerationWalking,2048,,0 ~,Deceleration when walking and not applying acceleration. This is a constant opposing force that directly lowers velocity by a constant value.,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,CharacterMovement.BrakingDecelerationFalling,0,,0 ~,Lateral deceleration when falling and not applying acceleration.,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_EnemyBase,CharacterMovement.AirControl,0.05,,0 ~,"When falling, amount of lateral movement control available to the character.",,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
+적,BP_EnemyBase,CharacterMovement.FallingLateralFriction,0,,0 ~,Friction to apply to lateral air movement when falling.,,/Game/Blueprints/Character/BP_EnemyBase.BP_EnemyBase_C
 적,BP_Lazer,ProjectileMovement.InitialSpeed,2000,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
 적,BP_Lazer,ProjectileMovement.MaxSpeed,2000,,,Limit on speed of projectile (0 means no limit).,,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
 적,BP_Lazer,ProjectileMovement.ProjectileGravityScale,0,,,Custom gravity scale for this projectile. Set to 0 for no gravity.,,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
@@ -1288,6 +1539,7 @@
 적,BP_Lazer,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
 적,BP_Lazer,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
 적,BP_Lazer,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
+적,BP_Lazer,bImpactOnSurface,false,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Enemy/DragonFly/Abilities/BP_Lazer.BP_Lazer_C
 적,BP_Mole_SlashWave,MaxPierceCount,0,,0 ~,0 = 무제한 관통 (사양 확정값). 0 보다 크면 그 수만큼만 뚫고 소멸한다.,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
 적,BP_Mole_SlashWave,bStopOnWorldGeometry,true,,,지형지물(벽·열차)에 막혀 소멸할지.,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
 적,BP_Mole_SlashWave,ProjectileMovement.InitialSpeed,550,,,"Initial speed of projectile. If greater than zero, this will override the initial Velocity value and instead treat Velocity as a direction.",,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
@@ -1297,6 +1549,7 @@
 적,BP_Mole_SlashWave,ProjectileMovement.Friction,0.2,,0 ~,"Coefficient of friction, affecting the resistance to sliding along a surface.",,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
 적,BP_Mole_SlashWave,ProjectileMovement.HomingAccelerationMagnitude,0,,,The magnitude of our acceleration towards the homing target. Overall velocity magnitude will still be limited by MaxSpeed.,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
 적,BP_Mole_SlashWave,LifeSpan,15,,,자동 소멸 시간,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
+적,BP_Mole_SlashWave,bImpactOnSurface,true,,,착탄 이펙트를 맞은 면에 붙여 바깥(+X = 면 법선)을 향하게 띄운다 — 서버가 맞은 점 · 법선을 정해 모든 머신에 보낸다.,,/Game/Blueprints/AbilitySystem/Enemy/EliteMole/Abilities/BP_Mole_SlashWave.BP_Mole_SlashWave_C
 적,GE_AramadilloRollStun_Player,DurationMagnitude.ScalableFloatMagnitude.Value,1,,,지속 시간(초),,/Game/Blueprints/AbilitySystem/Enemy/Armadillo/Effects/GE_AramadilloRollStun_Player.GE_AramadilloRollStun_Player_C
 적,GE_ArmadilloRollStun_Self,DurationMagnitude.ScalableFloatMagnitude.Value,1.5,,,지속 시간(초),,/Game/Blueprints/AbilitySystem/Enemy/Armadillo/Effects/GE_ArmadilloRollStun_Self.GE_ArmadilloRollStun_Self_C
 적,GE_Cooldown_ArmadilloRollCharge,DurationMagnitude.ScalableFloatMagnitude.Value,10,,,지속 시간(초),,/Game/Blueprints/AbilitySystem/Enemy/Armadillo/Effects/GE_Cooldown_ArmadilloRollCharge.GE_Cooldown_ArmadilloRollCharge_C
@@ -1332,53 +1585,38 @@
 적,CT_EnemyAttributes,[Dog.MaxHealth].Keys[0].Value,150,,,[Dog.MaxHealth] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Dog.MaxHealth].Keys[1].Value,158,,,[Dog.MaxHealth] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Dog.MaxHealth].Keys[2].Value,173,,,[Dog.MaxHealth] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Dog.MaxHealth].Keys[3].Value,173,,,[Dog.MaxHealth] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Dog.MaxHealth].Keys[4].Value,203,,,[Dog.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Dog.MaxHealth].Keys[3].Value,203,,,[Dog.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[0].Value,500,,,[Dog.MoveSpeed] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[1].Value,500,,,[Dog.MoveSpeed] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[2].Value,525,,,[Dog.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[3].Value,525,,,[Dog.MoveSpeed] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[4].Value,625,,,[Dog.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[1].Value,525,,,[Dog.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Dog.MoveSpeed].Keys[2].Value,625,,,[Dog.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[PartEnemy.MaxHealth].Keys[0].Value,300,,,[PartEnemy.MaxHealth] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[PartEnemy.MaxHealth].Keys[1].Value,315,,,[PartEnemy.MaxHealth] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[PartEnemy.MaxHealth].Keys[2].Value,345,,,[PartEnemy.MaxHealth] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[PartEnemy.MaxHealth].Keys[3].Value,345,,,[PartEnemy.MaxHealth] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[PartEnemy.MaxHealth].Keys[4].Value,405,,,[PartEnemy.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[PartEnemy.MaxHealth].Keys[3].Value,405,,,[PartEnemy.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Armadillo.MaxHealth].Keys[0].Value,150,,,[Armadillo.MaxHealth] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Armadillo.MaxHealth].Keys[1].Value,158,,,[Armadillo.MaxHealth] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Armadillo.MaxHealth].Keys[2].Value,173,,,[Armadillo.MaxHealth] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Armadillo.MaxHealth].Keys[3].Value,173,,,[Armadillo.MaxHealth] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Armadillo.MaxHealth].Keys[4].Value,203,,,[Armadillo.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Armadillo.MaxHealth].Keys[3].Value,203,,,[Armadillo.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[0].Value,300,,,[Armadillo.MoveSpeed] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[1].Value,300,,,[Armadillo.MoveSpeed] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[2].Value,315,,,[Armadillo.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[3].Value,315,,,[Armadillo.MoveSpeed] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[4].Value,375,,,[Armadillo.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[1].Value,315,,,[Armadillo.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Armadillo.MoveSpeed].Keys[2].Value,375,,,[Armadillo.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[DragonFly.MaxHealth].Keys[0].Value,50,,,[DragonFly.MaxHealth] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[DragonFly.MaxHealth].Keys[1].Value,53,,,[DragonFly.MaxHealth] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[DragonFly.MaxHealth].Keys[2].Value,58,,,[DragonFly.MaxHealth] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[DragonFly.MaxHealth].Keys[3].Value,58,,,[DragonFly.MaxHealth] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[DragonFly.MaxHealth].Keys[4].Value,68,,,[DragonFly.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[DragonFly.MaxHealth].Keys[3].Value,68,,,[DragonFly.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[0].Value,500,,,[DragonFly.MoveSpeed] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[1].Value,500,,,[DragonFly.MoveSpeed] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[2].Value,525,,,[DragonFly.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[3].Value,525,,,[DragonFly.MoveSpeed] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[4].Value,625,,,[DragonFly.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[1].Value,525,,,[DragonFly.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[DragonFly.MoveSpeed].Keys[2].Value,625,,,[DragonFly.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[0].Value,400,,,[PartEnemy.MoveSpeed] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[1].Value,400,,,[PartEnemy.MoveSpeed] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[2].Value,840,,,[PartEnemy.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[3].Value,840,,,[PartEnemy.MoveSpeed] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[4].Value,1000,,,[PartEnemy.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[1].Value,840,,,[PartEnemy.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[PartEnemy.MoveSpeed].Keys[2].Value,1000,,,[PartEnemy.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Bear.MaxHealth].Keys[0].Value,700,,,[Bear.MaxHealth] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Bear.MaxHealth].Keys[1].Value,735,,,[Bear.MaxHealth] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Bear.MaxHealth].Keys[2].Value,805,,,[Bear.MaxHealth] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Bear.MaxHealth].Keys[3].Value,805,,,[Bear.MaxHealth] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Bear.MaxHealth].Keys[4].Value,945,,,[Bear.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Bear.MaxHealth].Keys[3].Value,945,,,[Bear.MaxHealth] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[0].Value,300,,,[Bear.MoveSpeed] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[1].Value,300,,,[Bear.MoveSpeed] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[2].Value,315,,,[Bear.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[3].Value,315,,,[Bear.MoveSpeed] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
-적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[4].Value,375,,,[Bear.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[1].Value,315,,,[Bear.MoveSpeed] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
+적,CT_EnemyAttributes,[Bear.MoveSpeed].Keys[2].Value,375,,,[Bear.MoveSpeed] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Mole.MaxHealth].Keys[0].Value,2100,,,[Mole.MaxHealth] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Mole.MaxHealth].Keys[1].Value,3000,,,[Mole.MaxHealth] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
 적,CT_EnemyAttributes,[Mole.MaxHealth].Keys[2].Value,3900,,,[Mole.MaxHealth] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_EnemyAttributes.CT_EnemyAttributes
@@ -1471,6 +1709,10 @@
 적 AI,BT_EnemyBehaviorTree_Armadillo,BTTask_Wait_11.RandomDeviation.DefaultValue,0.5,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
 적 AI,BT_EnemyBehaviorTree_Armadillo,BTTask_Wait_13.WaitTime.DefaultValue,1.2,,,[Wait: Key: AttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
 적 AI,BT_EnemyBehaviorTree_Armadillo,BTTask_Wait_13.RandomDeviation.DefaultValue,0,,,[Wait: Key: AttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
+적 AI,BT_EnemyBehaviorTree_Armadillo,DRBTTask_FaceTarget_0.Precision,30,,1 ~ 180,"[FaceTarget: TargetCleanserSite · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
+적 AI,BT_EnemyBehaviorTree_Armadillo,DRBTTask_FaceTarget_0.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetCleanserSite · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
+적 AI,BT_EnemyBehaviorTree_Armadillo,DRBTTask_FaceTarget_1.Precision,30,,1 ~ 180,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
+적 AI,BT_EnemyBehaviorTree_Armadillo,DRBTTask_FaceTarget_1.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo.BT_EnemyBehaviorTree_Armadillo
 적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,BTDecorator_Blackboard_28.FloatValue,500,,,[Blackboard: DistanceToTarget Is Less Than 500.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
 적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,BTDecorator_Blackboard_29.FloatValue,2000,,,[Blackboard: DistanceToTarget Is Less Than Or Equal To 2000.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
 적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,BTDecorator_Blackboard_30.FloatValue,500,,,[( aborts self ) · Blackboard: DistanceToTarget Is Greater Than Or Equal To 500.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
@@ -1518,6 +1760,8 @@
 적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,BTTask_Wait_10.RandomDeviation.DefaultValue,0,,,[Wait: Key: AttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
 적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,BTTask_Wait_11.WaitTime.DefaultValue,0,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
 적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,BTTask_Wait_11.RandomDeviation.DefaultValue,0.5,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
+적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,DRBTTask_FaceTarget_0.Precision,30,,1 ~ 180,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
+적 AI,BT_EnemyBehaviorTree_Armadillo_Phase1,DRBTTask_FaceTarget_0.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Armadillo_Phase1.BT_EnemyBehaviorTree_Armadillo_Phase1
 적 AI,BT_EnemyBehaviorTree_Dog,BTDecorator_Blackboard_0.FloatValue,500,,,[Blackboard: DistanceToTarget Is Less Than 500.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
 적 AI,BT_EnemyBehaviorTree_Dog,BTDecorator_Blackboard_10.FloatValue,500,,,[( aborts self ) · Blackboard: DistanceToTarget Is Greater Than Or Equal To 500.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
 적 AI,BT_EnemyBehaviorTree_Dog,BTDecorator_Blackboard_9.FloatValue,3000,,,[Blackboard: DistanceToTarget Is Less Than Or Equal To 3000.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
@@ -1563,6 +1807,8 @@
 적 AI,BT_EnemyBehaviorTree_Dog,BTTask_Wait_1.RandomDeviation.DefaultValue,1,,,[Wait: 3.00 s +- 1.00 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
 적 AI,BT_EnemyBehaviorTree_Dog,BTTask_Wait_2.WaitTime.DefaultValue,0,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
 적 AI,BT_EnemyBehaviorTree_Dog,BTTask_Wait_2.RandomDeviation.DefaultValue,0.5,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
+적 AI,BT_EnemyBehaviorTree_Dog,DRBTTask_FaceTarget_0.Precision,30,,1 ~ 180,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
+적 AI,BT_EnemyBehaviorTree_Dog,DRBTTask_FaceTarget_0.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Dog.BT_EnemyBehaviorTree_Dog
 적 AI,BT_EnemyBehaviorTree_DragonFly,BTDecorator_Blackboard_1.FloatValue,2000,,,[Blackboard: DistanceToTarget Is Less Than 2000.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_DragonFly.BT_EnemyBehaviorTree_DragonFly
 적 AI,BT_EnemyBehaviorTree_DragonFly,BTDecorator_Blackboard_28.FloatValue,2000,,,[Blackboard: DistanceToTarget Is Less Than 2000.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_DragonFly.BT_EnemyBehaviorTree_DragonFly
 적 AI,BT_EnemyBehaviorTree_DragonFly,BTS_CheckValidTarget_DragonFly_C_0.BleedingSightRange,4000,,,[BTS_CheckValidTarget_DragonFly: tick every 0.40s..0.60s · Target to Follow Selector: TargetToFollow · Distance to Targ…],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_DragonFly.BT_EnemyBehaviorTree_DragonFly
@@ -1650,6 +1896,10 @@
 적 AI,BT_EnemyBehaviorTree_Phase3_Common,BTTask_Wait_11.RandomDeviation.DefaultValue,0.5,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
 적 AI,BT_EnemyBehaviorTree_Phase3_Common,BTTask_Wait_13.WaitTime.DefaultValue,1.5,,,[Wait: Key: AttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
 적 AI,BT_EnemyBehaviorTree_Phase3_Common,BTTask_Wait_13.RandomDeviation.DefaultValue,0,,,[Wait: Key: AttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
+적 AI,BT_EnemyBehaviorTree_Phase3_Common,DRBTTask_FaceTarget_0.Precision,30,,1 ~ 180,"[FaceTarget: TargetCleanserSite · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
+적 AI,BT_EnemyBehaviorTree_Phase3_Common,DRBTTask_FaceTarget_0.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetCleanserSite · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
+적 AI,BT_EnemyBehaviorTree_Phase3_Common,DRBTTask_FaceTarget_1.Precision,30,,1 ~ 180,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
+적 AI,BT_EnemyBehaviorTree_Phase3_Common,DRBTTask_FaceTarget_1.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Common.BT_EnemyBehaviorTree_Phase3_Common
 적 AI,BT_EnemyBehaviorTree_Phase3_Elite,BTDecorator_Blackboard_28.FloatValue,500,,,[Blackboard: DistanceToTarget Is Less Than 500.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
 적 AI,BT_EnemyBehaviorTree_Phase3_Elite,BTDecorator_Blackboard_29.FloatValue,2000,,,[Blackboard: DistanceToTarget Is Less Than Or Equal To 2000.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
 적 AI,BT_EnemyBehaviorTree_Phase3_Elite,BTDecorator_Blackboard_30.FloatValue,500,,,[( aborts self ) · Blackboard: DistanceToTarget Is Greater Than Or Equal To 500.000000] — value for arithmetic operations,,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
@@ -1697,56 +1947,36 @@
 적 AI,BT_EnemyBehaviorTree_Phase3_Elite,BTTask_Wait_11.RandomDeviation.DefaultValue,0.5,,,[Wait: 0.00 s +- 0.50 s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
 적 AI,BT_EnemyBehaviorTree_Phase3_Elite,BTTask_Wait_13.WaitTime.DefaultValue,1.5,,,[Wait: Key: EliteAttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
 적 AI,BT_EnemyBehaviorTree_Phase3_Elite,BTTask_Wait_13.RandomDeviation.DefaultValue,0,,,[Wait: Key: EliteAttackSpeed s],,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
+적 AI,BT_EnemyBehaviorTree_Phase3_Elite,DRBTTask_FaceTarget_0.Precision,30,,1 ~ 180,"[FaceTarget: TargetCleanserSite · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
+적 AI,BT_EnemyBehaviorTree_Phase3_Elite,DRBTTask_FaceTarget_0.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetCleanserSite · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
+적 AI,BT_EnemyBehaviorTree_Phase3_Elite,DRBTTask_FaceTarget_1.Precision,30,,1 ~ 180,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 정면에서 좌우 이 각도(도) 안에 들면 다 돈 것으로 본다",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
+적 AI,BT_EnemyBehaviorTree_Phase3_Elite,DRBTTask_FaceTarget_1.MaxDuration,1,,0.1 ~,"[FaceTarget: TargetToFollow · 정면 ±30° 안에 들 때까지 (최대 1.0초, 넘으면 실패)] — 이 시간(초) 안에 못 돌면 실패",,/Game/Blueprints/AI/BehaviorTree/BT_EnemyBehaviorTree_Phase3_Elite.BT_EnemyBehaviorTree_Phase3_Elite
 피해 커브,CT_Damage,[Abilities.Dog.BasicAttack].Keys[0].Value,30,,,[Abilities.Dog.BasicAttack] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.BasicAttack].Keys[1].Value,30,,,[Abilities.Dog.BasicAttack] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.BasicAttack].Keys[2].Value,30,,,[Abilities.Dog.BasicAttack] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.BasicAttack].Keys[3].Value,30,,,[Abilities.Dog.BasicAttack] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.BasicAttack].Keys[4].Value,36,,,[Abilities.Dog.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Dog.BasicAttack].Keys[1].Value,36,,,[Abilities.Dog.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Dog.Bite].Keys[0].Value,60,,,[Abilities.Dog.Bite] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.Bite].Keys[1].Value,60,,,[Abilities.Dog.Bite] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.Bite].Keys[2].Value,60,,,[Abilities.Dog.Bite] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.Bite].Keys[3].Value,60,,,[Abilities.Dog.Bite] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Dog.Bite].Keys[4].Value,72,,,[Abilities.Dog.Bite] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Dog.Bite].Keys[1].Value,72,,,[Abilities.Dog.Bite] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Armadillo.BasicAttack].Keys[0].Value,20,,,[Abilities.Armadillo.BasicAttack] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.BasicAttack].Keys[1].Value,20,,,[Abilities.Armadillo.BasicAttack] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.BasicAttack].Keys[2].Value,20,,,[Abilities.Armadillo.BasicAttack] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.BasicAttack].Keys[3].Value,20,,,[Abilities.Armadillo.BasicAttack] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.BasicAttack].Keys[4].Value,24,,,[Abilities.Armadillo.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Armadillo.BasicAttack].Keys[1].Value,24,,,[Abilities.Armadillo.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Armadillo.RollCharge].Keys[0].Value,50,,,[Abilities.Armadillo.RollCharge] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.RollCharge].Keys[1].Value,50,,,[Abilities.Armadillo.RollCharge] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.RollCharge].Keys[2].Value,50,,,[Abilities.Armadillo.RollCharge] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.RollCharge].Keys[3].Value,50,,,[Abilities.Armadillo.RollCharge] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Armadillo.RollCharge].Keys[4].Value,60,,,[Abilities.Armadillo.RollCharge] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Armadillo.RollCharge].Keys[1].Value,60,,,[Abilities.Armadillo.RollCharge] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.DragonFly.BasicAttack].Keys[0].Value,10,,,[Abilities.DragonFly.BasicAttack] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.DragonFly.BasicAttack].Keys[1].Value,10,,,[Abilities.DragonFly.BasicAttack] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.DragonFly.BasicAttack].Keys[2].Value,10,,,[Abilities.DragonFly.BasicAttack] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.DragonFly.BasicAttack].Keys[3].Value,10,,,[Abilities.DragonFly.BasicAttack] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.DragonFly.BasicAttack].Keys[4].Value,12,,,[Abilities.DragonFly.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.DragonFly.BasicAttack].Keys[1].Value,12,,,[Abilities.DragonFly.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Bear.BasicAttack].Keys[0].Value,40,,,[Abilities.Bear.BasicAttack] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.BasicAttack].Keys[1].Value,40,,,[Abilities.Bear.BasicAttack] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.BasicAttack].Keys[2].Value,40,,,[Abilities.Bear.BasicAttack] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.BasicAttack].Keys[3].Value,40,,,[Abilities.Bear.BasicAttack] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.BasicAttack].Keys[4].Value,48,,,[Abilities.Bear.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Bear.BasicAttack].Keys[1].Value,48,,,[Abilities.Bear.BasicAttack] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Bear.Sweep].Keys[0].Value,80,,,[Abilities.Bear.Sweep] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.Sweep].Keys[1].Value,80,,,[Abilities.Bear.Sweep] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.Sweep].Keys[2].Value,80,,,[Abilities.Bear.Sweep] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.Sweep].Keys[3].Value,80,,,[Abilities.Bear.Sweep] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Bear.Sweep].Keys[4].Value,96,,,[Abilities.Bear.Sweep] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Bear.Sweep].Keys[1].Value,96,,,[Abilities.Bear.Sweep] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit1].Keys[0].Value,20,,,[Abilities.Mole.Claw.Hit1] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit1].Keys[1].Value,30,,,[Abilities.Mole.Claw.Hit1] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit1].Keys[2].Value,40,,,[Abilities.Mole.Claw.Hit1] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit1].Keys[3].Value,40,,,[Abilities.Mole.Claw.Hit1] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit1].Keys[4].Value,40,,,[Abilities.Mole.Claw.Hit1] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit1].Keys[3].Value,40,,,[Abilities.Mole.Claw.Hit1] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit2].Keys[0].Value,25,,,[Abilities.Mole.Claw.Hit2] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit2].Keys[1].Value,35,,,[Abilities.Mole.Claw.Hit2] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit2].Keys[2].Value,45,,,[Abilities.Mole.Claw.Hit2] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit2].Keys[3].Value,45,,,[Abilities.Mole.Claw.Hit2] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit2].Keys[4].Value,45,,,[Abilities.Mole.Claw.Hit2] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Abilities.Mole.Claw.Hit2].Keys[3].Value,45,,,[Abilities.Mole.Claw.Hit2] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Cooldown.Mole.BurrowStrike].Keys[0].Value,20,,,[Cooldown.Mole.BurrowStrike] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Cooldown.Mole.BurrowStrike].Keys[1].Value,4,,,[Cooldown.Mole.BurrowStrike] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Cooldown.Mole.BurrowStrike].Keys[2].Value,3,,,[Cooldown.Mole.BurrowStrike] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Cooldown.Mole.BurrowStrike].Keys[3].Value,3,,,[Cooldown.Mole.BurrowStrike] — 레벨 4 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
-피해 커브,CT_Damage,[Cooldown.Mole.BurrowStrike].Keys[4].Value,3,,,[Cooldown.Mole.BurrowStrike] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
+피해 커브,CT_Damage,[Cooldown.Mole.BurrowStrike].Keys[3].Value,3,,,[Cooldown.Mole.BurrowStrike] — 레벨 5 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.BurrowStrike].Keys[0].Value,30,,,[Abilities.Mole.BurrowStrike] — 레벨 1 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.BurrowStrike].Keys[1].Value,45,,,[Abilities.Mole.BurrowStrike] — 레벨 2 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
 피해 커브,CT_Damage,[Abilities.Mole.BurrowStrike].Keys[2].Value,60,,,[Abilities.Mole.BurrowStrike] — 레벨 3 의 값,,/Game/Blueprints/AbilitySystem/Data/CT_Damage.CT_Damage
@@ -1798,6 +2028,7 @@
 스테이지1,BP_DRBreakableDoor_Room1to2,EnemySpawnCount,2,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to2.BP_DRBreakableDoor_Room1to2_C
 스테이지1,BP_DRBreakableDoor_Room1to2,EnemyLaunchStrength,3000,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to2.BP_DRBreakableDoor_Room1to2_C
 스테이지1,BP_DRBreakableDoor_Room1to2,EnemyLaunchUpwardRatio,0.1,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to2.BP_DRBreakableDoor_Room1to2_C
+스테이지1,BP_DRBreakableDoor_Room1to2,EnemySpawnLeadTime,0.3,,0 ~ 2,적을 벽 뒤에 먼저 스폰하고 이 시간(초) 뒤에 벽을 부순다 — 원격 클라에도 적이 먼저 복제돼 있게. 그동안 적 AI 는 멈춰 둔다,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to2.BP_DRBreakableDoor_Room1to2_C
 스테이지1,BP_DRBreakableDoor_Room1to3,ImpulseStrength,800,,100 ~ 5000,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
 스테이지1,BP_DRBreakableDoor_Room1to3,SidewaysSpreadRatio,0.5,,0 ~ 1,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
 스테이지1,BP_DRBreakableDoor_Room1to3,UpwardForceRatio,0.3,,0 ~ 1,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
@@ -1807,6 +2038,7 @@
 스테이지1,BP_DRBreakableDoor_Room1to3,EnemySpawnCount,2,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
 스테이지1,BP_DRBreakableDoor_Room1to3,EnemyLaunchStrength,1500,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
 스테이지1,BP_DRBreakableDoor_Room1to3,EnemyLaunchUpwardRatio,0.1,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
+스테이지1,BP_DRBreakableDoor_Room1to3,EnemySpawnLeadTime,0.3,,0 ~ 2,적을 벽 뒤에 먼저 스폰하고 이 시간(초) 뒤에 벽을 부순다 — 원격 클라에도 적이 먼저 복제돼 있게. 그동안 적 AI 는 멈춰 둔다,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room1to3.BP_DRBreakableDoor_Room1to3_C
 스테이지1,BP_DRBreakableDoor_Room6to4,ImpulseStrength,800,,100 ~ 5000,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
 스테이지1,BP_DRBreakableDoor_Room6to4,SidewaysSpreadRatio,0.5,,0 ~ 1,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
 스테이지1,BP_DRBreakableDoor_Room6to4,UpwardForceRatio,0.3,,0 ~ 1,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
@@ -1816,6 +2048,7 @@
 스테이지1,BP_DRBreakableDoor_Room6to4,EnemySpawnCount,2,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
 스테이지1,BP_DRBreakableDoor_Room6to4,EnemyLaunchStrength,1500,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
 스테이지1,BP_DRBreakableDoor_Room6to4,EnemyLaunchUpwardRatio,0.1,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
+스테이지1,BP_DRBreakableDoor_Room6to4,EnemySpawnLeadTime,0.3,,0 ~ 2,적을 벽 뒤에 먼저 스폰하고 이 시간(초) 뒤에 벽을 부순다 — 원격 클라에도 적이 먼저 복제돼 있게. 그동안 적 AI 는 멈춰 둔다,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to4.BP_DRBreakableDoor_Room6to4_C
 스테이지1,BP_DRBreakableDoor_Room6to5,ImpulseStrength,800,,100 ~ 5000,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
 스테이지1,BP_DRBreakableDoor_Room6to5,SidewaysSpreadRatio,0.5,,0 ~ 1,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
 스테이지1,BP_DRBreakableDoor_Room6to5,UpwardForceRatio,0.3,,0 ~ 1,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
@@ -1825,6 +2058,7 @@
 스테이지1,BP_DRBreakableDoor_Room6to5,EnemySpawnCount,2,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
 스테이지1,BP_DRBreakableDoor_Room6to5,EnemyLaunchStrength,1500,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
 스테이지1,BP_DRBreakableDoor_Room6to5,EnemyLaunchUpwardRatio,0.1,,,,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
+스테이지1,BP_DRBreakableDoor_Room6to5,EnemySpawnLeadTime,0.3,,0 ~ 2,적을 벽 뒤에 먼저 스폰하고 이 시간(초) 뒤에 벽을 부순다 — 원격 클라에도 적이 먼저 복제돼 있게. 그동안 적 AI 는 멈춰 둔다,,/Game/Blueprints/Actor/Door/Stage1/Breakable/BP_DRBreakableDoor_Room6to5.BP_DRBreakableDoor_Room6to5_C
 스테이지1,BP_DRDoorManager_Stage1,DelayAfterAutoDoorClosed,0.5,,,타이밍 설정,,/Game/Blueprints/Actor/Door/BP_DRDoorManager_Stage1.BP_DRDoorManager_Stage1_C
 스테이지1,BP_DRPhase3,WaveDataArray[0].PlayDuration,50,,,,,/Game/Blueprints/Phase/Stage1/BP_DRPhase3.BP_DRPhase3_C
 스테이지1,BP_DRPhase3,WaveDataArray[0].RestDuration,10,,,,,/Game/Blueprints/Phase/Stage1/BP_DRPhase3.BP_DRPhase3_C
@@ -1898,7 +2132,10 @@
 스테이지1,BP_DRPhase3,WaveLevelModifiers[5].bSpawnEliteBoss,true,,,[5],,/Game/Blueprints/Phase/Stage1/BP_DRPhase3.BP_DRPhase3_C
 스테이지1,BP_DRPhase3,EliteSpawnVFXDuration,3,,,엘리트 스폰 포인트 VFX 표시 시간 (초),,/Game/Blueprints/Phase/Stage1/BP_DRPhase3.BP_DRPhase3_C
 스테이지2,BP_DRMole,ProximityRadius,350,,0 ~,유효 피격 반경. **플레이어 액터 ↔ 두더지 액터** 직선거리로 잰다.,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMole.BP_DRMole_C
+스테이지2,BP_DRMole,FloorSearchUp,60,,0 ~,바닥 찾기 범위 — 스폰 지점보다 이만큼 위에서 이만큼 아래까지 (바닥 속에 놓인 지점도 위로 올린다),,/Game/Blueprints/Actor/Door/Stage2/BP_DRMole.BP_DRMole_C
+스테이지2,BP_DRMole,FloorSearchDown,200,,0 ~,,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMole.BP_DRMole_C
 스테이지2,BP_DRMole,VanishDuration,0.3,,0 ~,소멸 연출 시간 (이 시간이 지나면 Destroy),,/Game/Blueprints/Actor/Door/Stage2/BP_DRMole.BP_DRMole_C
+스테이지2,BP_DRMole,KillEffectScale,1,,0.01 ~,,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMole.BP_DRMole_C
 스테이지2,BP_DRMoleGame,Tiers[0].KillThreshold,0,,0 ~,이 구간이 시작되는 누적 처치 수 (0 / 5 / 12),,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
 스테이지2,BP_DRMoleGame,Tiers[0].MoleLifetime,2,,0.1 ~,등장 유지 시간,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
 스테이지2,BP_DRMoleGame,Tiers[0].SpawnInterval,0.8,,0.05 ~,스폰 간격,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
@@ -1910,6 +2147,9 @@
 스테이지2,BP_DRMoleGame,Tiers[2].SpawnInterval,0.3,,0.05 ~,스폰 간격,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
 스테이지2,BP_DRMoleGame,GoalKills,20,,1 ~,,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
 스테이지2,BP_DRMoleGame,MaxConcurrentMoles,3,,1 ~,,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
+스테이지2,BP_DRMoleGame,FloorHoloShowDuration,0.8,,0.01 ~,켜지기 · 꺼지기 시간(초) — 바닥 전체가 부드럽게 밝아지고 어두워진다,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
+스테이지2,BP_DRMoleGame,FloorHoloHideDuration,0.6,,0.01 ~,,,/Game/Blueprints/Actor/Door/Stage2/BP_DRMoleGame.BP_DRMoleGame_C
+스테이지2,BP_DRStage2GameMode,StageIntroMaxWaitTime,30,,1 ~,"로딩을 마치지 못한 플레이어를 기다리는 최대 시간 (초, BeginPlay 부터) — 넘으면 마친 플레이어끼리 시작 연출을 튼다.",,/Game/Blueprints/Game/BP_DRStage2GameMode.BP_DRStage2GameMode_C
 스테이지2,BP_DRStage2GameMode,WipeoutDelayTime,5,,,전멸 후 처리 시작까지 대기 시간,,/Game/Blueprints/Game/BP_DRStage2GameMode.BP_DRStage2GameMode_C
 스테이지2,BP_MovingBlocker_R1_R3,bMirrorGroupB,false,,,true 면 그룹 B 는 A 의 정확히 반대 방향으로 회전한다 (부호 반전).,,/Game/Blueprints/Actor/Door/Stage2/MovingBlocker/BP_MovingBlocker_R1_R3.BP_MovingBlocker_R1_R3_C
 스테이지2,BP_MovingBlocker_R1_R3,MoveDuration,0.5,,0.05 ~,,,/Game/Blueprints/Actor/Door/Stage2/MovingBlocker/BP_MovingBlocker_R1_R3.BP_MovingBlocker_R1_R3_C
@@ -1924,6 +2164,10 @@
 스테이지2,BP_Room1Trigger,ReevaluateInterval,0.5,,0.1 ~,Arm 상태에서 재평가 주기 (사망/리스폰 등 오버랩 이벤트가 없는 변화 대응),,/Game/Blueprints/Actor/Door/Stage2/BP_Room1Trigger.BP_Room1Trigger_C
 스테이지2,BP_Room3Trigger,ReevaluateInterval,0.5,,0.1 ~,Arm 상태에서 재평가 주기 (사망/리스폰 등 오버랩 이벤트가 없는 변화 대응),,/Game/Blueprints/Actor/Door/Stage2/BP_Room3Trigger.BP_Room3Trigger_C
 스테이지2,BP_Room5Trigger,ReevaluateInterval,0.5,,0.1 ~,Arm 상태에서 재평가 주기 (사망/리스폰 등 오버랩 이벤트가 없는 변화 대응),,/Game/Blueprints/Actor/Door/Stage2/BP_Room5Trigger.BP_Room5Trigger_C
+스테이지2,BP_S2Barrier,HoloFadeDuration,0.6,,0.01 ~,나타나기 · 사라지기 시간(초),,/Game/Blueprints/Actor/Door/Stage2/BP_S2Barrier.BP_S2Barrier_C
+스테이지2,BP_S2Barrier,HoloMaxHeight,750,,100 ~,바닥 위 최대 높이 — 통로 천장(1100~1200)까지 올리지 않고 같은 높이의 벽으로 맞춘다. 천장이 더 낮으면 천장까지,,/Game/Blueprints/Actor/Door/Stage2/BP_S2Barrier.BP_S2Barrier_C
+스테이지2,BP_S2Barrier,HoloInset,2,,0 ~,벽 · 바닥 · 천장과 겹치지 않게 안쪽으로 줄이는 여유(uu),,/Game/Blueprints/Actor/Door/Stage2/BP_S2Barrier.BP_S2Barrier_C
+스테이지2,BP_S2CCTVBoard,OutlineHighlight.bOutlineOwnerMeshes,true,,,주인 액터의 메시도 그릴지. 끄면 연결한 액터만 그린다 — 스위치 퍼즐은 레버만(전구까지 빛나면 전구도 조작하는 줄 안다),,/Game/Blueprints/Actor/Door/Stage2/BP_S2CCTVBoard.BP_S2CCTVBoard_C
 스테이지2,BP_S2CCTVBoard,ScreenCount,6,,2 ~,화면 개수 (= 사용할 머티리얼 슬롯 수). 스텝마다 서로 다른 화면 2개가 켜져야 하므로 최소 2개.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2CCTVBoard.BP_S2CCTVBoard_C
 스테이지2,BP_S2CCTVBoard,ScreenMaterialSlots[0],1,,,화면 인덱스 -> 머티리얼 슬롯(엘리먼트) 번호.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2CCTVBoard.BP_S2CCTVBoard_C
 스테이지2,BP_S2CCTVBoard,ScreenMaterialSlots[1],2,,,화면 인덱스 -> 머티리얼 슬롯(엘리먼트) 번호.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2CCTVBoard.BP_S2CCTVBoard_C
@@ -1941,11 +2185,13 @@
 스테이지2,BP_S2CodeScreen,CellIndex,0,,,,,/Game/Blueprints/Actor/Door/Stage2/BP_S2CodeScreen.BP_S2CodeScreen_C
 스테이지2,BP_S2CodeScreen,DigitMaterialSlots[0],2,,,숫자를 표시할 머티리얼 슬롯 번호들. 배열 순서 = 자릿수 순서(왼쪽부터).,,/Game/Blueprints/Actor/Door/Stage2/BP_S2CodeScreen.BP_S2CodeScreen_C
 스테이지2,BP_S2EnemySpawnPoint,bAirSpawn,false,,,공중 스폰 지점 표시 (지상/공중 구분이 필요해지면 페이즈가 필터링에 사용),,/Game/Blueprints/Actor/Door/Stage2/BP_S2EnemySpawnPoint.BP_S2EnemySpawnPoint_C
+스테이지2,BP_S2InstallStation,DamageSoundMinInterval,0.3,,0 ~,피격음 최소 간격(초),,/Game/Blueprints/Actor/Door/Stage2/BP_S2InstallStation.BP_S2InstallStation_C
 스테이지2,BP_S2InstallStation,WaterMeshScaleToOffsetRatio,9,,,물 메시 Z 스케일 감소량 → 위치 보정 계수,,/Game/Blueprints/Actor/Door/Stage2/BP_S2InstallStation.BP_S2InstallStation_C
 스테이지2,BP_S2InstallStation,RequiredPartsCount,1,,,필요한 부품 개수,,/Game/Blueprints/Actor/Door/Stage2/BP_S2InstallStation.BP_S2InstallStation_C
 스테이지2,BP_S2Lever,ToggleDuration,0.15,,0 ~,두 자세 사이 전환 시간. 0 이면 즉시 스냅한다.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2Lever.BP_S2Lever_C
 스테이지2,BP_S2Lever,InteractCooldown,0.4,,0 ~,연속 조작 방지 대기 시간(초). 0 이면 제한 없음.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2Lever.BP_S2Lever_C
 스테이지2,BP_S2PuzzleTerminal,InteractCooldown,0,,0 ~,연속 조작 방지 대기 시간(초). 0 이면 제한 없음.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2PuzzleTerminal.BP_S2PuzzleTerminal_C
+스테이지2,BP_S2Safe,OutlineHighlight.bOutlineOwnerMeshes,true,,,주인 액터의 메시도 그릴지. 끄면 연결한 액터만 그린다 — 스위치 퍼즐은 레버만(전구까지 빛나면 전구도 조작하는 줄 안다),,/Game/Blueprints/Actor/Door/Stage2/BP_S2Safe.BP_S2Safe_C
 스테이지2,BP_S2Safe,DigitMaterialSlots[0],5,,,숫자를 표시할 머티리얼 슬롯 번호들. 배열 순서 = 자릿수 순서(왼쪽부터).,,/Game/Blueprints/Actor/Door/Stage2/BP_S2Safe.BP_S2Safe_C
 스테이지2,BP_S2Safe,DigitMaterialSlots[1],6,,,숫자를 표시할 머티리얼 슬롯 번호들. 배열 순서 = 자릿수 순서(왼쪽부터).,,/Game/Blueprints/Actor/Door/Stage2/BP_S2Safe.BP_S2Safe_C
 스테이지2,BP_S2Safe,DigitMaterialSlots[2],7,,,숫자를 표시할 머티리얼 슬롯 번호들. 배열 순서 = 자릿수 순서(왼쪽부터).,,/Game/Blueprints/Actor/Door/Stage2/BP_S2Safe.BP_S2Safe_C
@@ -1967,6 +2213,7 @@
 스테이지2,BP_S2SafeButton_Reset,PressOutDuration,0.15,,0.01 ~,돌아오는 시간,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SafeButton_Reset.BP_S2SafeButton_Reset_C
 스테이지2,BP_S2SafeButton_Reset,bAttachToDoor,true,,,true 면 BeginPlay 에서 금고의 DoorMesh 에 부착되어 문이 열릴 때 함께 움직인다.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SafeButton_Reset.BP_S2SafeButton_Reset_C
 스테이지2,BP_S2SafeButton_Reset,InteractCooldown,0,,0 ~,연속 조작 방지 대기 시간(초). 0 이면 제한 없음.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SafeButton_Reset.BP_S2SafeButton_Reset_C
+스테이지2,BP_S2SlidePuzzle,OutlineHighlight.bOutlineOwnerMeshes,true,,,주인 액터의 메시도 그릴지. 끄면 연결한 액터만 그린다 — 스위치 퍼즐은 레버만(전구까지 빛나면 전구도 조작하는 줄 안다),,/Game/Blueprints/Actor/Door/Stage2/BP_S2SlidePuzzle.BP_S2SlidePuzzle_C
 스테이지2,BP_S2SlidePuzzle,ShuffleSteps,60,,20 ~ 500,정답에서 출발해 합법 이동을 몇 번 무작위로 밟을지. 20 미만이면 눈에 띄게 쉬워진다.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SlidePuzzle.BP_S2SlidePuzzle_C
 스테이지2,BP_S2SwitchPuzzle,LeverCount,5,,1 ~,설정,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SwitchPuzzle.BP_S2SwitchPuzzle_C
 스테이지2,BP_S2SwitchPuzzle,BulbCount,9,,1 ~ 16,,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SwitchPuzzle.BP_S2SwitchPuzzle_C
@@ -2033,6 +2280,7 @@
 스테이지2,BP_S2SwitchPuzzle,bAllowProceduralFallback,true,,,사용 가능한 프리셋이 하나도 없을 때 랜덤 생성으로 대체할지.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SwitchPuzzle.BP_S2SwitchPuzzle_C
 스테이지2,BP_S2SwitchPuzzle,MinBitsPerLever,3,,1 ~,레버 1개가 담당하는 전구 수 범위 (난이도),,/Game/Blueprints/Actor/Door/Stage2/BP_S2SwitchPuzzle.BP_S2SwitchPuzzle_C
 스테이지2,BP_S2SwitchPuzzle,MaxBitsPerLever,6,,1 ~,,,/Game/Blueprints/Actor/Door/Stage2/BP_S2SwitchPuzzle.BP_S2SwitchPuzzle_C
+스테이지2,BP_S2SwitchPuzzle,OutlineHighlight.bOutlineOwnerMeshes,false,,,주인 액터의 메시도 그릴지. 끄면 연결한 액터만 그린다 — 스위치 퍼즐은 레버만(전구까지 빛나면 전구도 조작하는 줄 안다),,/Game/Blueprints/Actor/Door/Stage2/BP_S2SwitchPuzzle.BP_S2SwitchPuzzle_C
 스테이지2,BP_S2Train,CarSpacing,600,,1 ~,"칸 간격 (스플라인 거리 기준, uu).",,/Game/Blueprints/Actor/Door/Stage2/BP_S2Train.BP_S2Train_C
 스테이지2,BP_S2TrainCar,HeightOffset,0,,,선로 위로 띄울 높이. 메시 피벗이 바닥 중앙이 아니면 이 값으로 보정한다.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2TrainCar.BP_S2TrainCar_C
 스테이지2,BP_S2TrainCar,bLevelPitchAndRoll,true,,,스플라인의 피치/롤(경사·뱅킹)을 무시하고 수평을 유지할지.,,/Game/Blueprints/Actor/Door/Stage2/BP_S2TrainCar.BP_S2TrainCar_C
@@ -2041,68 +2289,92 @@
 스테이지2,BP_TeleportGate_R1_R2,bDeactivateOnUse,false,,,1명이 통과하면 자동으로 비활성화 (D3 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
 스테이지2,BP_TeleportGate_R1_R2,bStartActive,false,,,레벨 배치 시 활성 상태로 시작할지 (E2 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
 스테이지2,BP_TeleportGate_R1_R2,DestinationSpreadRadius,150,,0 ~,동시 진입 시 목적지에서 서로 겹치지 않도록 분산할 반경,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
+스테이지2,BP_TeleportGate_R1_R2,GuideArrowLength,560,,50 ~,화살표 평면 길이(문을 향한 방향) · 폭(uu). 둘레 60uu(머티리얼 Margin)는 빛 번짐 자리라 셰브론은 그 안에 그려진다.,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
+스테이지2,BP_TeleportGate_R1_R2,GuideArrowWidth,400,,50 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
+스테이지2,BP_TeleportGate_R1_R2,GuideArrowDoorGap,20,,0 ~,문 앞면에서 화살표 평면의 문 쪽 끝까지 거리(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
+스테이지2,BP_TeleportGate_R1_R2,GuideArrowFloorOffset,2,,0 ~,바닥과 겹쳐 깜빡이지 않게 띄우는 높이(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
+스테이지2,BP_TeleportGate_R1_R2,GuideArrowShowDuration,0.8,,0.01 ~,켜지기(꼬리부터 하나씩 깜빡이며) · 꺼지기 시간(초),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
+스테이지2,BP_TeleportGate_R1_R2,GuideArrowHideDuration,0.4,,0.01 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R1_R2.BP_TeleportGate_R1_R2_C
 스테이지2,BP_TeleportGate_R2_R1,bDeactivateOnUse,false,,,1명이 통과하면 자동으로 비활성화 (D3 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
 스테이지2,BP_TeleportGate_R2_R1,bStartActive,true,,,레벨 배치 시 활성 상태로 시작할지 (E2 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
 스테이지2,BP_TeleportGate_R2_R1,DestinationSpreadRadius,150,,0 ~,동시 진입 시 목적지에서 서로 겹치지 않도록 분산할 반경,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
+스테이지2,BP_TeleportGate_R2_R1,GuideArrowLength,560,,50 ~,화살표 평면 길이(문을 향한 방향) · 폭(uu). 둘레 60uu(머티리얼 Margin)는 빛 번짐 자리라 셰브론은 그 안에 그려진다.,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
+스테이지2,BP_TeleportGate_R2_R1,GuideArrowWidth,400,,50 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
+스테이지2,BP_TeleportGate_R2_R1,GuideArrowDoorGap,20,,0 ~,문 앞면에서 화살표 평면의 문 쪽 끝까지 거리(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
+스테이지2,BP_TeleportGate_R2_R1,GuideArrowFloorOffset,2,,0 ~,바닥과 겹쳐 깜빡이지 않게 띄우는 높이(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
+스테이지2,BP_TeleportGate_R2_R1,GuideArrowShowDuration,0.8,,0.01 ~,켜지기(꼬리부터 하나씩 깜빡이며) · 꺼지기 시간(초),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
+스테이지2,BP_TeleportGate_R2_R1,GuideArrowHideDuration,0.4,,0.01 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R2_R1.BP_TeleportGate_R2_R1_C
 스테이지2,BP_TeleportGate_R3_R4,bDeactivateOnUse,true,,,1명이 통과하면 자동으로 비활성화 (D3 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
 스테이지2,BP_TeleportGate_R3_R4,bStartActive,false,,,레벨 배치 시 활성 상태로 시작할지 (E2 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
 스테이지2,BP_TeleportGate_R3_R4,DestinationSpreadRadius,150,,0 ~,동시 진입 시 목적지에서 서로 겹치지 않도록 분산할 반경,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
+스테이지2,BP_TeleportGate_R3_R4,GuideArrowLength,560,,50 ~,화살표 평면 길이(문을 향한 방향) · 폭(uu). 둘레 60uu(머티리얼 Margin)는 빛 번짐 자리라 셰브론은 그 안에 그려진다.,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
+스테이지2,BP_TeleportGate_R3_R4,GuideArrowWidth,400,,50 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
+스테이지2,BP_TeleportGate_R3_R4,GuideArrowDoorGap,20,,0 ~,문 앞면에서 화살표 평면의 문 쪽 끝까지 거리(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
+스테이지2,BP_TeleportGate_R3_R4,GuideArrowFloorOffset,2,,0 ~,바닥과 겹쳐 깜빡이지 않게 띄우는 높이(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
+스테이지2,BP_TeleportGate_R3_R4,GuideArrowShowDuration,0.8,,0.01 ~,켜지기(꼬리부터 하나씩 깜빡이며) · 꺼지기 시간(초),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
+스테이지2,BP_TeleportGate_R3_R4,GuideArrowHideDuration,0.4,,0.01 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R3_R4.BP_TeleportGate_R3_R4_C
 스테이지2,BP_TeleportGate_R4_R3,bDeactivateOnUse,false,,,1명이 통과하면 자동으로 비활성화 (D3 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
 스테이지2,BP_TeleportGate_R4_R3,bStartActive,false,,,레벨 배치 시 활성 상태로 시작할지 (E2 = true),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
 스테이지2,BP_TeleportGate_R4_R3,DestinationSpreadRadius,150,,0 ~,동시 진입 시 목적지에서 서로 겹치지 않도록 분산할 반경,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
+스테이지2,BP_TeleportGate_R4_R3,GuideArrowLength,560,,50 ~,화살표 평면 길이(문을 향한 방향) · 폭(uu). 둘레 60uu(머티리얼 Margin)는 빛 번짐 자리라 셰브론은 그 안에 그려진다.,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
+스테이지2,BP_TeleportGate_R4_R3,GuideArrowWidth,400,,50 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
+스테이지2,BP_TeleportGate_R4_R3,GuideArrowDoorGap,20,,0 ~,문 앞면에서 화살표 평면의 문 쪽 끝까지 거리(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
+스테이지2,BP_TeleportGate_R4_R3,GuideArrowFloorOffset,2,,0 ~,바닥과 겹쳐 깜빡이지 않게 띄우는 높이(uu),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
+스테이지2,BP_TeleportGate_R4_R3,GuideArrowShowDuration,0.8,,0.01 ~,켜지기(꼬리부터 하나씩 깜빡이며) · 꺼지기 시간(초),,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
+스테이지2,BP_TeleportGate_R4_R3,GuideArrowHideDuration,0.4,,0.01 ~,,,/Game/Blueprints/Actor/Door/Stage2/TeleportGate/BP_TeleportGate_R4_R3.BP_TeleportGate_R4_R3_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[1].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[1].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[0].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[0].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[1].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[1].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[1].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[0].Count,4,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[1].Enemies[0].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[1].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[2].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[0].Count,5,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[1].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[1].Enemies[0].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[1].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
-스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
+스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[1].StartDelaySeconds,30,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2CombatPhase,WaveSetsByPlayerCount[3].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2CombatPhase.BP_S2CombatPhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
-스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[0].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
+스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[0].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[0].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
-스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[1].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
+스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[1].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[1].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[1].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
-스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[2].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
+스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[2].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[2].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[0].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[1].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[2].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
-스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[3].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
+스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[3].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveSetsByPlayerCount[3].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,WaveIntervalSeconds,50,,1 ~,웨이브 주기 (초). Plan6 §14.3.2 확정값 50초,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
 스테이지2,BP_S2DefensePhase,MaxAliveEnemies,30,,1 ~,동시 생존 상한 (안전장치). 도달 시 해당 웨이브를 건너뛴다 (게임오버 아님).,,/Game/Blueprints/Phase/Stage2/BP_S2DefensePhase.BP_S2DefensePhase_C
@@ -2111,61 +2383,61 @@
 스테이지2,BP_S2TrainPhase,TrainSpeed,600,,1 ~,등속 주행 속도 (uu/s),,/Game/Blueprints/Phase/Stage2/BP_S2TrainPhase.BP_S2TrainPhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[0].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[1].Enemies[0].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[1].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[1].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[2].Enemies[0].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[2].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[2].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[0].Waves[2].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[0].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[1].Enemies[0].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[1].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[1].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[2].Enemies[0].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[2].Enemies[1].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[2].Enemies[2].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[1].Waves[2].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[1].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[1].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[1].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[2].Enemies[0].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[2].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[2].Enemies[2].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[2].Waves[2].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[1].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[0].Enemies[2].Count,1,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[0].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[0].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[1].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[1].Enemies[1].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[1].Enemies[2].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[1].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[1].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[2].Enemies[0].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[2].Enemies[1].Count,2,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[2].Enemies[2].Count,3,,0 ~,,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
-스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] 두 웨이브를 시간 기반으로 예약한다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
+스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[2].StartDelaySeconds,0,,0 ~,"방 전투 시작 시점 기준 스폰 지연. 방1은 [0초, 30초] — 앞 웨이브를 그 전에 전멸시키면 기다리지 않고 바로 나온다.",,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveSetsByPlayerCount[3].Waves[2].PerEnemySpawnInterval,0,,0 ~,같은 웨이브 안에서 마리 단위 스폰 간격 (0 = 동시 스폰).,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 스테이지2,BP_S2WavePhase,WaveIntervalSeconds,30,,1 ~,웨이브 전환 간격 (초). Plan6 §14.5.3 확정값 30초.,,/Game/Blueprints/Phase/Stage2/BP_S2WavePhase.BP_S2WavePhase_C
 웨이브 · 페이즈,DT_S1PhaseObjective,[Phase1].PhaseNumber,1,,,[Phase1],,/Game/Blueprints/Phase/Data/DT_S1PhaseObjective.DT_S1PhaseObjective
@@ -2190,6 +2462,10 @@
 웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Enter4].RequiredCount,0,,,[S2P3_Enter4],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
 웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Hold].PhaseNumber,3,,,[S2P3_Hold],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
 웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Hold].RequiredCount,20,,,[S2P3_Hold],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
+웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Room4Install].PhaseNumber,3,,,[S2P3_Room4Install],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
+웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Room4Install].RequiredCount,0,,,[S2P3_Room4Install],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
+웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Room4Mole].PhaseNumber,3,,,[S2P3_Room4Mole],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
+웨이브 · 페이즈,DT_S2PhaseObjective,[S2P3_Room4Mole].RequiredCount,20,,,[S2P3_Room4Mole],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
 웨이브 · 페이즈,DT_S2PhaseObjective,[S2P4_Enter].PhaseNumber,4,,,[S2P4_Enter],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
 웨이브 · 페이즈,DT_S2PhaseObjective,[S2P4_Enter].RequiredCount,0,,,[S2P4_Enter],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
 웨이브 · 페이즈,DT_S2PhaseObjective,[S2P4_Wave].PhaseNumber,4,,,[S2P4_Wave],,/Game/Blueprints/Phase/Data/DT_S2PhaseObjective.DT_S2PhaseObjective
@@ -2288,6 +2564,7 @@
 게임 모드,BP_DRMainMenuGameMode,RevealHoldTime,0.3,,0 ~,메시가 모두 준비된 뒤 페이드 인 전에 더 기다리는 시간(초) — 다시 만들어진 프록시의 첫 그리기와 조명(GI)이 자리 잡을 시간,,/Game/Blueprints/Game/BP_DRMainMenuGameMode.BP_DRMainMenuGameMode_C
 게임 모드,BP_DRMainMenuGameMode,MaxRevealWaitTime,5,,0 ~,메시가 준비되지 않아도 이 시간(초)이 지나면 화면을 연다(PSO 컴파일이 끝나지 않는 경우의 안전장치),,/Game/Blueprints/Game/BP_DRMainMenuGameMode.BP_DRMainMenuGameMode_C
 게임 모드,BP_DRMainMenuGameMode,MaxPublicConnections,4,,1 ~ 4,,,/Game/Blueprints/Game/BP_DRMainMenuGameMode.BP_DRMainMenuGameMode_C
+게임 모드,BP_DRStageGameMode,StageIntroMaxWaitTime,30,,1 ~,"로딩을 마치지 못한 플레이어를 기다리는 최대 시간 (초, BeginPlay 부터) — 넘으면 마친 플레이어끼리 시작 연출을 튼다.",,/Game/Blueprints/Game/BP_DRStageGameMode.BP_DRStageGameMode_C
 게임 모드,BP_DRStageGameMode,WipeoutDelayTime,5,,,전멸 후 처리 시작까지 대기 시간,,/Game/Blueprints/Game/BP_DRStageGameMode.BP_DRStageGameMode_C
 게임 모드,BP_DRTutorialGameMode,TutorialCompleteDelay,3,,,튜토리얼 완료 후 복귀 딜레이,,/Game/Blueprints/Game/BP_DRTutorialGameMode.BP_DRTutorialGameMode_C
 게임 모드,BP_DRTutorialGameMode,WipeoutDelayTime,2,,,전멸 후 처리 시작까지 대기 시간,,/Game/Blueprints/Game/BP_DRTutorialGameMode.BP_DRTutorialGameMode_C
@@ -2303,6 +2580,7 @@
 액터,BP_PosionGas,bApplyEffectsToEnemies,false,,,적에게도 효과 적용 여부,,/Game/Blueprints/Actor/Area/BP_PosionGas.BP_PosionGas_C
 액터,BP_PosionGas,ActorLevel,1,,,효과 적용 시 사용할 액터 레벨,,/Game/Blueprints/Actor/Area/BP_PosionGas.BP_PosionGas_C
 액터,BP_WaterSource,RechargeDuration,30,,,Water Source Properties,,/Game/Blueprints/Actor/Area/BP_WaterSource.BP_WaterSource_C
+액터,BP_WaterSource,LoopSoundFadeTime,0.6,,0 ~,켜고 끌 때 페이드 시간(초),,/Game/Blueprints/Actor/Area/BP_WaterSource.BP_WaterSource_C
 액터,BP_WaterSource,bDestroyOnEffectApplication,false,,,효과 적용 후 액터 파괴 여부,,/Game/Blueprints/Actor/Area/BP_WaterSource.BP_WaterSource_C
 액터,BP_WaterSource,bApplyEffectsToEnemies,false,,,적에게도 효과 적용 여부,,/Game/Blueprints/Actor/Area/BP_WaterSource.BP_WaterSource_C
 액터,BP_WaterSource,ActorLevel,1,,,효과 적용 시 사용할 액터 레벨,,/Game/Blueprints/Actor/Area/BP_WaterSource.BP_WaterSource_C
