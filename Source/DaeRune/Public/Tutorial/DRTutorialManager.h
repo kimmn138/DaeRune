@@ -165,6 +165,9 @@ private:
 	bool bSection2Cleared = false;
 	bool bSection3Cleared = false;
 
+	// 구간 3 시작 타일을 밟아 부품 수집이 시작됐다
+	bool bPartCollectionStarted = false;
+
 	int32 MeleeHitCount = 0;
 	float WaterPumpAccumulatedTime = 0.f;
 
@@ -191,6 +194,20 @@ private:
 	void StartPartEnemyAI();
 
 	void UpdateObjectiveUI(const FText& Title, const FText& ProgressFormat, int32 Current, int32 Max);
+
+	// ========== 목표 대상 강조 ==========
+
+	// 지금 목표가 가리키는 액터 — 발판 · 시작 타일 · 훈련 봇 · 수원지 · 부품을 든 적 · 떨어진 부품 · (부품을 들었으면) 클렌저사이트
+	void GatherObjectiveTargets(TArray<AActor*>& OutTargets) const;
+
+	// 대상을 다시 골라 바뀐 것만 켜고 끈다. 적이 죽어 부품이 떨어지고 플레이어가 그것을 줍는 것까지 따라가도록 타이머로 계속 부른다
+	void RefreshObjectiveHighlights();
+
+	// 외곽선(맵의 PPV_InteractOutline 이 그린다) + 바닥 목표(발판 · 시작 타일)는 판 발광
+	static void SetObjectiveHighlight(AActor* Target, bool bOn);
+
+	TArray<TWeakObjectPtr<AActor>> HighlightedTargets;
+	FTimerHandle HighlightRefreshTimerHandle;
 
 	// 마지막으로 보낸 목표 제목 — 바뀌면 "목표 완료" 연출을 틀어 위젯이 대기 중인 새 제목을 띄우게 한다
 	FText LastObjectiveTitle;

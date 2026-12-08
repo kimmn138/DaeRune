@@ -3,6 +3,7 @@
 #include "Rendering/DROutlineHighlightComponent.h"
 
 #include "Components/MeshComponent.h"
+#include "Components/WidgetComponent.h"
 #include "GameFramework/Actor.h"
 #include "Net/UnrealNetwork.h"
 
@@ -85,6 +86,9 @@ void UDROutlineHighlightComponent::ApplyTo(AActor* Actor, bool bOn)
 
 	Actor->ForEachComponent<UMeshComponent>(false, [bOn](UMeshComponent* Mesh)
 	{
+		// 위젯 컴포넌트도 메시 컴포넌트다 — 적 · 클렌저사이트 체력바에 사각형 테두리가 생긴다
+		if (Mesh->IsA<UWidgetComponent>()) return;
+
 		Mesh->SetRenderCustomDepth(bOn);
 		Mesh->SetCustomDepthStencilValue(bOn ? StencilValue : 0);
 	});

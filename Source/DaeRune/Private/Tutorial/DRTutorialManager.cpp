@@ -8,7 +8,12 @@
 #include "Character/DREnemy.h"
 #include "Character/DRCharacter.h"
 #include "Actor/DRCleanserSite.h"
+#include "Actor/DRCleanserPart.h"
 #include "Actor/DRWaterSource.h"
+#include "Interaction/CombatInterface.h"
+#include "Rendering/DROutlineHighlightComponent.h"
+#include "Rendering/DRObjectiveGlowComponent.h"
+#include "EngineUtils.h"
 #include "AbilitySystem/DRAbilitySystemComponent.h"
 #include "AbilitySystem/DRAttributeSet.h"
 #include "AbilitySystem/Abilities/DRGameplayAbility.h"
@@ -63,6 +68,12 @@ void ADRTutorialManager::BeginPlay()
 
 	// 초기 UI 설정 (HUD 초기화 대기)
 	ShowInitialObjectiveWhenReady();
+
+	// 목표 대상 강조 — 첫 갱신도 타이머로 미룬다 (레벨 액터의 BeginPlay 순서가 정해져 있지 않다:
+	// 적은 자기 BeginPlay 에서 웨이브 외곽선을 다시 적용하며 커스텀 뎁스를 끈다)
+	static constexpr float HighlightRefreshInterval = 0.15f;
+	GetWorldTimerManager().SetTimer(HighlightRefreshTimerHandle, this,
+		&ADRTutorialManager::RefreshObjectiveHighlights, HighlightRefreshInterval, true);
 }
 
 void ADRTutorialManager::ShowInitialObjectiveWhenReady()
@@ -148,6 +159,7 @@ void ADRTutorialManager::OnPressurePlateActivated(int32 SectionIndex)
 		if (bSection3Cleared)
 		{
 			if (PressurePlate3) PressurePlate3->MarkActivated();
+			TransitionToSection(ETutorialSection::Completed);   // 남은 목표가 없다 — 발판 강조도 꺼진다
 			if (ADRTutorialGameMode* GM = Cast<ADRTutorialGameMode>(GetWorld()->GetAuthGameMode()))
 			{
 				GM->TriggerTutorialComplete();
@@ -316,6 +328,7 @@ void ADRTutorialManager::OnStartTileActivated()
 {
 	if (!HasAuthority()) return;
 
+	bPartCollectionStarted = true;
 	StartPartEnemyAI();
 
 	UpdateObjectiveUI(
@@ -508,6 +521,124 @@ void ADRTutorialManager::UpdateObjectiveUI(const FText& Title, const FText& Prog
 	if (bTitleChanged)
 	{
 		WC->OnObjectiveCompleted.Broadcast();
+	}
+}
+
+// ========== 목표 대상 강조 ==========
+
+void ADRTutorialManager::GatherObjectiveTargets(TArray<AActor*>& OutTargets) const
+{
+	switch (CurrentSection)
+	{
+	case ETutorialSection::Section1_Parkour:
+		OutTargets.Add(PressurePlate1.Get());
+		break;
+
+	case ETutorialSection::Section2_Combat:
+		switch (CurrentObjective)
+		{
+		case ECombatObjective::Objective1_MeleeAttack:
+		case ECombatObjective::Objective2_WaterPump:
+		case ECombatObjective::Objective3_SeedCannon:
+			OutTargets.Add(DummyEnemy_Center.Get());
+			break;
+
+		case ECombatObjective::Objective2_5_WaterRefill:
+			OutTargets.Add(SpawnedWaterSource.Get());
+			break;
+
+		case ECombatObjective::AllComplete:
+			OutTargets.Add(PressurePlate2.Get());
+			break;
+
+		default:   // 설명창(Tab) 목표는 가리킬 액터가 없다
+			break;
+		}
+		break;
+
+	case ETutorialSection::Section3_PartCollect:
+		if (bSection3Cleared)
+		{
+			OutTargets.Add(PressurePlate3.Get());
+		}
+		else if (!bPartCollectionStarted)
+		{
+			OutTargets.Add(StartTile.Get());
+		}
+		else
+		{
+			// 부품을 든 적 → 죽으면 바닥에 떨어진 부품 → 주워 들면 클렌저사이트
+			for (ADREnemy* Enemy : PartEnemies)
+			{
+				if (IsValid(Enemy) && Enemy->HasPart() && !ICombatInterface::Execute_IsDead(Enemy))
+				{
+					OutTargets.Add(Enemy);
+				}
+			}
+
+			for (TActorIterator<ADRCleanserPart> It(GetWorld()); It; ++It)
+			{
+				if (!It->IsCarriedNow())
+				{
+					OutTargets.Add(*It);
+				}
+			}
+
+			const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			const ADRCharacter* Player = PC ? Cast<ADRCharacter>(PC->GetPawn()) : nullptr;
+			if (Player && Player->IsCarryingPart())
+			{
+				OutTargets.Add(TutorialCleanserSite.Get());
+			}
+		}
+		break;
+
+	default:
+		break;
+	}
+}
+
+void ADRTutorialManager::RefreshObjectiveHighlights()
+{
+	TArray<AActor*> Targets;
+	GatherObjectiveTargets(Targets);
+	Targets.RemoveAll([](const AActor* Target) { return !IsValid(Target); });
+
+	// 목표에서 빠진 대상은 끄고 (이미 사라진 대상 — 쓴 수원지 · 설치한 부품 — 은 건너뛴다)
+	for (const TWeakObjectPtr<AActor>& Highlighted : HighlightedTargets)
+	{
+		AActor* Actor = Highlighted.Get();
+		if (Actor && !Targets.Contains(Actor))
+		{
+			SetObjectiveHighlight(Actor, false);
+		}
+	}
+
+	// 새로 목표가 된 대상만 켠다
+	for (AActor* Target : Targets)
+	{
+		if (!HighlightedTargets.Contains(Target))
+		{
+			SetObjectiveHighlight(Target, true);
+		}
+	}
+
+	HighlightedTargets.Reset();
+	for (AActor* Target : Targets)
+	{
+		HighlightedTargets.Add(Target);
+	}
+}
+
+void ADRTutorialManager::SetObjectiveHighlight(AActor* Target, bool bOn)
+{
+	// 외곽선 — 맵의 PPV_InteractOutline(MI_PP_InteractOutline)이 스텐실 10 의 보이는 가장자리를 금색으로 칠한다
+	UDROutlineHighlightComponent::ApplyTo(Target, bOn);
+
+	// 발판 · 시작 타일은 바닥에 납작해 외곽선이 가는 선뿐이다 → 판 자체도 숨 쉬듯 빛낸다
+	if (UDRObjectiveGlowComponent* Glow = Target->FindComponentByClass<UDRObjectiveGlowComponent>())
+	{
+		Glow->SetGlowing(bOn);
 	}
 }
 

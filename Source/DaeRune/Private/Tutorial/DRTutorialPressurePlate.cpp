@@ -6,6 +6,7 @@
 #include "Character/DRCharacter.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Rendering/DRObjectiveGlowComponent.h"
 
 ADRTutorialPressurePlate::ADRTutorialPressurePlate()
 {
@@ -21,6 +22,8 @@ ADRTutorialPressurePlate::ADRTutorialPressurePlate()
 	TriggerBox->SetCollisionResponseToAllChannels(ECR_Ignore);
 	TriggerBox->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 	TriggerBox->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+
+	ObjectiveGlow = CreateDefaultSubobject<UDRObjectiveGlowComponent>("ObjectiveGlow");
 }
 
 void ADRTutorialPressurePlate::BeginPlay()

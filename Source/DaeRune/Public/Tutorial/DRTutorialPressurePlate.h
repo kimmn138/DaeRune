@@ -7,6 +7,7 @@
 #include "DRTutorialPressurePlate.generated.h"
 
 class UBoxComponent;
+class UDRObjectiveGlowComponent;
 class ADRTutorialManager;
 
 /**
@@ -41,6 +42,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UBoxComponent> TriggerBox;
+
+	// 이 발판을 밟는 것이 지금 목표일 때 판을 빛낸다 (튜토리얼 매니저가 외곽선과 함께 켠다)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UDRObjectiveGlowComponent> ObjectiveGlow;
 
 	UFUNCTION()
 	void OnTriggerBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

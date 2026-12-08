@@ -47,6 +47,10 @@ public:
 	UPROPERTY(EditInstanceOnly, Category = "Outline")
 	TArray<TSoftObjectPtr<AActor>> LevelOutlineActors;
 
+	// 액터의 메시를 이 머신에서 외곽선에 넣거나 뺀다 (월드 공간 위젯 — 체력바 등 — 은 빼고).
+	// 컴포넌트 없이 대상을 그때그때 고르는 곳도 쓴다 (튜토리얼 목표 대상 — ADRTutorialManager)
+	static void ApplyTo(AActor* Actor, bool bOn);
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -62,8 +66,6 @@ private:
 
 	// 주인 + 연결한 액터 전부에 현재 상태를 적용한다
 	void ApplyAll();
-
-	static void ApplyTo(AActor* Actor, bool bOn);
 
 	TArray<TWeakObjectPtr<AActor>> LinkedActors;
 };
