@@ -26,6 +26,8 @@ struct FActorsInitializedParams;
  *  - 이미 부여된 어빌리티 인스턴스도 같이 고친다(발동 중이면 끝난 뒤). 실행 중 액터는 컴포넌트 값(CharacterMovement.*)만 같이 고치고
  *    그 밖의 액터 · 투사체 값은 새로 생기는 것부터,
  *    시작할 때 한 번 읽는 값(캐릭터 기본 스탯 GE · 웨이브 표)은 다음 스테이지부터 바뀐다.
+ *  - 내 파일을 적용할 때마다 빌드 기준값과 다른 줄만 같은 폴더의 바뀐값_<PC 이름>.csv 로 쓴다 — 팀원은 이 파일만 개발자에게 보내고,
+ *    개발자는 DRTuningBake 로 에셋에 반영한다 (시트와 칸 이름이 같다).
  *  - 쉬핑 빌드 · -NoTuning · bEnabled=False 면 만들어지지 않는다.
  *  - 에디터 PIE 에서는 dr.Tuning.ApplyInPIE 1 일 때만 적용하고 PIE 가 끝나면 되돌린다
  *    (CDO 를 바꾼 채 BP 를 저장하면 그 값이 에셋에 박히기 때문).
@@ -65,6 +67,9 @@ public:
 
 	/** 기획자가 고치는 파일 (전체 경로) */
 	static FString GetSheetPath();
+
+	/** 바뀐 값만 담아 개발자에게 보내는 파일 — 시트 옆 바뀐값_<PC 이름>.csv (전체 경로) */
+	static FString GetChangesFilePath();
 
 	/** 쿡 때 만든 목록 파일 — 패키지 빌드에서는 pak 안에 있다 */
 	static FString GetCatalogTemplatePath();
@@ -114,11 +119,27 @@ public:
 private:
 	bool IsApplyAllowed() const;
 
-	/** 지금 덮어쓴 값을 모두 되돌린 뒤 Overrides 를 적용하고, 결과를 보고 · 방장이면 참가자에게 보낸다 */
-	void ApplyOverrides(const TArray<FDRTuningOverride>& Overrides, const TArray<int32>& LineNumbers, bool bFromHost, const FString& SourceLabel);
+	/** 값 1건을 적용한 결과 — 보낼 파일(바뀐값_*.csv)에 넣을지와 [결과] 칸 */
+	struct FApplyResult
+	{
+		bool bApplied = false;
+		bool bSameAsBase = false;	// 빌드 기준값과 같다 — 바꾼 값이 아니다
+		bool bSuperseded = false;	// 같은 항목이 아래 줄에 또 있어 쓰이지 않았다
+		FString TargetPath;			// 정규 경로
+		FString BaseText;			// 빌드 기준값 (배치 액터 값은 맵을 열기 전이라 모른다 — 빈칸)
+		FString ValueText;			// 적용된 값
+		FString Message;			// 오류 또는 경고
+	};
 
-	/** 1건 적용. 성공하면 OutNormalized(정규 경로 · 값)와 "기존 → 새 값" 설명 */
-	bool ApplyOne(const FDRTuningOverride& Override, FDRTuningOverride& OutNormalized, FString& OutDetail, FString& OutWarning, FString& OutError);
+	/** 지금 덮어쓴 값을 모두 되돌린 뒤 Overrides 를 적용하고, 결과를 보고 · 방장이면 참가자에게 보낸다. OutResults 는 Overrides 와 같은 순서 */
+	void ApplyOverrides(const TArray<FDRTuningOverride>& Overrides, const TArray<int32>& LineNumbers, bool bFromHost, const FString& SourceLabel,
+		TArray<FApplyResult>* OutResults = nullptr);
+
+	/** 1건 적용. 성공하면 OutNormalized(정규 경로 · 값), 빌드 기준값(배치 액터는 빈칸)과 "기존 → 새 값" 설명 */
+	bool ApplyOne(const FDRTuningOverride& Override, FDRTuningOverride& OutNormalized, FString& OutBaseText, FString& OutDetail, FString& OutWarning, FString& OutError);
+
+	/** 내 시트를 적용한 결과로 보낼 파일을 쓴다 — 빌드 기준값과 다른 줄만. 내용이 그대로면 다시 쓰지 않는다(저장 시각 유지) */
+	void WriteChangesFile(const TArray<FDRTuningRow>& SheetRows, const TArray<int32>& RowIndices, const TArray<FApplyResult>& Results) const;
 
 	/** [대상] 글자(경로 · 짧은 이름) → 전체 경로. 오브젝트는 불러오지 않는다 (배치 액터는 맵을 불러오면 안 된다) */
 	bool ResolveTargetPath(const FString& Target, FString& OutPath, FString& OutError) const;

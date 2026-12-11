@@ -23,11 +23,17 @@ namespace DRTuningSheet
 	/** 줄들 → 시트 글자 (머리줄 포함) */
 	DAERUNE_API FString BuildSheetText(const TArray<FDRTuningRow>& Rows);
 
+	/**
+	 * 바뀐 값만 담은 보낼 파일(바뀐값_<PC>.csv) 글자. 칸 이름이 시트와 같아 그대로 튜닝.csv 로 쓰거나 DRTuningBake 에 넣을 수 있다.
+	 * [결과] 칸이 더 있고(읽을 때는 무시), InfoLine 은 머리줄 위 한 줄 (보낸 PC · 빌드 · 저장 시각 — 읽을 때 건너뛴다)
+	 */
+	DAERUNE_API FString BuildChangesText(const TArray<FDRTuningRow>& Rows, const FString& InfoLine);
+
 	/** UTF-8(BOM) 으로 저장. 엑셀이 파일을 잡고 있으면 false */
 	DAERUNE_API bool SaveText(const FString& FilePath, const FString& Text);
 
-	/** [변경값] 이 채워진 줄만 튜닝 값으로. OutLineNumbers 는 같은 순서의 파일 줄 번호 */
-	DAERUNE_API void ExtractOverrides(const TArray<FDRTuningRow>& Rows, TArray<FDRTuningOverride>& OutOverrides, TArray<int32>& OutLineNumbers);
+	/** [변경값] 이 채워진 줄만 튜닝 값으로. OutLineNumbers 는 같은 순서의 파일 줄 번호, OutRowIndices 는 Rows 안 위치 */
+	DAERUNE_API void ExtractOverrides(const TArray<FDRTuningRow>& Rows, TArray<FDRTuningOverride>& OutOverrides, TArray<int32>& OutLineNumbers, TArray<int32>* OutRowIndices = nullptr);
 
 	/** 목록(Catalog)에 기존 시트의 [변경값] · [메모] 를 옮겨 담는다. 목록에 없는 줄이라도 변경값/메모가 있으면 끝에 남긴다 */
 	DAERUNE_API void MergeSheet(const TArray<FDRTuningRow>& Catalog, const TArray<FDRTuningRow>& Existing, TArray<FDRTuningRow>& OutMerged);

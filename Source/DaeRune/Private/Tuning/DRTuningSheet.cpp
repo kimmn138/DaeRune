@@ -255,6 +255,47 @@ FString DRTuningSheet::BuildSheetText(const TArray<FDRTuningRow>& Rows)
 	return Text;
 }
 
+FString DRTuningSheet::BuildChangesText(const TArray<FDRTuningRow>& Rows, const FString& InfoLine)
+{
+	// 엑셀에서 한눈에 보이게 [메모] · [결과] 를 [변경값] 바로 옆에 둔다 — 읽을 때는 칸 이름으로 찾으므로 순서는 상관없다
+	const TCHAR* Headers[] =
+	{
+		ColumnNames[Col_Group].Korean, ColumnNames[Col_Target].Korean, ColumnNames[Col_Property].Korean,
+		ColumnNames[Col_Current].Korean, ColumnNames[Col_Override].Korean, ColumnNames[Col_Note].Korean, TEXT("결과"),
+		ColumnNames[Col_Description].Korean, ColumnNames[Col_Range].Korean, ColumnNames[Col_Path].Korean
+	};
+	constexpr int32 ColumnCount = UE_ARRAY_COUNT(Headers);
+
+	FString Text;
+	Text.Reserve(Rows.Num() * 200 + 256);
+	if (!InfoLine.IsEmpty())
+	{
+		Text += EscapeCell(InfoLine) + TEXT("\r\n");
+	}
+	for (int32 Column = 0; Column < ColumnCount; ++Column)
+	{
+		if (Column > 0) Text += TEXT(",");
+		Text += Headers[Column];
+	}
+	Text += TEXT("\r\n");
+
+	for (const FDRTuningRow& Row : Rows)
+	{
+		const FString* Cells[ColumnCount] =
+		{
+			&Row.Group, &Row.Target, &Row.Property, &Row.Current, &Row.Override, &Row.Note, &Row.Result,
+			&Row.Description, &Row.Range, &Row.Path
+		};
+		for (int32 Column = 0; Column < ColumnCount; ++Column)
+		{
+			if (Column > 0) Text += TEXT(",");
+			Text += EscapeCell(*Cells[Column]);
+		}
+		Text += TEXT("\r\n");
+	}
+	return Text;
+}
+
 bool DRTuningSheet::SaveText(const FString& FilePath, const FString& Text)
 {
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(FilePath), /*Tree*/ true);
@@ -262,12 +303,14 @@ bool DRTuningSheet::SaveText(const FString& FilePath, const FString& Text)
 	return FFileHelper::SaveStringToFile(Text, *FilePath, FFileHelper::EEncodingOptions::ForceUTF8);
 }
 
-void DRTuningSheet::ExtractOverrides(const TArray<FDRTuningRow>& Rows, TArray<FDRTuningOverride>& OutOverrides, TArray<int32>& OutLineNumbers)
+void DRTuningSheet::ExtractOverrides(const TArray<FDRTuningRow>& Rows, TArray<FDRTuningOverride>& OutOverrides, TArray<int32>& OutLineNumbers, TArray<int32>* OutRowIndices)
 {
 	OutOverrides.Reset();
 	OutLineNumbers.Reset();
-	for (const FDRTuningRow& Row : Rows)
+	if (OutRowIndices) OutRowIndices->Reset();
+	for (int32 RowIndex = 0; RowIndex < Rows.Num(); ++RowIndex)
 	{
+		const FDRTuningRow& Row = Rows[RowIndex];
 		if (Row.Override.IsEmpty()) continue;
 
 		FDRTuningOverride Override;
@@ -276,6 +319,7 @@ void DRTuningSheet::ExtractOverrides(const TArray<FDRTuningRow>& Rows, TArray<FD
 		Override.Value = Row.Override;
 		OutOverrides.Add(MoveTemp(Override));
 		OutLineNumbers.Add(Row.LineNumber);
+		if (OutRowIndices) OutRowIndices->Add(RowIndex);
 	}
 }
 

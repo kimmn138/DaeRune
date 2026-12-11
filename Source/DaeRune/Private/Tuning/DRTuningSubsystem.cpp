@@ -21,6 +21,7 @@
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformProcess.h"
 #include "HAL/PlatformProperties.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
@@ -361,6 +362,22 @@ namespace
 		}
 	}
 
+	// 보낼 파일의 기준 빌드 — 패키지 빌드는 실행 파일을 만든 시각, 에디터 · -game 은 그때의 에셋
+	FString BuildLabel()
+	{
+		if (!FPlatformProperties::RequiresCookedData())
+		{
+			return TEXT("에디터 에셋 기준");
+		}
+		const FDateTime Utc = IFileManager::Get().GetTimeStamp(FPlatformProcess::ExecutablePath());
+		if (Utc == FDateTime::MinValue())
+		{
+			return TEXT("빌드 시각 모름");
+		}
+		const FDateTime Local = Utc + (FDateTime::Now() - FDateTime::UtcNow());
+		return FString::Printf(TEXT("빌드 %s"), *Local.ToString(TEXT("%Y-%m-%d %H:%M")));
+	}
+
 	const TCHAR* NoSubsystemMessage = TEXT("튜닝 서브시스템이 없습니다 (쉬핑 빌드 · -NoTuning · DefaultGame.ini bEnabled=False)");
 
 	FAutoConsoleCommandWithWorldAndArgs GTuningReloadCommand(
@@ -426,6 +443,14 @@ namespace
 		TEXT("   (게임 콘솔 ~ 에서 DRTuningReload 로 직접 다시 읽을 수도 있습니다)\r\n")
 		TEXT("4. 화면 왼쪽 위 메시지와 _적용결과.txt 에서 결과를 확인합니다. 틀린 줄은 이유가 적혀 있습니다.\r\n")
 		TEXT("\r\n")
+		TEXT("바꾼 값 보내기\r\n")
+		TEXT("- 게임이 [변경값] 을 적용할 때마다 이 폴더에 바뀐값_<PC 이름>.csv 를 새로 씁니다.\r\n")
+		TEXT("  빌드 기준값과 다른 줄만 들어 있습니다 — 기준값 · 변경값 · 메모 · 적용 결과.\r\n")
+		TEXT("- 개발자에게는 튜닝.csv 대신 이 파일 하나만 보내세요. 왜 바꿨는지는 튜닝.csv 의 [메모] 칸에 쓰면 같이 들어갑니다.\r\n")
+		TEXT("- 이 파일은 게임이 고쳐 씁니다. 값은 튜닝.csv 에서 고치세요.\r\n")
+		TEXT("- 엑셀에서 이 파일을 연 채로 두면 게임이 새로 쓰지 못합니다. 보내기 전에 닫으세요.\r\n")
+		TEXT("- 참가자로 접속해 있는 동안에는 방장 값을 쓰므로 이 파일이 바뀌지 않습니다.\r\n")
+		TEXT("\r\n")
 		TEXT("무엇이 들어 있나 ([분류] 칸으로 거르세요)\r\n")
 		TEXT("- 로봇별 스킬 · 캐릭터 · 투사체 · 효과(GE), 업그레이드 칩 · 설정, 밸런스\r\n")
 		TEXT("- 적: 스킬 · 캐릭터 · 효과 · 레벨별 스탯 커브(CT_EnemyAttributes) / 적 AI: 비헤이비어 트리 노드(추격 · 공격 거리, 대기 시간 등)\r\n")
@@ -474,6 +499,13 @@ FString UDRTuningSubsystem::GetSheetPath()
 		Folder = FPaths::ProjectDir() / TEXT("Tuning");
 	}
 	return FPaths::ConvertRelativePathToFull(Folder / TEXT("튜닝.csv"));
+}
+
+FString UDRTuningSubsystem::GetChangesFilePath()
+{
+	// PC 이름을 붙인다 — 여러 팀원의 파일을 한 폴더에 모아도 겹치지 않게
+	const FString Computer = FPaths::MakeValidFileName(FPlatformProcess::ComputerName(), TEXT('_'));
+	return FPaths::GetPath(GetSheetPath()) / FString::Printf(TEXT("바뀐값_%s.csv"), *Computer);
 }
 
 FString UDRTuningSubsystem::GetCatalogTemplatePath()
@@ -580,13 +612,14 @@ void UDRTuningSubsystem::ReloadLocalSheet(const FString& Reason)
 	RememberSheetStamp();
 
 	const FString SheetPath = GetSheetPath();
+	TArray<FDRTuningRow> Rows;
 	TArray<FDRTuningOverride> Overrides;
 	TArray<int32> LineNumbers;
+	TArray<int32> RowIndices;
 
 	if (IFileManager::Get().FileExists(*SheetPath))
 	{
 		FString Text, Error;
-		TArray<FDRTuningRow> Rows;
 		if (!DRTuningSheet::LoadFileText(SheetPath, Text) || !DRTuningSheet::ParseSheet(Text, Rows, Error))
 		{
 			// 읽지 못하면 지금 적용 중인 값을 그대로 둔다 (저장 도중일 수 있다)
@@ -595,11 +628,13 @@ void UDRTuningSubsystem::ReloadLocalSheet(const FString& Reason)
 			ShowScreenMessage(Message, FColor::Red);
 			return;
 		}
-		DRTuningSheet::ExtractOverrides(Rows, Overrides, LineNumbers);
+		DRTuningSheet::ExtractOverrides(Rows, Overrides, LineNumbers, &RowIndices);
 	}
 
 	// 파일이 없으면 빈 목록 — 덮어쓴 값이 모두 기준값으로 돌아간다
-	ApplyOverrides(Overrides, LineNumbers, /*bFromHost*/ false, FString::Printf(TEXT("내 파일 · %s"), *Reason));
+	TArray<FApplyResult> Results;
+	ApplyOverrides(Overrides, LineNumbers, /*bFromHost*/ false, FString::Printf(TEXT("내 파일 · %s"), *Reason), &Results);
+	WriteChangesFile(Rows, RowIndices, Results);
 }
 
 void UDRTuningSubsystem::RevertAllOverrides(const FString& Reason)
@@ -617,7 +652,8 @@ void UDRTuningSubsystem::RevertAllOverrides(const FString& Reason)
 	ApplyOverrides({}, {}, /*bFromHost*/ false, FString::Printf(TEXT("모두 되돌림 · %s"), *Reason));
 }
 
-void UDRTuningSubsystem::ApplyOverrides(const TArray<FDRTuningOverride>& Overrides, const TArray<int32>& LineNumbers, bool bFromHost, const FString& SourceLabel)
+void UDRTuningSubsystem::ApplyOverrides(const TArray<FDRTuningOverride>& Overrides, const TArray<int32>& LineNumbers, bool bFromHost, const FString& SourceLabel,
+	TArray<FApplyResult>* OutResults)
 {
 	GOwner = this;
 
@@ -630,7 +666,10 @@ void UDRTuningSubsystem::ApplyOverrides(const TArray<FDRTuningOverride>& Overrid
 	CollectProgressionIssues(BaseIssues);
 
 	TArray<FString> Lines;
+	TArray<FApplyResult> Results;
+	Results.SetNum(Overrides.Num());
 	TMap<FString, int32> AppliedIndexByKey;
+	TMap<FString, int32> OverrideIndexByKey;
 	int32 AppliedCount = 0;
 	int32 WarningCount = 0;
 	int32 ErrorCount = 0;
@@ -641,19 +680,22 @@ void UDRTuningSubsystem::ApplyOverrides(const TArray<FDRTuningOverride>& Overrid
 		const int32 LineNumber = LineNumbers.IsValidIndex(Index) ? LineNumbers[Index] : 0;
 		const FString Where = LineNumber > 0 ? FString::Printf(TEXT("%d번째 줄  "), LineNumber) : FString();
 		const FString Label = FString::Printf(TEXT("%s · %s"), *ShortTargetName(Override.Target), *Override.Property);
+		FApplyResult& Result = Results[Index];
 
 		FDRTuningOverride Normalized;
-		FString Detail, Warning, Error;
+		FString BaseText, Detail, Warning, Error;
 		if (Override.Property.TrimStartAndEnd().IsEmpty())
 		{
 			Error = TEXT("[항목] 이 비었습니다");
 		}
-		if (!Error.IsEmpty() || !ApplyOne(Override, Normalized, Detail, Warning, Error))
+		if (!Error.IsEmpty() || !ApplyOne(Override, Normalized, BaseText, Detail, Warning, Error))
 		{
 			++ErrorCount;
+			Result.Message = Error;
 			Lines.Add(FString::Printf(TEXT("✘ %s%s = %s  →  %s"), *Where, *Label, *Override.Value, *Error));
 			continue;
 		}
+		Result.Message = Warning;
 
 		// 같은 항목이 또 나오면 아래 줄이 이긴다 (보낼 목록에서도 앞 것을 바꾼다)
 		const FString Key = CatalogKey(Normalized.Target, Normalized.Property);
@@ -661,10 +703,27 @@ void UDRTuningSubsystem::ApplyOverrides(const TArray<FDRTuningOverride>& Overrid
 		{
 			AppliedOverrides[*Existing] = Normalized;
 			Warning = TEXT("같은 항목이 위에도 있습니다 — 이 줄 값이 쓰입니다");
+
+			// 위 줄은 쓰이지 않는다. 이 줄이 본 "기존 값" 은 위 줄의 값이라 기준값은 위 줄 것을 쓴다
+			int32& EarlierIndex = OverrideIndexByKey.FindChecked(Key);
+			Results[EarlierIndex].bSuperseded = true;
+			BaseText = Results[EarlierIndex].BaseText;
+			EarlierIndex = Index;
 		}
 		else
 		{
 			AppliedIndexByKey.Add(Key, AppliedOverrides.Add(Normalized));
+			OverrideIndexByKey.Add(Key, Index);
+		}
+
+		Result.bApplied = true;
+		Result.TargetPath = Normalized.Target;
+		Result.BaseText = BaseText;
+		Result.ValueText = Normalized.Value;
+		Result.bSameAsBase = !BaseText.IsEmpty() && BaseText.Equals(Normalized.Value, ESearchCase::CaseSensitive);
+		if (Result.bSameAsBase && !bFromHost)
+		{
+			Detail += TEXT("  (빌드 기준값과 같음 — 보낼 파일에서 뺌)");
 		}
 
 		++AppliedCount;
@@ -738,9 +797,14 @@ void UDRTuningSubsystem::ApplyOverrides(const TArray<FDRTuningOverride>& Overrid
 	{
 		BroadcastToClients();
 	}
+
+	if (OutResults)
+	{
+		*OutResults = MoveTemp(Results);
+	}
 }
 
-bool UDRTuningSubsystem::ApplyOne(const FDRTuningOverride& Override, FDRTuningOverride& OutNormalized, FString& OutDetail, FString& OutWarning, FString& OutError)
+bool UDRTuningSubsystem::ApplyOne(const FDRTuningOverride& Override, FDRTuningOverride& OutNormalized, FString& OutBaseText, FString& OutDetail, FString& OutWarning, FString& OutError)
 {
 	FString TargetPath;
 	if (!ResolveTargetPath(Override.Target, TargetPath, OutError)) return false;
@@ -802,6 +866,7 @@ bool UDRTuningSubsystem::ApplyOne(const FDRTuningOverride& Override, FDRTuningOv
 	OutNormalized.Target = LoadPath;
 	OutNormalized.Property = Property;
 	OutNormalized.Value = NewText;
+	OutBaseText = OldText;
 
 	OutDetail = FString::Printf(TEXT("%s → %s"), *OldText, *NewText);
 	if (DerivedCount > 0 || InstanceCount > 0)
@@ -1203,8 +1268,8 @@ FString UDRTuningSubsystem::GetStatusText() const
 	else if (Owner->bFollowingHost)	Mode = TEXT("방장 값 사용 중 (내 파일은 무시)");
 	else								Mode = TEXT("내 파일");
 
-	return FString::Printf(TEXT("튜닝 상태\n파일: %s\n모드: %s\n적용 중: %d 개 (적용 %d 회)\n자동 다시 읽기: %s"),
-		*GetSheetPath(), *Mode, Owner->AppliedOverrides.Num(), Owner->Revision, bAutoReload ? TEXT("켬") : TEXT("끔"));
+	return FString::Printf(TEXT("튜닝 상태\n파일: %s\n보낼 파일(바뀐 값만): %s\n모드: %s\n적용 중: %d 개 (적용 %d 회)\n자동 다시 읽기: %s"),
+		*GetSheetPath(), *GetChangesFilePath(), *Mode, Owner->AppliedOverrides.Num(), Owner->Revision, bAutoReload ? TEXT("켬") : TEXT("끔"));
 }
 
 void UDRTuningSubsystem::WriteReport(const FString& Text) const
@@ -1213,6 +1278,60 @@ void UDRTuningSubsystem::WriteReport(const FString& Text) const
 	if (!DRTuningSheet::SaveText(ReportPath, Text))
 	{
 		UE_LOG(LogDR, Warning, TEXT("[Tuning] 결과 파일을 쓰지 못했습니다: %s"), *ReportPath);
+	}
+}
+
+void UDRTuningSubsystem::WriteChangesFile(const TArray<FDRTuningRow>& SheetRows, const TArray<int32>& RowIndices, const TArray<FApplyResult>& Results) const
+{
+	TArray<FDRTuningRow> Changed;
+	for (int32 Index = 0; Index < Results.Num() && RowIndices.IsValidIndex(Index); ++Index)
+	{
+		const FApplyResult& Result = Results[Index];
+		if (Result.bSameAsBase || Result.bSuperseded || !SheetRows.IsValidIndex(RowIndices[Index])) continue;
+
+		FDRTuningRow Row = SheetRows[RowIndices[Index]];
+		if (Result.bApplied)
+		{
+			// 배치 액터 값은 맵을 열어야 기준값을 안다 — 시트의 [현재값] 과 같으면 바꾼 값이 아니다
+			if (Result.BaseText.IsEmpty() && Row.Current.Equals(Result.ValueText, ESearchCase::CaseSensitive)) continue;
+
+			// [현재값] 은 이 빌드의 실제 기준값 — 받는 쪽은 이 값으로 "그 사이 에셋이 바뀌었나" 를 본다
+			if (!Result.BaseText.IsEmpty()) Row.Current = Result.BaseText;
+			Row.Override = Result.ValueText;
+			// 짧은 이름으로 직접 추가한 줄 — 받는 쪽에서 이름이 겹쳐도 찾게
+			if (Row.Path.IsEmpty()) Row.Path = Result.TargetPath;
+			Row.Result = Result.Message.IsEmpty() ? FString(TEXT("✔ 적용됨")) : TEXT("⚠ 적용됨 — ") + Result.Message;
+		}
+		else
+		{
+			Row.Result = TEXT("✘ 적용 안 됨 — ") + Result.Message;
+		}
+		Changed.Add(MoveTemp(Row));
+	}
+
+	const FString FilePath = GetChangesFilePath();
+	const bool bExists = IFileManager::Get().FileExists(*FilePath);
+	if (Changed.Num() == 0 && !bExists) return;	// 바꾼 적이 없다 — 빈 파일을 만들지 않는다
+
+	// 내용은 머리줄부터 — 맨 위 안내 줄(저장 시각)만 다르면 다시 쓰지 않는다. 그래야 저장 시각이 "값을 마지막으로 바꾼 때" 다
+	const FString Body = DRTuningSheet::BuildChangesText(Changed, FString());
+	FString ExistingText;
+	int32 FirstLineEnd = INDEX_NONE;
+	if (bExists && DRTuningSheet::LoadFileText(FilePath, ExistingText) && ExistingText.FindChar(TEXT('\n'), FirstLineEnd)
+		&& ExistingText.Mid(FirstLineEnd + 1).Equals(Body, ESearchCase::CaseSensitive))
+	{
+		return;
+	}
+
+	const FString InfoLine = FString::Printf(TEXT("# 바뀐 값 %d 개 · PC %s · %s · 저장 %s — 개발자는 에디터 콘솔에서 DRTuningBake <이 파일>"),
+		Changed.Num(), FPlatformProcess::ComputerName(), *BuildLabel(), *FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M")));
+	if (DRTuningSheet::SaveText(FilePath, DRTuningSheet::BuildChangesText(Changed, InfoLine)))
+	{
+		UE_LOG(LogDR, Log, TEXT("[Tuning] 보낼 파일 — 바뀐 값 %d 개: %s"), Changed.Num(), *FilePath);
+	}
+	else
+	{
+		PrintToConsole(FString::Printf(TEXT("[튜닝] %s 를 쓰지 못했습니다 — 엑셀에서 열려 있으면 닫으세요"), *FPaths::GetCleanFilename(FilePath)), FColor::Orange);
 	}
 }
 

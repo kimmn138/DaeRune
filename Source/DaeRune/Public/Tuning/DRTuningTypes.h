@@ -54,6 +54,7 @@ struct FDRTuningRow
 	FString Description;	// 설명 (C++ 주석 첫 줄)
 	FString Note;			// 메모 (기획자 칸)
 	FString Path;			// 경로 (대상의 전체 경로 — 짧은 이름이 겹쳐도 이 칸으로 찾는다)
+	FString Result;			// 결과 (보낼 파일 바뀐값_*.csv 에만 쓴다 — 읽을 때는 무시)
 
 	int32 LineNumber = 0;	// 읽어 들인 파일의 몇 번째 줄인가 (결과 보고용)
 	int32 GroupOrder = 0;	// 정렬용 — 분류 규칙 순서
